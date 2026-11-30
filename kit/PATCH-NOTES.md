@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.18.2 · 30/11/2026
+- **Baixar direto pelo site:** botões **Baixar para Windows** e **Baixar para Mac**, sempre com a versão mais nova, e o jeito de instalar sem aviso.
+
 ## 0.18.1 · 30/11/2026
 - **"We got you" virou "Deixa com a gente"** em português: no site, no fim da instalação, no tutorial e no instalador do Mac. Em inglês continua "We got you", e cada idioma do assistente ganhou a sua versão.
 

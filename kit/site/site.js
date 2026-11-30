@@ -42,3 +42,20 @@
     document.addEventListener("spark-idioma", nomear)
   }
 })()
+
+// Botões de baixar: versão e tamanho vêm de baixar/versao.json (gerado junto com os zips).
+;(() => {
+  const v = document.getElementById("versao-atual")
+  if (!v) return
+  fetch("baixar/versao.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((info) => {
+    if (!info) return
+    const mostrar = () => {
+      const local = window.idiomaSpark?.() === "en" ? "en-US" : "pt-BR"
+      v.textContent = window.t("baixar.versao", { versao: info.versao, data: new Date(info.data + "T12:00").toLocaleDateString(local) })
+      document.getElementById("peso-windows").textContent = window.t("baixar.peso.win", { mb: info.windows_mb })
+      document.getElementById("peso-mac").textContent = window.t("baixar.peso.mac", { mb: info.mac_mb })
+    }
+    mostrar()
+    document.addEventListener("spark-idioma", mostrar)
+  }).catch(() => {})
+})()

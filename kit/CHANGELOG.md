@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.2 — 2026-11-30
+
+- **Baixar pelo site:** seção **Baixar** com os botões **Baixar para Windows** e **Baixar para Mac**, a versão, a data e o tamanho de cada arquivo, e o comando sem aviso para quem vir o alerta do Windows ou do Mac. A página de conta leva para lá.
+- `montar_release.py <versão> --site kit/site/baixar` gera `Spark-Windows.zip`, `Spark-Mac.zip` e `versao.json`; os zips vão só para o site (não entram no git) e são refeitos a cada versão.
+
 ## 0.18.1 — 2026-11-30
 
 - **"We got you" agora fala a língua de cada um:** em português virou **"Deixa com a gente"** no site, no fim do assistente, no tutorial e no instalador do Mac. Em inglês continua "We got you", e os outros 8 idiomas do assistente ganharam a expressão deles ("Déjalo en nuestras manos", "On s’occupe de tout", "Ci pensiamo noi"…).

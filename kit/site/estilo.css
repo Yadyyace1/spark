@@ -163,3 +163,15 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 :root[data-tema="claro"] .icone-bt .sol { display: none; }
 .ias { color: var(--suave); font-size: 14px; margin: 22px 0 0; }
 @media (max-width: 420px) { .menu { gap: 8px; } .icone-bt span { display: none; } }
+
+/* baixar */
+.baixar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 860px; margin: 0 auto; }
+.baixar .so { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.baixar .so svg { width: 44px; height: 44px; fill: var(--texto); opacity: .9; margin-bottom: 4px; }
+.baixar .so h3 { margin: 0; }
+.baixar .peso { color: var(--suave); font-size: 14px; margin: 0 0 12px; }
+.baixar .so .bt { width: 100%; }
+.baixar details { margin-top: 12px; width: 100%; text-align: left; font-size: 14px; color: var(--suave); }
+.baixar details summary { cursor: pointer; text-align: center; }
+.baixar details code { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--campo); color: var(--texto); font-size: 12px; word-break: break-all; user-select: all; }
+@media (max-width: 700px) { .baixar { grid-template-columns: 1fr; } }
