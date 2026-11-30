@@ -65,9 +65,37 @@ $("esqueci").addEventListener("click", async () => {
   $("erro-conta").textContent = error ? emPortugues(error) : t("msg.esqueci.ok")
 })
 
-if (CFG.google) {
-  $("bloco-social").classList.remove("oculto")
-  $("google").addEventListener("click", () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: AQUI + location.search } }))
+// ---------- entrar com Google, Outlook, Facebook, GitHub e X ----------
+// Cada botão só aparece quando a rede está ligada no Supabase (Authentication > Sign In / Providers):
+// o próprio Supabase diz quais estão ligadas, então ligar uma rede lá já faz o botão aparecer aqui.
+const ESCOPOS = { azure: "email openid profile", github: "read:user user:email" }
+fetch(CFG.url + "/auth/v1/settings", { headers: { apikey: CFG.chave } }).then((r) => r.json()).then(({ external: ligadas = {} }) => {
+  let alguma = false
+  document.querySelectorAll(".rede").forEach((b) => {
+    // O X é "x" (OAuth 2.0) nos projetos novos e "twitter" nos antigos.
+    const provedor = b.dataset.rede === "x" ? (ligadas.x ? "x" : ligadas.twitter ? "twitter" : "") : ligadas[b.dataset.rede] ? b.dataset.rede : ""
+    if (!provedor) return
+    alguma = true
+    b.classList.remove("oculto")
+    b.title = t("conta.rede", { rede: b.dataset.nome })
+    b.setAttribute("aria-label", b.title)
+    b.addEventListener("click", async () => {
+      b.disabled = true
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: AQUI + location.search, scopes: ESCOPOS[provedor] } })
+      if (error) { $("erro-conta").textContent = t("erro.rede.social", { rede: b.dataset.nome }); b.disabled = false }
+    })
+  })
+  $("bloco-social").classList.toggle("oculto", !alguma)
+}).catch(() => {})
+if (params.get("error_description")) $("erro-conta").textContent = params.get("error_description")
+
+// O nome e a foto vêm da rede usada para entrar (cada uma chama de um jeito).
+function daRede(u) {
+  const m = u.user_metadata || {}
+  return {
+    nome: String(m.nome || m.full_name || m.name || m.user_name || m.preferred_username || "").trim().slice(0, 60),
+    foto: m.avatar_url || m.picture || "",
+  }
 }
 
 $("form-senha").addEventListener("submit", async (e) => {
@@ -92,9 +120,17 @@ async function mostrarConta() {
     sb.from("perfis").select("nome").eq("id", usuario.id).maybeSingle(),
     sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe, origem").eq("conta", usuario.id).maybeSingle(),
   ])
-  $("conta-nome").textContent = perfil?.nome || usuario.email.split("@")[0]
-  $("perfil-nome").value = perfil?.nome || ""
-  $("conta-email").textContent = usuario.email
+  const rede = daRede(usuario)
+  // Conta criada pela rede: guarda o nome que veio dela (uma vez só; depois a pessoa muda nas configurações).
+  if (!perfil?.nome && rede.nome) {
+    await sb.from("perfis").update({ nome: rede.nome }).eq("id", usuario.id)
+    if (perfil) perfil.nome = rede.nome
+  }
+  const nomePerfil = perfil?.nome || rede.nome
+  if (rede.foto.startsWith("https://")) { $("conta-foto").src = rede.foto; $("conta-foto").classList.remove("oculto") }
+  $("conta-nome").textContent = nomePerfil || (usuario.email || "").split("@")[0]
+  $("perfil-nome").value = nomePerfil || ""
+  $("conta-email").textContent = usuario.email || ""
 
   const plano = assinatura?.plano || ""
   const ate = assinatura?.ativo_ate ? new Date(assinatura.ativo_ate) : null

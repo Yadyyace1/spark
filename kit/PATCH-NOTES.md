@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.18.3 · 30/11/2026
+- **Entrar com Google, Outlook, Facebook, GitHub e X**, com o nome e a foto vindos da rede. Os botões aparecem conforme cada rede é ligada.
+
 ## 0.18.2 · 30/11/2026
 - **Baixar direto pelo site:** botões **Baixar para Windows** e **Baixar para Mac**, sempre com a versão mais nova, e o jeito de instalar sem aviso.
 

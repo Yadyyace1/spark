@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.3 — 2026-11-30
+
+- **Entrar com Google, Outlook, Facebook, GitHub e X** na página de conta (entrar e criar conta). Cada botão aparece sozinho quando a rede é ligada no Supabase (o site pergunta ao `auth/v1/settings`).
+- A conta criada pela rede já vem com o **nome** e a **foto** de lá: o nome vai para o perfil (se ainda não houver um) e a foto aparece no topo da conta.
+- Passo a passo de cada rede em `docs/CONTAS-E-PAGAMENTOS.md`.
+
 ## 0.18.2 — 2026-11-30
 
 - **Baixar pelo site:** seção **Baixar** com os botões **Baixar para Windows** e **Baixar para Mac**, a versão, a data e o tamanho de cada arquivo, e o comando sem aviso para quem vir o alerta do Windows ou do Mac. A página de conta leva para lá.

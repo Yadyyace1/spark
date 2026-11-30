@@ -105,3 +105,19 @@ Depois, troque a `STRIPE_SECRET_KEY` e o webhook para os de produção (`sk_live
 - Toda tabela tem **RLS**: cada pessoa lê só o próprio perfil e a própria assinatura; a comunidade só abre com plano ativo.
 - O plano **só muda pelos webhooks**: o do Stripe confere a assinatura do aviso; o do Mercado Pago confere a assinatura e ainda busca o pagamento na API para checar situação, valor e moeda. Ninguém consegue se dar um plano pelo navegador.
 - As chaves secretas (Supabase, Stripe e Mercado Pago) ficam só nos segredos das funções, nunca no site nem no repositório.
+
+## Entrar com Google, Outlook, Facebook, GitHub e X
+
+O site mostra o botão de cada rede sozinho assim que ela é ligada no Supabase: Authentication > Sign In / Providers (https://supabase.com/dashboard/project/zzfzdrzopmkmuonccqvc/auth/providers). Para cada rede, crie um app no painel de desenvolvedor dela, cole o **Client ID** e o **Client Secret** no Supabase e ative. Em todos os apps, o endereço de retorno (callback / redirect URI) é:
+
+`https://zzfzdrzopmkmuonccqvc.supabase.co/auth/v1/callback`
+
+| Rede | Onde criar o app | No Supabase |
+|---|---|---|
+| Google | https://console.cloud.google.com/apis/credentials (tela de consentimento + "ID do cliente OAuth", tipo Aplicativo da Web) | Google |
+| Outlook / Microsoft | https://entra.microsoft.com > Registros de aplicativo > Novo (contas de qualquer organização **e contas Microsoft pessoais**) e um segredo em "Certificados e segredos" | Azure (URL do tenant: `https://login.microsoftonline.com/common`) |
+| Facebook | https://developers.facebook.com/apps > Criar app > "Autenticar e solicitar dados com o Login do Facebook" (permissões `email` e `public_profile`) | Facebook |
+| GitHub | https://github.com/settings/developers > New OAuth App (Homepage: o site) | GitHub |
+| X | https://developer.x.com/en/portal/dashboard > o app > User authentication settings (OAuth 2.0, Web App, e ligue "Request email from users") | X / Twitter (OAuth 2.0) |
+
+O que o Spark pega de cada rede: o e-mail (para a conta), o nome (vira o nome do perfil se a pessoa ainda não tiver um) e a foto (aparece no topo da conta). Se a pessoa já tem conta com o mesmo e-mail, o Supabase junta as duas.

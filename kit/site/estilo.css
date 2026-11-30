@@ -129,8 +129,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .abas button.on { background: var(--ambar); color: #1a1206; }
 .campo { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font: 15px var(--fonte); margin-bottom: 10px; }
 .campo:focus { outline: 2px solid #e0a33b88; border-color: transparent; }
-.social { display: grid; gap: 8px; margin-top: 14px; }
-.social .bt { width: 100%; }
+.social { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rede { flex: 1 1 0; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 14px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font: 500 12px var(--fonte); cursor: pointer; transition: border-color .2s, transform .15s; }
+.rede:hover { border-color: var(--ambar); transform: translateY(-1px); }
+.rede[disabled] { opacity: .5; cursor: wait; }
+.rede svg { width: 22px; height: 22px; }
+.rede.oculto { display: none; }
+.foto-conta { width: 40px; height: 40px; border-radius: 50%; vertical-align: middle; margin-right: 8px; object-fit: cover; }
 .ou { display: flex; align-items: center; gap: 12px; color: var(--suave); font-size: 13px; margin: 18px 0; }
 .ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
 .erro { color: #ef6b6b; font-size: 14px; min-height: 20px; }
