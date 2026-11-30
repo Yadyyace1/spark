@@ -74,7 +74,7 @@ runcmd:
   - mkdir -p /opt/spark/dados /opt/spark/backups
   # o segredo das sessões nasce aqui, no próprio servidor: não passa por ninguém
   - grep -q SPARK_SEGREDO /etc/spark/api.env || echo "SPARK_SEGREDO=$(openssl rand -hex 32)" >> /etc/spark/api.env
-  - curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/server/spark-api.mjs -o /opt/spark/spark-api.mjs
+  - curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/server/spark-api.mjs -o /opt/spark/spark-api.mjs
   - chown -R spark:spark /opt/spark
   - ufw default deny incoming && ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
   - systemctl daemon-reload && systemctl enable --now spark-api && systemctl restart caddy

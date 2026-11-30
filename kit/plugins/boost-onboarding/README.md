@@ -79,4 +79,4 @@ Componentes: `src/components/Pergunta.tsx` (cartões, chips, faixa), `Recomendac
 
 - Revisar preços e comandos a cada mês: serviços mudam de plano e de URL.
 - Plugins oficiais: `claude plugin details <plugin>@claude-plugins-official` dá o peso real em tokens.
-- Repositório privado: o cliente precisa de convite no GitHub para `claude plugin marketplace add Yadyyace1/spark`.
+- Repositório público: `claude plugin marketplace add Yadyyace1/spark` funciona sem convite (o catálogo da raiz aponta para `kit/plugins`).

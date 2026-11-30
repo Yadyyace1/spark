@@ -6,16 +6,16 @@
 O zip é feito aqui (e não pelo Compress-Archive do Windows) para gravar a permissão de execução do
 Spark.command: sem ela, o Mac não abre o arquivo com dois cliques.
 
-Uso: uv run instalador/montar_mac.py [saida.zip]
+Uso: uv run kit/instalador/montar_mac.py [saida.zip]
 """
 import sys
 import zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-REPO = AQUI.parent
+REPO = AQUI.parent  # a pasta kit
 PASTA = "Spark - Instalador Mac"
-FORA = {".git", "node_modules", "instalador", "__pycache__"}
+FORA = {".git", "node_modules", "instalador", "__pycache__", ".cache-traducao"}
 
 
 def adicionar(z: zipfile.ZipFile, origem: Path, destino: str, modo: int) -> None:
@@ -28,9 +28,9 @@ def adicionar(z: zipfile.ZipFile, origem: Path, destino: str, modo: int) -> None
 
 
 def main() -> None:
-    saida = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / "Spark - Instalador Mac.zip"
+    saida = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent.parent / "Spark - Instalador Mac.zip"
     with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
-        adicionar(z, AQUI / "mac" / "Spark.command", f"{PASTA}/Spark.command", 0o755)
+        adicionar(z, REPO.parent / "Spark.command", f"{PASTA}/Spark.command", 0o755)
         adicionar(z, AQUI / "mac" / "LEIA-ME-MAC.txt", f"{PASTA}/LEIA-ME-MAC.txt", 0o644)
         n = 0
         for arq in sorted(REPO.rglob("*")):

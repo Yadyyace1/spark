@@ -1,0 +1,76 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-boost",
+  "description": "Kit de consultoria para turbinar o Claude Code: economia de tokens, setup no Windows, conectores testados e módulos por perfil (design, vídeo, web, dados, anúncios).",
+  "owner": {
+    "name": "João Vitor"
+  },
+  "plugins": [
+    {
+      "name": "boost-base",
+      "description": "Núcleo do kit (todo mundo instala): economia de tokens, setup no Windows, diagnóstico de onboarding, guia de conectores, checagem de segurança pré-lançamento e status line com contexto e limite de uso.",
+      "category": "productivity",
+      "source": "./plugins/boost-base"
+    },
+    {
+      "name": "boost-design",
+      "description": "Módulo de design: Photopea (edição de imagem grátis) e PixelLab (pixel art por IA, chave própria), fluxo 3D opcional e game juice (golpes com impacto em jogos).",
+      "category": "design",
+      "source": "./plugins/boost-design"
+    },
+    {
+      "name": "boost-video",
+      "description": "Módulo de vídeo: receitas de FFmpeg para cortar, legendar, comprimir e montar vídeos, mais transcrição local com Whisper.",
+      "category": "productivity",
+      "source": "./plugins/boost-video"
+    },
+    {
+      "name": "boost-web",
+      "description": "Módulo web: Playwright e Chrome DevTools para o Claude abrir, testar e depurar sites, fluxo de deploy na Vercel e referências de UI (componentes, microinterações, inspiração).",
+      "category": "development",
+      "source": "./plugins/boost-web"
+    },
+    {
+      "name": "boost-dados",
+      "description": "Módulo de dados: planilhas, relatórios e dados de mercado (TradingView) com análise técnica. Não é recomendação de investimento.",
+      "category": "productivity",
+      "source": "./plugins/boost-dados"
+    },
+    {
+      "name": "boost-ads",
+      "description": "Módulo de tráfego pago (Meta Ads): diagnóstico de campanha, metas, estrutura, criativos, copy, auditor de políticas (Meta e OAB para advocacia) e relatório para o cliente.",
+      "category": "productivity",
+      "source": "./plugins/boost-ads"
+    },
+    {
+      "name": "boost-onboarding",
+      "description": "Onboarding guiado: assistente no navegador pergunta como a pessoa trabalha, recomenda conectores, plugins e instaladores (custo e peso em tokens) e o Claude instala tudo item por item.",
+      "category": "productivity",
+      "source": "./plugins/boost-onboarding"
+    },
+    {
+      "name": "boost-temas",
+      "description": "Temas para o app do Claude: 7 visuais (claro e escuro), dois com cenário animado. Troque com /tema.",
+      "category": "design",
+      "source": "./plugins/boost-temas"
+    },
+    {
+      "name": "boost-painel",
+      "description": "Painel Hoje, o menu inicial ao lado do chat: campo para pedir, métricas de uso, projetos recentes, caixa de arquivos, personalização (tema, modelo, conversa, backup), lembretes e dica do dia.",
+      "category": "productivity",
+      "source": "./plugins/boost-painel"
+    },
+    {
+      "name": "boost-backup",
+      "description": "Backup e restauração das configurações do Claude Code (ajustes, CLAUDE.md, memórias, skills, plugins, marketplaces e MCPs) num arquivo só: /backup e /restaurar.",
+      "category": "productivity",
+      "source": "./plugins/boost-backup"
+    },
+    {
+      "name": "boost-criacao",
+      "description": "Spark: criação — 29 skills em português para vídeo, prompts de IA, redes, textos, atendimento e WhatsApp, vendas, estudo, rotina e para usar melhor o Claude.",
+      "category": "productivity",
+      "source": "./plugins/boost-criacao"
+    }
+  ]
+}

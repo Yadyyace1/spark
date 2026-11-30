@@ -1,10 +1,10 @@
-# Baixa os instaladores que vão dentro do pacote do Spark (pasta instalador\pacotes), das fontes oficiais,
+# Baixa os instaladores que vão dentro do pacote do Spark (pasta kit\instalador\pacotes), das fontes oficiais,
 # e confere o SHA-256 quando a fonte publica. O montar.ps1 copia a pasta para "Spark - Instalador\pacotes".
 #   Git para Windows (64 bits)  github.com/git-for-windows/git (última versão)
 #   Node.js LTS (MSI 64 bits)   nodejs.org/dist (última LTS, confere com SHASUMS256.txt)
 #   uv (zip 64 bits)            github.com/astral-sh/uv (última versão, confere com o .sha256)
 # O Claude Code NÃO vai no pacote: ele é instalado na hora pelo instalador oficial da Anthropic.
-# Uso: powershell -ExecutionPolicy Bypass -File instalador\baixar-pacotes.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File kit\instalador\baixar-pacotes.ps1
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"

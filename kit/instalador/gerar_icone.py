@@ -4,7 +4,7 @@
 # ///
 """Desenha o ícone do Spark: uma faísca âmbar (estrela de quatro pontas + faísca pequena) num quadrado escuro.
 
-Uso: uv run instalador/gerar_icone.py  →  instalador/icone.png (1024) e instalador/icone.ico (16 a 256).
+Uso: uv run kit/instalador/gerar_icone.py  →  kit/instalador/icone.png (1024) e kit/instalador/icone.ico (16 a 256).
 O mesmo desenho está em plugins/boost-onboarding/app/src/components/Logo.tsx (FAISCAS).
 """
 from pathlib import Path

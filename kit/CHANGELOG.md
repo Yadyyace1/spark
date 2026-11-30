@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.1 — 2026-11-30
+
+- **Repositório simplificado:** na raiz ficam só o `LEIA-ME.md`, o `Spark.exe` (Windows), o `Spark.command` (Mac) e a pasta `kit`, com todo o resto. Quem baixa o zip do GitHub já recebe os instaladores prontos para usar.
+  - o `Spark.exe` passa a ir no repositório, compilado por `kit/instalador/montar.ps1` (com `-Pacote`, ele também monta a pasta de entrega com os instaladores offline);
+  - o `Spark.command` vai com a permissão de execução gravada no git, então abre no Mac sem o `chmod`;
+  - o catálogo da raiz (`.claude-plugin/marketplace.json`) é gerado a partir do `kit/.claude-plugin` por `kit/instalador/sincronizar-catalogo.mjs`, para `claude plugin marketplace add Yadyyace1/spark` continuar funcionando.
+- **LEIA-ME novo:** baixar, instalar no Windows e no Mac, o assistente, os módulos, os comandos, atualizar e problemas comuns.
+- O `cloud-init.yaml` baixa a API de `kit/server/`. A descrição do boost-criacao agora diz 29 skills.
+
 ## 0.14.0 — 2026-11-28
 
 - **Assistente em 10 idiomas:** português, inglês, espanhol, francês, alemão, italiano, japonês, chinês, coreano e russo.

@@ -27,4 +27,4 @@ PROGRAMAS DE TERCEIROS NA PASTA "pacotes"
 - Git para Windows: licença GPL v2; código-fonte em https://github.com/git-for-windows/git
 - Node.js: licença MIT; código-fonte em https://github.com/nodejs/node
 - uv (Astral): licenças MIT e Apache 2.0; código-fonte em https://github.com/astral-sh/uv
-Eles vêm sem alteração, baixados das fontes oficiais e conferidos pelo SHA-256 (instalador/baixar-pacotes.ps1).
+Eles vêm sem alteração, baixados das fontes oficiais e conferidos pelo SHA-256 (kit/instalador/baixar-pacotes.ps1).
