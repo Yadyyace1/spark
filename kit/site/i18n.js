@@ -43,7 +43,7 @@
       "faq.4.q": "Funciona no Mac?", "faq.4.a": "Sim: há um instalador para Windows (Spark para Windows.exe) e outro para Mac (Spark para Mac.command).",
       "faq.5.q": "O que acontece quando o anual acaba?", "faq.5.a": "Tudo o que já foi instalado continua funcionando. Você só deixa de receber atualizações e o acesso à comunidade até renovar.",
       "faq.6.q": "Posso mudar as escolhas depois?", "faq.6.a": "Pode: abra o assistente do Spark de novo para trocar o tema, as habilidades e os conectores quando quiser.",
-      "fim.titulo": "We got you. ✦", "fim.lead": "Sua IA pronta, do seu jeito, em minutos.", "fim.cta": "Escolher meu plano", "fim.cta2": "Já sou cliente",
+      "fim.titulo": "Deixa com a gente. ✦", "fim.lead": "Sua IA pronta, do seu jeito, em minutos.", "fim.cta": "Escolher meu plano", "fim.cta2": "Já sou cliente",
       "rodape.dir": "© 2026 Spark", "rodape.aviso": "O Spark é independente: não é afiliado à Anthropic, à OpenAI, ao Google nem ao Cursor.",
       // página de conta
       "conta.titulo": "Spark · Sua conta",

@@ -268,7 +268,6 @@
   "Robô": "로봇",
   "Roteiro da live de hoje": "오늘 라이브 대본",
   "Salve a chave primeiro": "먼저 키를 저장하세요",
-  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. We got you.": "막히는 부분이 있으면 화면 구석의 지원을 열어 보세요. 이 튜토리얼은 상단의 ? 버튼으로 다시 열 수 있어요. We got you.",
   "Senha (8 ou mais caracteres)": "비밀번호 (8자 이상)",
   "Seu CLAUDE.md já tinha estas preferências": "CLAUDE.md에 이 설정이 이미 있었어요",
   "Seu Claude está pronto.": "Claude가 준비됐어요.",
@@ -461,7 +460,9 @@
   "Voltar": "뒤로",
   "code, pre, textarea, [data-sem-traducao]": "code, pre, textarea, [data-sem-traducao]",
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
-  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]"
+  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
+  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "막히는 부분이 있으면 화면 구석의 지원을 열어 보세요. 이 튜토리얼은 상단의 ? 버튼으로 다시 열 수 있어요. 저희에게 맡기세요.",
+  "Deixa com a gente": "저희에게 맡기세요"
  },
  "dados": {
   "etapa.0.dica": "Para chamar você pelo nome e entender o seu tipo de trabalho.",

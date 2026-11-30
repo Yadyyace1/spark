@@ -268,7 +268,6 @@
   "Robô": "机器人",
   "Roteiro da live de hoje": "今天直播的脚本",
   "Salve a chave primeiro": "请先保存密钥",
-  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. We got you.": "遇到问题，请打开屏幕角落的「支持」。本教程可通过顶部的 ? 按钮再次打开。我们会帮你的。",
   "Senha (8 ou mais caracteres)": "密码（8 个或更多字符）",
   "Seu CLAUDE.md já tinha estas preferências": "你的 CLAUDE.md 已包含这些偏好",
   "Seu Claude está pronto.": "你的 Claude 已就绪。",
@@ -461,7 +460,9 @@
   "Voltar": "返回",
   "code, pre, textarea, [data-sem-traducao]": "code, pre, textarea, [data-sem-traducao]",
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
-  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]"
+  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
+  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "遇到问题，请打开屏幕角落的「支持」。本教程可通过顶部的 ? 按钮再次打开。我们会帮你的。",
+  "Deixa com a gente": "交给我们吧"
  },
  "dados": {
   "etapa.0.dica": "为了称呼您并了解您的工作类型。",

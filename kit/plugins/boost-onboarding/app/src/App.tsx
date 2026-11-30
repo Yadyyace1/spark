@@ -252,7 +252,7 @@ export default function App() {
       <Casca marca={dados.marca} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
         <div className="mx-auto max-w-xl px-4 py-20 text-center space-y-5">
           <CheckCircle2 className="mx-auto size-14 text-primary" />
-          <h1 className="text-4xl font-bold tracking-tight">We got you{nome ? `, ${nome}` : ""}.</h1>
+          <h1 className="text-4xl font-bold tracking-tight">Deixa com a gente{nome ? `, ${nome}` : ""}.</h1>
           <p className="text-muted-foreground">Suas escolhas foram enviadas. Pode fechar esta aba e voltar para o Claude: ele vai instalar {selecao.size} itens, um por vez, e pedir o seu OK em cada passo.</p>
           <ol className="mx-auto max-w-sm space-y-2 text-left text-sm">
             {["O Claude mostra o plano e começa pelos programas que faltam.", "Quando um item pedir login ou chave, ele explica onde clicar.", "No fim, ele aplica o seu tema, abre o painel Hoje e escreve o seu CLAUDE.md."].map((t, i) => (

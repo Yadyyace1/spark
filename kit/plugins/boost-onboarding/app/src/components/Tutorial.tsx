@@ -14,7 +14,7 @@ const PASSOS = [
   { icone: Palette, titulo: "2. Escolha o visual", texto: "Veja o app do Claude simulado com cada tema, no claro e no escuro. Esta tela muda junto para você sentir como vai ficar." },
   { icone: Package, titulo: "3. Recomendação e Personalização", texto: "O Spark recomenda o que combina com você. Na Personalização, filtre o catálogo inteiro, veja o vibed e o Spark score, e dê Spark no que quiser: vai para o seu inventário." },
   { icone: Rocket, titulo: "4. Instalação", texto: "Clique em \"Instalar os automáticos\". Itens com chave ou login mostram o que fazer, com botão para a página certa. Ficou com dúvida? Os botões ? explicam, e o Suporte no canto responde." },
-  { icone: MessageCircleQuestion, titulo: "Pronto para começar", texto: "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. We got you." },
+  { icone: MessageCircleQuestion, titulo: "Pronto para começar", texto: "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente." },
 ]
 
 /** Tutorial de boas-vindas: abre sozinho na primeira visita e volta pelo botão "?" do topo. */

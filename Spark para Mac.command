@@ -112,5 +112,5 @@ codigo=$?
 [ $codigo -eq 2 ] && parar "o assistente ficou aberto tempo demais sem terminar."
 [ $codigo -ne 0 ] && parar "o assistente fechou com erro (código $codigo)."
 
-printf '\n  %s✦ We got you.%s Feche e abra de novo o app do Claude para ver o tema e o painel.\n\n' "$AMBAR$NEG" "$FIM"
+printf '\n  %s✦ Deixa com a gente.%s Feche e abra de novo o app do Claude para ver o tema e o painel.\n\n' "$AMBAR$NEG" "$FIM"
 avisar "Tudo pronto! Feche e abra de novo o app do Claude para ver as personalizações. Comandos: /guia, /painel, /tema e /lembrete."

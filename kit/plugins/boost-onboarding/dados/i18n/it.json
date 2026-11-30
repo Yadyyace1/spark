@@ -268,7 +268,6 @@
   "Robô": "Robot",
   "Roteiro da live de hoje": "Scaletta della live di oggi",
   "Salve a chave primeiro": "Salva prima la chiave",
-  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. We got you.": "Se ti blocchi su qualcosa, apri il Supporto nell'angolo dello schermo. E questo tutorial torna tramite il pulsante ? in alto. Ci pensiamo noi.",
   "Senha (8 ou mais caracteres)": "Password (8 o più caratteri)",
   "Seu CLAUDE.md já tinha estas preferências": "Il tuo CLAUDE.md aveva già queste preferenze",
   "Seu Claude está pronto.": "Il tuo Claude è pronto.",
@@ -461,7 +460,9 @@
   "Voltar": "Indietro",
   "code, pre, textarea, [data-sem-traducao]": "code, pre, textarea, [data-sem-traducao]",
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
-  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]"
+  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
+  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "Se ti blocchi su qualcosa, apri il Supporto nell'angolo dello schermo. E questo tutorial torna tramite il pulsante ? in alto. Ci pensiamo noi.",
+  "Deixa com a gente": "Ci pensiamo noi"
  },
  "dados": {
   "etapa.0.dica": "Per chiamarti per nome e capire il tuo tipo di lavoro.",

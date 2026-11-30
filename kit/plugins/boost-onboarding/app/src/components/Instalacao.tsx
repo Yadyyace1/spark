@@ -134,7 +134,7 @@ export function Instalacao({ nome }: { nome: string }) {
           <span className="absolute inset-0 animate-ping rounded-full bg-primary/20" />
           <Faisca className="relative size-14 text-primary" />
         </motion.div>
-        <motion.h2 className="text-5xl font-bold tracking-tight" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>We got you{nome ? `, ${nome}` : ""}.</motion.h2>
+        <motion.h2 className="text-5xl font-bold tracking-tight" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>Deixa com a gente{nome ? `, ${nome}` : ""}.</motion.h2>
         <motion.p className="text-lg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}>Seu Claude está pronto. <PartyPopper className="inline size-5 text-primary" /></motion.p>
         <p className="text-muted-foreground">Feche e abra de novo o app do Claude (ou digite <code>/reload-plugins</code>) para ver o tema e o painel Hoje.</p>
         <div className="mx-auto max-w-sm space-y-2 text-left text-sm">

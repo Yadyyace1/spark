@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.18.1 · 30/11/2026
+- **"We got you" virou "Deixa com a gente"** em português: no site, no fim da instalação, no tutorial e no instalador do Mac. Em inglês continua "We got you", e cada idioma do assistente ganhou a sua versão.
+
 ## 0.18.0 · 30/11/2026
 - O site virou **"Sua IA pronta para o seu trabalho em minutos"**: fala de IA em geral, para qualquer país, e diz que hoje funciona com o Claude e que ChatGPT, Gemini e Cursor estão chegando.
 - **Português e inglês** no site inteiro, com botão de idioma ao lado do Entrar.

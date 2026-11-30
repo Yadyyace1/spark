@@ -268,7 +268,6 @@
   "Robô": "ロボット",
   "Roteiro da live de hoje": "今日のライブの台本",
   "Salve a chave primeiro": "先にキーを保存してください",
-  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. We got you.": "途中で詰まったら、画面の隅にあるサポートを開いてください。このチュートリアルは上部の ? ボタンからまた開けます。お任せください。",
   "Senha (8 ou mais caracteres)": "パスワード（8文字以上）",
   "Seu CLAUDE.md já tinha estas preferências": "あなたのCLAUDE.mdにはこの設定がすでにありました",
   "Seu Claude está pronto.": "あなたのClaudeの準備ができました。",
@@ -461,7 +460,9 @@
   "Voltar": "戻る",
   "code, pre, textarea, [data-sem-traducao]": "code, pre, textarea, [data-sem-traducao]",
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
-  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]"
+  "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
+  "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "途中で詰まったら、画面の隅にあるサポートを開いてください。このチュートリアルは上部の ? ボタンからまた開けます。お任せください。",
+  "Deixa com a gente": "お任せください"
  },
  "dados": {
   "etapa.0.dica": "ご自身の名前と仕事のスタイルを把握するためのものです。",

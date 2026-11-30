@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.1 — 2026-11-30
+
+- **"We got you" agora fala a língua de cada um:** em português virou **"Deixa com a gente"** no site, no fim do assistente, no tutorial e no instalador do Mac. Em inglês continua "We got you", e os outros 8 idiomas do assistente ganharam a expressão deles ("Déjalo en nuestras manos", "On s’occupe de tout", "Ci pensiamo noi"…).
+- boost-onboarding 0.8.1.
+
 ## 0.18.0 — 2026-11-30
 
 - **Site para qualquer IA e qualquer país:** "Sua IA pronta para o seu trabalho em minutos". Os textos falam de IA em geral; o site diz com clareza que hoje funciona com o Claude e que ChatGPT, Gemini e Cursor estão chegando.
