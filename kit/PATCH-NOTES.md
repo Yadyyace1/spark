@@ -4,6 +4,10 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.19.0 · 30/11/2026
+- **Site novo:** conta uma história (por que o Spark existe, como funciona, o que muda no seu dia), com textos de venda em português e inglês e sem números de quantidade.
+- **Mais visual:** animações na abertura, uma janela mostrando o Spark preparando a IA, a comparação "sem × com o Spark", a faixa de ferramentas e o medidor de economia.
+
 ## 0.18.4 · 30/11/2026
 - Site mais direto: sem a faixa de números, e o **Baixar** logo no começo da página.
 

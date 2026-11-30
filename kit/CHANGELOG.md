@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 — 2026-11-30
+
+- **Site reescrito como uma história** (Comece pelo Porquê): a promessa, por que o Spark existe (sem × com o Spark), como funciona em 3 passos, o que muda no dia a dia, planos, dúvidas e o "Deixa com a gente".
+- **Copy nova em português e inglês**, sem números de quantidade: fala do que a pessoa ganha (limite rendendo mais, IA que faz e não só responde, tarefas inteiras num comando, fala do seu jeito, painel do dia, chaves seguras). Nova dúvida: "Vou gastar mais do meu limite?".
+- **Animações:** entrada em cascata, janela que mostra o Spark preparando a IA, faixa de ferramentas rolando, chave sem/com o Spark que alterna sozinha, linha que se desenha entre os passos, medidor de economia, luz que segue o mouse nos cartões e brilho nos botões. Tudo desliga para quem pede menos movimento.
+- Feito em HTML, CSS e JavaScript puros: sem framework, a página abre mais rápido.
+
 ## 0.18.4 — 2026-11-30
 
 - Site: sai a faixa de números da abertura (conectores, habilidades, temas, idiomas) e a seção **Baixar** sobe para logo depois dela, também primeiro no menu.

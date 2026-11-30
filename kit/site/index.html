@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Spark · Sua IA pronta para o seu trabalho</title>
-  <meta name="description" content="O Spark configura a sua IA para o seu trabalho em minutos: conectores, habilidades prontas, temas e um painel de início, com instalação em dois cliques no Windows e no Mac." />
+  <meta name="description" content="Você não assinou uma IA para virar técnico dela. O Spark entende como você trabalha e deixa a sua IA pronta em minutos: conectada às suas ferramentas, com o seu jeito e gastando menos do seu limite." />
   <meta property="og:title" content="Spark · Your AI, ready for your work" />
-  <meta property="og:description" content="Connectors, ready-made skills, themes and a two-click installer. Yearly or lifetime." />
+  <meta property="og:description" content="Spark learns how you work and gets your AI ready in minutes: connected to your tools, in your voice and using less of your limit." />
   <link rel="icon" href="logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="i18n.js"></script>
@@ -20,7 +20,7 @@
       <nav class="menu">
         <a class="opcional" href="#baixar" data-t="nav.baixar">Baixar</a>
         <a class="opcional" href="#como" data-t="nav.como">Como funciona</a>
-        <a class="opcional" href="#recursos" data-t="nav.recursos">Recursos</a>
+        <a class="opcional" href="#recursos" data-t="nav.recursos">O que muda</a>
         <a class="opcional" href="#planos" data-t="nav.planos">Planos</a>
         <a class="opcional" href="#perguntas" data-t="nav.duvidas">Dúvidas</a>
         <button class="icone-bt" id="trocar-idioma" type="button" aria-label="Mudar o idioma">
@@ -36,33 +36,55 @@
   </header>
 
   <main>
+    <!-- POR QUÊ: a promessa -->
     <section class="abertura">
       <div class="wrap">
-        <span class="selo" data-t="hero.selo">✦ Para quem quer usar IA de verdade, sem complicação</span>
-        <h1 data-t-html="hero.titulo">Sua IA <em>pronta para o seu trabalho</em> em minutos</h1>
-        <p class="lead" data-t="hero.lead">O Spark pergunta como você trabalha e configura a sua IA com o que faz sentido.</p>
-        <div class="acoes">
-          <a class="bt ambar" href="#planos" data-t="hero.cta">Quero o Spark ✦</a>
+        <span class="selo entra" data-t="hero.selo">✦ Feito para quem trabalha, não para quem configura</span>
+        <h1 class="entra" style="--d:.08s" data-t-html="hero.titulo">Sua IA <em>pronta para o seu trabalho</em> em minutos</h1>
+        <p class="lead entra" style="--d:.16s" data-t="hero.lead"></p>
+        <div class="acoes entra" style="--d:.24s">
+          <a class="bt ambar brilha" href="#planos" data-t="hero.cta">Quero minha IA pronta ✦</a>
           <a class="bt contorno" href="#como" data-t="hero.cta2">Ver como funciona</a>
         </div>
-        <p class="ias" data-t="hero.ias">Funciona hoje com o Claude · ChatGPT, Gemini e Cursor em breve</p>
+        <p class="ias entra" style="--d:.3s" data-t="hero.ias"></p>
+
+        <!-- demonstração: o Spark preparando a IA -->
+        <div class="demo entra" style="--d:.4s" aria-hidden="true">
+          <div class="demo-barra"><i></i><i></i><i></i><span data-t="demo.titulo">Spark · preparando a sua IA</span></div>
+          <ul class="demo-lista">
+            <li><b></b><span data-t="demo.1"></span></li>
+            <li><b></b><span data-t="demo.2"></span></li>
+            <li><b></b><span data-t="demo.3"></span></li>
+            <li><b></b><span data-t="demo.4"></span></li>
+            <li class="fim"><b></b><span data-t="demo.5"></span></li>
+          </ul>
+          <div class="demo-progresso"><i></i></div>
+        </div>
+      </div>
+
+      <div class="faixa">
+        <p data-t="faixa.titulo">Conversa com as ferramentas que você já usa</p>
+        <div class="faixa-trilho"><div class="faixa-itens">
+          <span>Gmail</span><span>Google Agenda</span><span>Google Drive</span><span>Notion</span><span>Canva</span><span>Figma</span><span>WhatsApp Business</span><span>Instagram</span><span>Meta Ads</span><span>Slack</span><span>Stripe</span><span>GitHub</span><span>Adobe</span><span>HubSpot</span><span>Spotify</span>
+        </div></div>
       </div>
     </section>
 
+    <!-- baixar -->
     <section id="baixar">
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="baixar.etiqueta">Baixar</span><h2 data-t="baixar.titulo">Baixe o instalador</h2><p data-t="baixar.sub"></p></div>
-        <div class="baixar revela">
-          <div class="cartao so">
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="baixar.etiqueta">Baixar</span><h2 data-t="baixar.titulo">Comece agora</h2><p data-t="baixar.sub"></p></div>
+        <div class="baixar">
+          <div class="cartao so revela luz">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z" /></svg>
             <h3>Windows</h3><p class="peso" id="peso-windows">Windows 10 e 11</p>
-            <a class="bt ambar" href="baixar/Spark-Windows.zip" download data-t="baixar.win">Baixar para Windows</a>
+            <a class="bt ambar brilha" href="baixar/Spark-Windows.zip" download data-t="baixar.win">Baixar para Windows</a>
             <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.win.aviso"></p><code>irm https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-windows.ps1 | iex</code></details>
           </div>
-          <div class="cartao so">
+          <div class="cartao so revela luz" style="--d:.1s">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>
             <h3>Mac</h3><p class="peso" id="peso-mac">macOS (Apple Silicon e Intel)</p>
-            <a class="bt ambar" href="baixar/Spark-Mac.zip" download data-t="baixar.mac">Baixar para Mac</a>
+            <a class="bt ambar brilha" href="baixar/Spark-Mac.zip" download data-t="baixar.mac">Baixar para Mac</a>
             <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.mac.aviso"></p><code>curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash</code></details>
           </div>
         </div>
@@ -70,57 +92,86 @@
       </div>
     </section>
 
-    <section id="como">
+    <!-- POR QUÊ: a crença e o contraste -->
+    <section id="porque">
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="como.etiqueta">Como funciona</span><h2 data-t="como.titulo">Do download ao trabalho rendendo</h2><p data-t="como.sub"></p></div>
-        <div class="grade quatro passos">
-          <div class="cartao revela"><div class="icone">⬇</div><h3 data-t="como.1.t"></h3><p data-t="como.1.p"></p></div>
-          <div class="cartao revela"><div class="icone">✎</div><h3 data-t="como.2.t"></h3><p data-t="como.2.p"></p></div>
-          <div class="cartao revela"><div class="icone">✦</div><h3 data-t="como.3.t"></h3><p data-t="como.3.p"></p></div>
-          <div class="cartao revela"><div class="icone">✓</div><h3 data-t="como.4.t"></h3><p data-t="como.4.p"></p></div>
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="porque.etiqueta">Por que o Spark existe</span><h2 class="largo" data-t="porque.titulo"></h2><p data-t="porque.sub"></p></div>
+        <div class="contraste revela" id="contraste">
+          <div class="chave" role="tablist">
+            <button type="button" role="tab" data-lado="sem" data-t="porque.sem">Sem o Spark</button>
+            <button type="button" role="tab" data-lado="com" class="on" data-t="porque.com">Com o Spark</button>
+            <i class="cursor"></i>
+          </div>
+          <div class="lados" data-lado="com">
+            <ul class="lado sem">
+              <li data-t="porque.sem.1"></li><li data-t="porque.sem.2"></li><li data-t="porque.sem.3"></li><li data-t="porque.sem.4"></li>
+            </ul>
+            <ul class="lado com">
+              <li data-t="porque.com.1"></li><li data-t="porque.com.2"></li><li data-t="porque.com.3"></li><li data-t="porque.com.4"></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- COMO -->
+    <section id="como">
+      <div class="wrap">
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="como.etiqueta">Como funciona</span><h2 class="largo" data-t="como.titulo"></h2></div>
+        <ol class="trilha" id="trilha">
+          <li class="revela"><span class="bola">1</span><h3 data-t="como.1.t"></h3><p data-t="como.1.p"></p></li>
+          <li class="revela" style="--d:.15s"><span class="bola">2</span><h3 data-t="como.2.t"></h3><p data-t="como.2.p"></p></li>
+          <li class="revela" style="--d:.3s"><span class="bola">3</span><h3 data-t="como.3.t"></h3><p data-t="como.3.p"></p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- O QUÊ -->
     <section id="recursos">
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="rec.etiqueta">Recursos</span><h2 data-t="rec.titulo">Tudo o que a sua IA precisa para trabalhar</h2></div>
-        <div class="grade tres">
-          <div class="cartao revela"><div class="icone">🔌</div><h3 data-t="rec.1.t"></h3><p data-t="rec.1.p"></p></div>
-          <div class="cartao revela"><div class="icone">🧩</div><h3 data-t="rec.2.t"></h3><p data-t="rec.2.p"></p></div>
-          <div class="cartao revela"><div class="icone">🎨</div><h3 data-t="rec.3.t"></h3><p data-t="rec.3.p"></p></div>
-          <div class="cartao revela"><div class="icone">📋</div><h3 data-t="rec.4.t"></h3><p data-t="rec.4.p"></p></div>
-          <div class="cartao revela"><div class="icone">💸</div><h3 data-t="rec.5.t"></h3><p data-t="rec.5.p"></p></div>
-          <div class="cartao revela"><div class="icone">👥</div><h3 data-t="rec.6.t"></h3><p data-t="rec.6.p"></p></div>
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="rec.etiqueta">O que muda</span><h2 class="largo" data-t="rec.titulo"></h2></div>
+        <div class="bento">
+          <div class="cartao luz grande revela" id="economia">
+            <div class="icone">⚡</div><h3 data-t="rec.1.t"></h3><p data-t="rec.1.p"></p>
+            <div class="medidor" aria-hidden="true">
+              <div><span data-t="rec.1.antes"></span><i class="antes"></i></div>
+              <div><span data-t="rec.1.depois"></span><i class="depois"></i></div>
+            </div>
+          </div>
+          <div class="cartao luz revela" style="--d:.08s"><div class="icone">🔌</div><h3 data-t="rec.2.t"></h3><p data-t="rec.2.p"></p></div>
+          <div class="cartao luz revela" style="--d:.16s"><div class="icone">🧩</div><h3 data-t="rec.3.t"></h3><p data-t="rec.3.p"></p></div>
+          <div class="cartao luz revela" style="--d:.08s"><div class="icone">💬</div><h3 data-t="rec.4.t"></h3><p data-t="rec.4.p"></p></div>
+          <div class="cartao luz revela" style="--d:.16s"><div class="icone">📋</div><h3 data-t="rec.5.t"></h3><p data-t="rec.5.p"></p></div>
+          <div class="cartao luz revela" style="--d:.24s"><div class="icone">🔒</div><h3 data-t="rec.6.t"></h3><p data-t="rec.6.p"></p></div>
         </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="temas.etiqueta">Temas</span><h2 data-t="temas.titulo">Escolha o clima da sua IA</h2></div>
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="temas.etiqueta">Com a sua cara</span><h2 data-t="temas.titulo"></h2></div>
         <div class="temas revela" id="temas"></div>
       </div>
     </section>
 
     <section id="planos">
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="planos.etiqueta">Planos</span><h2 data-t="planos.titulo">Um plano simples, sem surpresa</h2><p data-t="planos.sub"></p></div>
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="planos.etiqueta">Planos</span><h2 class="largo" data-t="planos.titulo"></h2><p data-t="planos.sub"></p></div>
         <div class="planos">
-          <div class="plano revela">
+          <div class="plano luz revela">
             <h3 data-t="plano.anual">Anual</h3>
             <p class="preco" data-t-html="plano.anual.preco">R$ 99,90<small> /ano</small></p>
             <p class="equivale" data-t="plano.anual.eq"></p>
             <ul><li data-t="plano.anual.1"></li><li data-t="plano.anual.2"></li><li data-t="plano.anual.3"></li><li data-t="plano.anual.4"></li><li data-t="plano.anual.5"></li></ul>
             <a class="bt contorno" href="conta.html?plano=anual" data-t="plano.anual.cta">Assinar o anual</a>
           </div>
-          <div class="plano destaque revela">
+          <div class="plano destaque luz revela" style="--d:.1s">
             <span class="fita" data-t="plano.vit.fita">Melhor valor</span>
             <h3 data-t="plano.vit">Vitalício</h3>
             <p class="preco" data-t-html="plano.vit.preco">R$ 499<small> uma vez</small></p>
             <p class="equivale" data-t="plano.vit.eq"></p>
             <ul><li data-t="plano.vit.1"></li><li data-t="plano.vit.2"></li><li data-t="plano.vit.3"></li><li data-t="plano.vit.4"></li><li data-t="plano.vit.5"></li></ul>
-            <a class="bt ambar" href="conta.html?plano=vitalicio" data-t="plano.vit.cta">Quero o vitalício ✦</a>
+            <a class="bt ambar brilha" href="conta.html?plano=vitalicio" data-t="plano.vit.cta">Quero o vitalício ✦</a>
           </div>
         </div>
         <p class="garantia" data-t="planos.garantia"></p>
@@ -129,7 +180,7 @@
 
     <section id="perguntas">
       <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="faq.etiqueta">Dúvidas</span><h2 data-t="faq.titulo">Perguntas frequentes</h2></div>
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="faq.etiqueta">Dúvidas</span><h2 data-t="faq.titulo"></h2></div>
         <details class="revela"><summary data-t="faq.1.q"></summary><p data-t="faq.1.a"></p></details>
         <details class="revela"><summary data-t="faq.2.q"></summary><p data-t="faq.2.a"></p></details>
         <details class="revela"><summary data-t="faq.3.q"></summary><p data-t="faq.3.a"></p></details>
@@ -144,7 +195,7 @@
         <div class="chamada revela">
           <h2 data-t="fim.titulo">Deixa com a gente. ✦</h2>
           <p class="lead" data-t="fim.lead"></p>
-          <div class="acoes"><a class="bt ambar" href="#planos" data-t="fim.cta">Escolher meu plano</a><a class="bt contorno" href="conta.html" data-t="fim.cta2">Já sou cliente</a></div>
+          <div class="acoes"><a class="bt ambar brilha" href="#planos" data-t="fim.cta">Escolher meu plano</a><a class="bt contorno" href="conta.html" data-t="fim.cta2">Já sou cliente</a></div>
         </div>
       </div>
     </section>

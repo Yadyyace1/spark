@@ -59,3 +59,59 @@
     document.addEventListener("spark-idioma", mostrar)
   }).catch(() => {})
 })()
+
+// Página inicial: demonstração, faixa de ferramentas, sem × com o Spark, trilha e luz nos cartões.
+;(() => {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  // Demonstração: cada etapa gira e fica pronta, e a barra enche; no fim, recomeça.
+  const lista = document.querySelectorAll(".demo-lista li")
+  const barra = document.querySelector(".demo-progresso")
+  if (lista.length && barra) {
+    let passo = 0
+    const mostrar = () => {
+      lista.forEach((li, i) => {
+        li.classList.toggle("feito", i < passo)
+        li.classList.toggle("rodando", i === passo && passo < lista.length)
+      })
+      barra.style.setProperty("--p", `${(passo / lista.length) * 100}%`)
+    }
+    if (calmo) { passo = lista.length; mostrar() }
+    else {
+      const andar = () => {
+        mostrar()
+        const fim = passo >= lista.length
+        setTimeout(() => { passo = fim ? 0 : passo + 1; andar() }, fim ? 3200 : passo === 0 ? 900 : 1100)
+      }
+      setTimeout(andar, 900)
+    }
+  }
+
+  // Faixa: os nomes vão duas vezes para a volta não ter emenda.
+  const itens = document.querySelector(".faixa-itens")
+  if (itens) itens.innerHTML += itens.innerHTML
+
+  // Sem × com o Spark: alterna sozinho até a pessoa clicar.
+  const contraste = document.getElementById("contraste")
+  if (contraste) {
+    const botoes = contraste.querySelectorAll(".chave button")
+    const virar = (lado) => {
+      contraste.dataset.lado = lado
+      botoes.forEach((b) => { b.classList.toggle("on", b.dataset.lado === lado); b.setAttribute("aria-selected", b.dataset.lado === lado) })
+    }
+    virar("sem")
+    let auto = calmo ? null : setInterval(() => virar(contraste.dataset.lado === "sem" ? "com" : "sem"), 3800)
+    botoes.forEach((b) => b.addEventListener("click", () => { clearInterval(auto); auto = null; virar(b.dataset.lado) }))
+  }
+
+  // Trilha do como funciona: a linha se desenha quando aparece.
+  const trilha = document.getElementById("trilha")
+  if (trilha) new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { trilha.classList.add("desenhada"); o.disconnect() } }), { threshold: 0.4 }).observe(trilha)
+
+  // Luz que segue o mouse nos cartões.
+  document.querySelectorAll(".luz").forEach((el) => el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect()
+    el.style.setProperty("--x", `${e.clientX - r.left}px`)
+    el.style.setProperty("--y", `${e.clientY - r.top}px`)
+  }))
+})()
