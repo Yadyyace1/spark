@@ -10,6 +10,7 @@
 
 create schema if not exists privado;
 revoke all on schema privado from public, anon, authenticated;
+grant usage on schema privado to supabase_auth_admin;  -- o gatilho de conta nova roda pelo Auth
 
 -- ---------- perfis ----------
 create table if not exists public.perfis (
