@@ -68,7 +68,7 @@
     },
     {
       "name": "boost-criacao",
-      "description": "Spark: criação — 17 skills de vídeo, roteiro, redes sociais, textos, estudo e uso do Claude.",
+      "description": "Spark: criação — 29 skills em português para vídeo, prompts de IA, redes, textos, atendimento e WhatsApp, vendas, estudo, rotina e para usar melhor o Claude.",
       "category": "productivity",
       "source": "./kit/plugins/boost-criacao"
     }

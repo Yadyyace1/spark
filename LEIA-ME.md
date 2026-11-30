@@ -3,43 +3,48 @@
 O Spark deixa o seu **Claude** pronto para trabalhar: instala o Claude Code, faz o login e abre um assistente no navegador. O assistente pergunta como você trabalha, recomenda conectores, plugins e skills, e instala tudo. Você só confirma e entra nas suas contas.
 
 ```
-LEIA-ME.md      ← este arquivo
-Spark.exe       ← instalador para Windows
-Spark.command   ← instalador para Mac
-kit/            ← todo o resto (plugins, skills, temas, painel, documentação)
+LEIA-ME.md               ← este arquivo
+Spark para Windows.exe   ← instalador para Windows
+Spark para Mac.command   ← instalador para Mac (macOS; não roda no iPhone/iPad)
+kit/                     ← todo o resto (plugins, skills, temas, painel, documentação)
 ```
 
 > Mantenha o instalador e a pasta `kit` **sempre juntos**: o instalador usa a pasta que está ao lado dele.
 
 ---
 
-## 1. Baixar
+## 1. Instalar no Windows (recomendado: sem nenhum aviso)
 
-1. Nesta página do GitHub, clique no botão verde **Code** → **Download ZIP**.
-2. **Descompacte** o zip (clique com o botão direito → *Extrair tudo* no Windows; dois cliques no Mac).
-   Não rode o instalador de dentro do zip.
+1. Aperte a tecla **Windows**, digite **PowerShell** e abra.
+2. Cole este comando e aperte **Enter**:
 
-## 2. Instalar no Windows
+   ```powershell
+   irm https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-windows.ps1 | iex
+   ```
 
-1. Abra a pasta descompactada e dê dois cliques em **Spark.exe** (o ícone da faísca).
-2. Se aparecer *"O Windows protegeu o computador"*: clique em **Mais informações** → **Executar assim mesmo**.
-   (O programa ainda não tem assinatura digital; isso só aparece na primeira vez.)
-3. Clique em **Começar**. O Spark:
+3. Ele baixa a versão mais nova para **Downloads\Spark Instalador vX.Y.Z** e abre o instalador sozinho. Clique em **Começar**. O Spark:
    - confere o Git e o Node.js e instala o que faltar (pergunta antes);
    - instala o Claude Code, se ainda não tiver;
    - abre o login da sua conta do Claude;
    - registra o kit no seu Claude;
    - abre o assistente no navegador.
 
-## 3. Instalar no Mac
+**Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe **Spark-Instalador-vX.Y.Z.zip**, descompacte (botão direito → *Extrair tudo*) e dê dois cliques em **Spark para Windows.exe**. Nesse caso o Windows mostra *"O Windows protegeu o computador"* na primeira vez: clique em **Mais informações** → **Executar assim mesmo**. O aviso aparece porque o programa ainda não tem assinatura digital paga; o comando acima não passa por ele.
 
-1. Abra a pasta descompactada.
-2. Na primeira vez: clique com o **botão direito** em **Spark.command** → **Abrir** → **Abrir**.
-   Das próximas vezes, dois cliques bastam.
-3. Se aparecer *"não tem permissão"*, abra o Terminal, digite `chmod +x ` (com o espaço), arraste o `Spark.command` para dentro da janela e aperte Enter. Depois repita o passo 2.
-4. O Terminal abre e o Spark instala o que faltar (Homebrew, Git, Node.js, uv e Claude Code), faz o login, registra o kit e abre o assistente. O Homebrew pede a senha do Mac.
+## 2. Instalar no Mac (recomendado: sem nenhum aviso)
 
-## 4. No assistente (navegador)
+1. Abra o **Terminal** (Cmd + Espaço, digite *Terminal*).
+2. Cole este comando e aperte **Enter**:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash
+   ```
+
+3. Ele baixa a versão mais nova para **Downloads/Spark Instalador vX.Y.Z** e abre o instalador. O Spark instala o que faltar (Homebrew, Git, Node.js, uv e Claude Code), faz o login, registra o kit e abre o assistente. O Homebrew pede a senha do Mac.
+
+**Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe o zip, abra a pasta e, na primeira vez, clique com o **botão direito** em **Spark para Mac.command** → **Abrir** → **Abrir**.
+
+## 3. No assistente (navegador)
 
 1. Responda as perguntas sobre o seu trabalho.
 2. Escolha o visual, os conectores e as skills.
@@ -86,9 +91,9 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 
 ## Atualizar
 
-Baixe o zip novo, descompacte e rode o instalador outra vez: ele troca o kit antigo pelo novo (pergunta antes) e mantém as suas escolhas.
+Rode de novo o mesmo comando do passo 1 (Windows) ou 2 (Mac): ele baixa a versão nova numa pasta com o número da versão e troca o kit antigo pelo novo (pergunta antes) e mantém as suas escolhas.
 
-## Instalar pelo terminal (opcional)
+## Instalar só os plugins pelo Claude Code (opcional)
 
 Para quem já usa o Claude Code e prefere comandos:
 
@@ -112,11 +117,11 @@ Depois, dentro do Claude Code, digite `/onboarding`. O passo a passo completo es
 | O que aconteceu | O que fazer |
 |---|---|
 | "Não achei a pasta kit" | o instalador saiu de perto da pasta `kit`: deixe os dois na mesma pasta |
-| O Windows bloqueou o Spark.exe | **Mais informações** → **Executar assim mesmo** |
-| O Mac não abre o Spark.command | botão direito → **Abrir**; se não der, o `chmod +x` do passo 3 do Mac |
+| O Windows mostrou "O Windows protegeu o computador" | use o comando do passo 1, ou **Mais informações** → **Executar assim mesmo** |
+| O Mac não abre o Spark para Mac.command | use o comando do passo 2, ou botão direito → **Abrir** |
 | O tema ou o painel não apareceram | feche e abra de novo o app do Claude |
 | A instalação parou no meio | abra o instalador de novo: ele continua de onde parou |
 
 ---
 
-<sub>Para quem mantém o Spark: o `Spark.exe` é gerado por `kit/instalador/montar.ps1` (que também atualiza o catálogo `.claude-plugin/` da raiz, usado pela instalação pelo terminal), e o zip do Mac por `kit/instalador/montar_mac.py`. O histórico de versões está em [kit/CHANGELOG.md](kit/CHANGELOG.md).</sub>
+<sub>Para quem mantém o Spark: o `Spark para Windows.exe` é gerado por `kit/instalador/montar.ps1` (que também atualiza o catálogo `.claude-plugin/` da raiz, usado pela instalação pelo terminal), e o zip do Mac por `kit/instalador/montar_mac.py`. O histórico de versões está em [kit/CHANGELOG.md](kit/CHANGELOG.md).</sub>

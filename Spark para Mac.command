@@ -1,5 +1,5 @@
 #!/bin/bash
-# Spark: o instalador do Spark para macOS. Faz no Mac o mesmo que o Spark.exe no Windows:
+# Spark: o instalador do Spark para macOS. Faz no Mac o mesmo que o Spark para Windows.exe no Windows:
 # prepara o Mac (Homebrew, Git, Node.js, uv), instala o Claude Code, faz o login, registra o kit desta pasta
 # e abre o assistente no navegador, que instala o resto. Abre com dois cliques (no Terminal).
 # Nada é instalado sem uma confirmação; senhas e chaves nunca passam pelo chat.
@@ -36,7 +36,7 @@ no_perfil() {
   grep -qsF "$1" "$HOME/.zprofile" || printf '\n%s\n' "$1" >> "$HOME/.zprofile"
 }
 
-[ -d "$KIT" ] || parar "não achei a pasta kit ao lado do Spark.command. Mantenha os arquivos juntos, na pasta que você recebeu."
+[ -d "$KIT" ] || parar "não achei a pasta kit ao lado do Spark para Mac.command. Mantenha os arquivos juntos, na pasta que você recebeu."
 
 # 1. Homebrew (o instalador de programas do Mac)
 etapa "Preparar o Mac (Homebrew, Git, Node.js e uv)"

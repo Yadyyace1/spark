@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0 — 2026-11-30
+
+- **Instalar sem o aviso "O Windows protegeu o computador":** um comando no PowerShell (`kit/instalador/instalar-windows.ps1`) baixa a versão mais nova da página de Releases, descompacta em `Downloads\Spark Instalador vX.Y.Z` e abre o instalador. O SmartScreen só avisa sobre arquivos baixados pelo navegador, então por esse caminho o aviso não aparece. No Mac, o mesmo com `kit/instalador/instalar-mac.sh`, que também evita o bloqueio do Gatekeeper.
+- **Nomes que dizem o sistema:** `Spark para Windows.exe` e `Spark para Mac.command`.
+- **Zip de cada versão com o número na pasta:** `kit/instalador/montar_release.py` gera `Spark-Instalador-vX.Y.Z.zip`, que abre a pasta `Spark Instalador vX.Y.Z` (com os dois instaladores, o LEIA-ME e o kit), publicado em Releases.
+- LEIA-ME com os comandos como caminho principal e o download pelo navegador como alternativa.
+
 ## 0.14.1 — 2026-11-30
 
 - **Repositório simplificado:** na raiz ficam só o `LEIA-ME.md`, o `Spark.exe` (Windows), o `Spark.command` (Mac) e a pasta `kit`, com todo o resto. Quem baixa o zip do GitHub já recebe os instaladores prontos para usar.

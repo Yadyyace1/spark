@@ -1,10 +1,10 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""Monta o zip do Spark para Mac: Spark.command (executável), LEIA-ME-MAC.txt e a pasta kit.
+"""Monta o zip do Spark para Mac: Spark para Mac.command (executável), LEIA-ME-MAC.txt e a pasta kit.
 
 O zip é feito aqui (e não pelo Compress-Archive do Windows) para gravar a permissão de execução do
-Spark.command: sem ela, o Mac não abre o arquivo com dois cliques.
+Spark para Mac.command: sem ela, o Mac não abre o arquivo com dois cliques.
 
 Uso: uv run kit/instalador/montar_mac.py [saida.zip]
 """
@@ -30,7 +30,7 @@ def adicionar(z: zipfile.ZipFile, origem: Path, destino: str, modo: int) -> None
 def main() -> None:
     saida = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent.parent / "Spark - Instalador Mac.zip"
     with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
-        adicionar(z, REPO.parent / "Spark.command", f"{PASTA}/Spark.command", 0o755)
+        adicionar(z, REPO.parent / "Spark para Mac.command", f"{PASTA}/Spark para Mac.command", 0o755)
         adicionar(z, AQUI / "mac" / "LEIA-ME-MAC.txt", f"{PASTA}/LEIA-ME-MAC.txt", 0o644)
         n = 0
         for arq in sorted(REPO.rglob("*")):

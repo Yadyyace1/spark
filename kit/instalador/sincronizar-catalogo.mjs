@@ -1,5 +1,5 @@
 // Gera o catálogo da raiz do repositório (.claude-plugin/marketplace.json) a partir de kit/.claude-plugin/marketplace.json.
-// O de dentro do kit é o original (é o que o Spark.exe e o Spark.command registram). O da raiz só existe para
+// O de dentro do kit é o original (é o que o Spark para Windows.exe e o Spark para Mac.command registram). O da raiz só existe para
 // "claude plugin marketplace add Yadyyace1/spark" funcionar direto do GitHub, com os plugins em ./kit/plugins.
 // Uso: node kit/instalador/sincronizar-catalogo.mjs   (o montar.ps1 já roda)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
