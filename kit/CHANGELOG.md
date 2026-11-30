@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 — 2026-11-30
+
+- **Site para qualquer IA e qualquer país:** "Sua IA pronta para o seu trabalho em minutos". Os textos falam de IA em geral; o site diz com clareza que hoje funciona com o Claude e que ChatGPT, Gemini e Cursor estão chegando.
+- **Português e inglês:** `site/i18n.js` traduz a página inicial e a de conta (incluindo mensagens de erro e de pagamento). Abre no idioma do navegador e tem um botão de idioma ao lado do Entrar.
+- **Tema claro e escuro:** botão ao lado do idioma; abre no escuro e lembra a escolha.
+- "O que vem" virou **Recursos**; os 6 recursos ficam em 3 + 3, e os 4 passos de "Como funciona" numa linha só.
+
 ## 0.17.1 — 2026-11-30
 
 - **No ar:** projeto `spark` no Supabase (São Paulo) com o banco e as três funções publicadas, site em `spark-claude.vercel.app`, webhook e portal do cliente do Stripe em modo de teste.

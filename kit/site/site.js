@@ -27,9 +27,18 @@
       d.className = "tema"
       d.style.background = `linear-gradient(160deg, ${fundo}, ${fundo}ee)`
       d.style.color = texto
-      d.innerHTML = `<div class="barras"><i style="background:${destaque}"></i><i style="background:${texto};opacity:.35"></i><i style="background:${texto};opacity:.2"></i></div><b></b><span>tema do Claude</span>`
-      d.querySelector("b").textContent = nome
+      d.innerHTML = `<div class="barras"><i style="background:${destaque}"></i><i style="background:${texto};opacity:.35"></i><i style="background:${texto};opacity:.2"></i></div><b></b><span data-t="temas.tema"></span>`
+      d.querySelector("b").dataset.nome = nome
       caixa.appendChild(d)
     }
+    // Nomes dos temas no idioma escolhido (os que mudam do português para o inglês).
+    const EN = { "Âmbar": "Amber", "Floresta": "Forest", "Oceano": "Ocean", "Caderno": "Notebook", "Grafite": "Graphite", "Azul Royal": "Royal Blue", "Noite estrelada": "Starry Night" }
+    const nomear = () => caixa.querySelectorAll(".tema").forEach((d) => {
+      const b = d.querySelector("b")
+      b.textContent = window.idiomaSpark?.() === "en" ? (EN[b.dataset.nome] ?? b.dataset.nome) : b.dataset.nome
+      d.querySelector("span").textContent = window.t ? t("temas.tema") : ""
+    })
+    nomear()
+    document.addEventListener("spark-idioma", nomear)
   }
 })()
