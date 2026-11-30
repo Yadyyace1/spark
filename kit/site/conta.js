@@ -119,7 +119,10 @@ const NOTAS = {
   mercadopago: "Pix, boleto ou cartão (Visa, Mastercard, Elo, Hipercard, American Express) em até 12x. No Mercado Pago o anual não renova sozinho: quando estiver perto de vencer, é só renovar aqui (os dias que faltam não se perdem).",
   stripe: "Cartão de crédito de qualquer país (Visa, Mastercard, American Express e outras). O anual renova sozinho todo ano; dá para cancelar a qualquer momento em Configurações.",
 }
-const meio = () => document.querySelector('input[name="meio"]:checked')?.value || "mercadopago"
+// Mercado Pago desligado por padrão (config.js: mercadopago: true para voltar com Pix, boleto e parcelamento).
+const COM_MP = CFG.mercadopago === true
+if (!COM_MP) $("meios").classList.add("oculto")
+const meio = () => COM_MP ? (document.querySelector('input[name="meio"]:checked')?.value || "mercadopago") : "stripe"
 function mostrarNota() { $("nota-meio").textContent = NOTAS[meio()] + " Os dados do cartão são digitados na página de pagamento e nunca passam pelo Spark." }
 document.querySelectorAll('input[name="meio"]').forEach((r) => r.addEventListener("change", mostrarNota))
 mostrarNota()

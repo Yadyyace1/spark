@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1 — 2026-11-30
+
+- **No ar:** projeto `spark` no Supabase (São Paulo) com o banco e as três funções publicadas, site em `spark-claude.vercel.app`, webhook e portal do cliente do Stripe em modo de teste.
+- **Mercado Pago desligado** no site por enquanto: a página de conta cobra só pelo Stripe. O código continua no kit; para voltar com Pix, boleto e parcelamento, ponha `mercadopago: true` em `site/config.js` e os segredos `MP_*` no Supabase.
+
 ## 0.17.0 — 2026-11-30
 
 - **Mercado Pago para o Brasil**, ao lado do Stripe (que fica para pagamentos internacionais):
