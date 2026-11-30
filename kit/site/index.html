@@ -42,24 +42,22 @@
         <span class="selo entra" data-t="hero.selo">✦ Feito para quem trabalha, não para quem configura</span>
         <h1 class="entra" style="--d:.08s" data-t-html="hero.titulo">Sua IA <em>pronta para o seu trabalho</em> em minutos</h1>
         <p class="lead entra" style="--d:.16s" data-t="hero.lead"></p>
-        <div class="acoes entra" style="--d:.24s">
-          <a class="bt ambar brilha" href="#planos" data-t="hero.cta">Quero minha IA pronta ✦</a>
-          <a class="bt contorno" href="#como" data-t="hero.cta2">Ver como funciona</a>
+        <!-- baixar: o primeiro passo já na abertura -->
+        <div class="baixar-topo entra" id="baixar" style="--d:.24s">
+          <div class="botoes-so">
+            <a class="bt ambar brilha so-bt" href="baixar/Spark-Windows.zip" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z" /></svg>
+              <span><span data-t="baixar.win">Baixar grátis para Windows</span><small id="peso-windows">Windows 10 e 11</small></span>
+            </a>
+            <a class="bt contorno so-bt" href="baixar/Spark-Mac.zip" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>
+              <span><span data-t="baixar.mac">Baixar grátis para Mac</span><small id="peso-mac">macOS (Apple Silicon e Intel)</small></span>
+            </a>
+          </div>
+          <ul class="aviso-so"><li data-t-html="baixar.aviso"></li></ul>
+          <p class="nota-so"><span data-t="baixar.nota"></span> <span id="versao-atual"></span></p>
         </div>
         <p class="ias entra" style="--d:.3s" data-t="hero.ias"></p>
-
-        <!-- demonstração: o Spark preparando a IA -->
-        <div class="demo entra" style="--d:.4s" aria-hidden="true">
-          <div class="demo-barra"><i></i><i></i><i></i><span data-t="demo.titulo">Spark · preparando a sua IA</span></div>
-          <ul class="demo-lista">
-            <li><b></b><span data-t="demo.1"></span></li>
-            <li><b></b><span data-t="demo.2"></span></li>
-            <li><b></b><span data-t="demo.3"></span></li>
-            <li><b></b><span data-t="demo.4"></span></li>
-            <li class="fim"><b></b><span data-t="demo.5"></span></li>
-          </ul>
-          <div class="demo-progresso"><i></i></div>
-        </div>
       </div>
 
       <div class="faixa">
@@ -70,45 +68,37 @@
       </div>
     </section>
 
-    <!-- baixar -->
-    <section id="baixar">
-      <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="baixar.etiqueta">Baixar</span><h2 data-t="baixar.titulo">Comece agora</h2><p data-t="baixar.sub"></p></div>
-        <div class="baixar">
-          <div class="cartao so revela luz">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z" /></svg>
-            <h3>Windows</h3><p class="peso" id="peso-windows">Windows 10 e 11</p>
-            <a class="bt ambar brilha" href="baixar/Spark-Windows.zip" download data-t="baixar.win">Baixar para Windows</a>
-            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.win.aviso"></p><code>irm https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-windows.ps1 | iex</code></details>
-          </div>
-          <div class="cartao so revela luz" style="--d:.1s">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>
-            <h3>Mac</h3><p class="peso" id="peso-mac">macOS (Apple Silicon e Intel)</p>
-            <a class="bt ambar brilha" href="baixar/Spark-Mac.zip" download data-t="baixar.mac">Baixar para Mac</a>
-            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.mac.aviso"></p><code>curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash</code></details>
-          </div>
-        </div>
-        <p class="garantia" id="versao-atual"></p>
-      </div>
-    </section>
-
     <!-- POR QUÊ: a crença e o contraste -->
     <section id="porque">
       <div class="wrap">
         <div class="titulo-secao revela"><span class="etiqueta" data-t="porque.etiqueta">Por que o Spark existe</span><h2 class="largo" data-t="porque.titulo"></h2><p data-t="porque.sub"></p></div>
-        <div class="contraste revela" id="contraste">
-          <div class="chave" role="tablist">
-            <button type="button" role="tab" data-lado="sem" data-t="porque.sem">Sem o Spark</button>
-            <button type="button" role="tab" data-lado="com" class="on" data-t="porque.com">Com o Spark</button>
-            <i class="cursor"></i>
+        <div class="porque-grade">
+          <!-- demonstração: o Spark preparando a IA -->
+          <div class="demo revela" aria-hidden="true">
+            <div class="demo-barra"><i></i><i></i><i></i><span data-t="demo.titulo">Spark · preparando a sua IA</span></div>
+            <ul class="demo-lista">
+              <li><b></b><span data-t="demo.1"></span></li>
+              <li><b></b><span data-t="demo.2"></span></li>
+              <li><b></b><span data-t="demo.3"></span></li>
+              <li><b></b><span data-t="demo.4"></span></li>
+              <li class="fim"><b></b><span data-t="demo.5"></span></li>
+            </ul>
+            <div class="demo-progresso"><i></i></div>
           </div>
-          <div class="lados" data-lado="com">
-            <ul class="lado sem">
-              <li data-t="porque.sem.1"></li><li data-t="porque.sem.2"></li><li data-t="porque.sem.3"></li><li data-t="porque.sem.4"></li>
-            </ul>
-            <ul class="lado com">
-              <li data-t="porque.com.1"></li><li data-t="porque.com.2"></li><li data-t="porque.com.3"></li><li data-t="porque.com.4"></li>
-            </ul>
+          <div class="contraste revela" id="contraste" style="--d:.1s">
+            <div class="chave" role="tablist">
+              <button type="button" role="tab" data-lado="sem" data-t="porque.sem">Sem o Spark</button>
+              <button type="button" role="tab" data-lado="com" class="on" data-t="porque.com">Com o Spark</button>
+              <i class="cursor"></i>
+            </div>
+            <div class="lados">
+              <ul class="lado sem">
+                <li data-t="porque.sem.1"></li><li data-t="porque.sem.2"></li><li data-t="porque.sem.3"></li><li data-t="porque.sem.4"></li><li data-t="porque.sem.5"></li>
+              </ul>
+              <ul class="lado com">
+                <li data-t="porque.com.1"></li><li data-t="porque.com.2"></li><li data-t="porque.com.3"></li><li data-t="porque.com.4"></li><li data-t="porque.com.5"></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -157,21 +147,35 @@
     <section id="planos">
       <div class="wrap">
         <div class="titulo-secao revela"><span class="etiqueta" data-t="planos.etiqueta">Planos</span><h2 class="largo" data-t="planos.titulo"></h2><p data-t="planos.sub"></p></div>
-        <div class="planos">
+        <div class="ciclo revela" role="tablist" id="ciclo">
+          <button type="button" role="tab" data-ciclo="mensal" data-t="plano.mensal">Mensal</button>
+          <button type="button" role="tab" data-ciclo="anual" class="on" data-t="plano.anual">Anual</button>
+          <span class="economia" data-t="plano.economia">-58%</span>
+        </div>
+        <div class="planos tres" id="planos-cartoes" data-ciclo="anual">
           <div class="plano luz revela">
-            <h3 data-t="plano.anual">Anual</h3>
-            <p class="preco" data-t-html="plano.anual.preco">R$ 99,90<small> /ano</small></p>
-            <p class="equivale" data-t="plano.anual.eq"></p>
-            <ul><li data-t="plano.anual.1"></li><li data-t="plano.anual.2"></li><li data-t="plano.anual.3"></li><li data-t="plano.anual.4"></li><li data-t="plano.anual.5"></li></ul>
-            <a class="bt contorno" href="conta.html?plano=anual" data-t="plano.anual.cta">Assinar o anual</a>
+            <h3 data-t="plano.gratis">Grátis</h3>
+            <p class="preco" data-t="plano.gratis.preco">R$ 0</p>
+            <p class="equivale" data-t="plano.gratis.eq"></p>
+            <ul><li data-t="plano.gratis.1"></li><li data-t="plano.gratis.2"></li><li data-t="plano.gratis.3"></li><li data-t="plano.gratis.4"></li><li data-t="plano.gratis.5"></li></ul>
+            <a class="bt contorno" href="#baixar" data-t="plano.gratis.cta">Baixar grátis</a>
           </div>
           <div class="plano destaque luz revela" style="--d:.1s">
-            <span class="fita" data-t="plano.vit.fita">Melhor valor</span>
+            <span class="fita" data-t="plano.pro.fita">Mais escolhido</span>
+            <h3 data-t="plano.pro">Pro</h3>
+            <p class="preco so-anual" data-t-html="plano.pro.anual.preco"></p><p class="equivale so-anual" data-t="plano.pro.anual.eq"></p>
+            <p class="preco so-mensal" data-t-html="plano.pro.mensal.preco"></p><p class="equivale so-mensal" data-t="plano.pro.mensal.eq"></p>
+            <ul><li data-t="plano.pro.1"></li><li data-t="plano.pro.2"></li><li data-t="plano.pro.3"></li><li data-t="plano.pro.4"></li><li data-t="plano.pro.5"></li><li data-t="plano.pro.6"></li><li data-t="plano.pro.7"></li></ul>
+            <a class="bt ambar brilha so-anual" href="conta.html?plano=anual" data-t="plano.pro.cta.anual">Assinar o Pro anual ✦</a>
+            <a class="bt ambar brilha so-mensal" href="conta.html?plano=mensal" data-t="plano.pro.cta.mensal">Assinar o Pro mensal</a>
+          </div>
+          <div class="plano luz revela" style="--d:.2s">
+            <span class="fita discreta" data-t="plano.vit.fita">Para sempre</span>
             <h3 data-t="plano.vit">Vitalício</h3>
             <p class="preco" data-t-html="plano.vit.preco">R$ 499<small> uma vez</small></p>
             <p class="equivale" data-t="plano.vit.eq"></p>
             <ul><li data-t="plano.vit.1"></li><li data-t="plano.vit.2"></li><li data-t="plano.vit.3"></li><li data-t="plano.vit.4"></li><li data-t="plano.vit.5"></li></ul>
-            <a class="bt ambar brilha" href="conta.html?plano=vitalicio" data-t="plano.vit.cta">Quero o vitalício ✦</a>
+            <a class="bt contorno" href="conta.html?plano=vitalicio" data-t="plano.vit.cta">Quero o vitalício ✦</a>
           </div>
         </div>
         <p class="garantia" data-t="planos.garantia"></p>
@@ -186,6 +190,7 @@
         <details class="revela"><summary data-t="faq.3.q"></summary><p data-t="faq.3.a"></p></details>
         <details class="revela"><summary data-t="faq.4.q"></summary><p data-t="faq.4.a"></p></details>
         <details class="revela"><summary data-t="faq.5.q"></summary><p data-t="faq.5.a"></p></details>
+        <details class="revela"><summary data-t="faq.7.q"></summary><p data-t="faq.7.a"></p></details>
         <details class="revela"><summary data-t="faq.6.q"></summary><p data-t="faq.6.a"></p></details>
       </div>
     </section>
@@ -195,7 +200,7 @@
         <div class="chamada revela">
           <h2 data-t="fim.titulo">Deixa com a gente. ✦</h2>
           <p class="lead" data-t="fim.lead"></p>
-          <div class="acoes"><a class="bt ambar brilha" href="#planos" data-t="fim.cta">Escolher meu plano</a><a class="bt contorno" href="conta.html" data-t="fim.cta2">Já sou cliente</a></div>
+          <div class="acoes"><a class="bt ambar brilha" href="#baixar" data-t="fim.cta">Escolher meu plano</a><a class="bt contorno" href="conta.html" data-t="fim.cta2">Já sou cliente</a></div>
         </div>
       </div>
     </section>

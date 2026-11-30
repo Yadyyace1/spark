@@ -1,6 +1,6 @@
 // Função "stripe-webhook": o Stripe avisa aqui quando um pagamento cai, uma assinatura renova ou é cancelada.
 // Confere a assinatura do aviso (STRIPE_WEBHOOK_SECRET), ignora avisos repetidos e atualiza public.assinaturas.
-import { admin, daquiUmAno } from "../_shared/comum.ts"
+import { admin, validade } from "../_shared/comum.ts"
 
 const TOLERANCIA = 300 // segundos
 
@@ -48,24 +48,24 @@ Deno.serve(async (req) => {
         const conta = o.metadata?.conta, plano = o.metadata?.plano
         if (!conta) break
         if (plano === "vitalicio") await gravar(conta, { plano: "vitalicio", ativo_ate: null, origem: "stripe", cliente_stripe: o.customer ?? undefined })
-        if (plano === "anual") {
+        if (plano === "anual" || plano === "mensal") {
           const atual = await db.from("assinaturas").select("plano").eq("conta", conta).maybeSingle()
-          if (atual.data?.plano !== "vitalicio") await gravar(conta, { plano: "anual", ativo_ate: daquiUmAno(), origem: "stripe", cliente_stripe: o.customer ?? undefined })
+          if (atual.data?.plano !== "vitalicio") await gravar(conta, { plano, ativo_ate: validade(plano), origem: "stripe", cliente_stripe: o.customer ?? undefined })
         }
         break
       }
-      // Renovação do anual
+      // Renovação do Pro (mensal ou anual)
       case "invoice.paid": {
         if (o.billing_reason !== "subscription_cycle" || !o.customer) break
         const c = await contaDoCliente(o.customer)
-        if (c && c.plano !== "vitalicio") await gravar(c.conta, { plano: "anual", ativo_ate: daquiUmAno(), origem: "stripe" })
+        if (c && (c.plano === "anual" || c.plano === "mensal")) await gravar(c.conta, { plano: c.plano, ativo_ate: validade(c.plano), origem: "stripe" })
         break
       }
-      // Assinatura cancelada (pela pessoa no Portal, ou por falta de pagamento)
+      // Assinatura cancelada (pela pessoa no Portal, ou por falta de pagamento): volta para o grátis
       case "customer.subscription.deleted": {
         if (!o.customer) break
         const c = await contaDoCliente(o.customer)
-        if (c && c.plano === "anual" && c.origem === "stripe") await gravar(c.conta, { plano: "", ativo_ate: null, origem: "" })
+        if (c && (c.plano === "anual" || c.plano === "mensal") && c.origem === "stripe") await gravar(c.conta, { plano: "", ativo_ate: null, origem: "" })
         break
       }
       // Estorno do vitalício

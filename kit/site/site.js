@@ -104,6 +104,13 @@
     botoes.forEach((b) => b.addEventListener("click", () => { clearInterval(auto); auto = null; virar(b.dataset.lado) }))
   }
 
+  // Planos: Pro mensal ou anual.
+  const ciclo = document.getElementById("ciclo"), cartoes = document.getElementById("planos-cartoes")
+  if (ciclo && cartoes) ciclo.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    cartoes.dataset.ciclo = b.dataset.ciclo
+    ciclo.querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b) })
+  }))
+
   // Trilha do como funciona: a linha se desenha quando aparece.
   const trilha = document.getElementById("trilha")
   if (trilha) new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { trilha.classList.add("desenhada"); o.disconnect() } }), { threshold: 0.4 }).observe(trilha)

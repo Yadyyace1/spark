@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
     if (pedido.acao === "checkout" && pedido.provedor === "mercadopago") {
       const plano = pedido.plano as Plano
       if (!(plano in PLANOS)) return responder(req, 400, { erro: "plano inválido" })
+      if (plano === "mensal") return responder(req, 400, { erro: "o Pro mensal é só no cartão (Stripe)" })
       if (assinatura?.plano === "vitalicio") return responder(req, 400, { erro: "você já tem o acesso vitalício" })
       const preferencia = await mercadoPago("checkout/preferences", {
         items: [{ id: plano, title: PLANOS[plano].nome, quantity: 1, currency_id: "BRL", unit_price: PLANOS[plano].valor / 100 }],
@@ -63,7 +64,7 @@ Deno.serve(async (req) => {
       if (!(plano in PLANOS)) return responder(req, 400, { erro: "plano inválido" })
       if (assinatura?.plano === "vitalicio") return responder(req, 400, { erro: "você já tem o acesso vitalício" })
       const campos: Record<string, string> = {
-        mode: plano === "anual" ? "subscription" : "payment",
+        mode: PLANOS[plano].intervalo ? "subscription" : "payment",
         customer: await garantirCliente(),
         client_reference_id: usuario.id,
         "metadata[conta]": usuario.id,
@@ -77,8 +78,9 @@ Deno.serve(async (req) => {
         locale: "auto",
         "customer_update[name]": "auto",
       }
-      if (plano === "anual") {
-        campos["line_items[0][price_data][recurring][interval]"] = "year"
+      const intervalo = PLANOS[plano].intervalo
+      if (intervalo) {
+        campos["line_items[0][price_data][recurring][interval]"] = intervalo
         campos["subscription_data[metadata][conta]"] = usuario.id
       } else {
         // Vitalício: pagamento único. O Stripe no Brasil ainda não oferece parcelamento (ver docs/CONTAS-E-PAGAMENTOS.md).

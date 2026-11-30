@@ -10,12 +10,17 @@ function chaveSecreta(): string {
 export const admin = () =>
   createClient(Deno.env.get("SUPABASE_URL")!, chaveSecreta(), { auth: { persistSession: false, autoRefreshToken: false } })
 
-/** Preços em centavos de real. Anual: R$ 99,90 por ano. Vitalício: R$ 499,00 uma vez (pode parcelar). */
+/** Preços em centavos de real. Pro mensal: R$ 19,90 por mês. Pro anual: R$ 99,90 por ano. Vitalício: R$ 499,00 uma vez.
+ *  O plano grátis não passa por aqui (é quem não tem plano). */
 export const PLANOS = {
-  anual: { valor: 9990, nome: "Spark · plano anual" },
-  vitalicio: { valor: 49900, nome: "Spark · acesso vitalício" },
+  mensal: { valor: 1990, nome: "Spark Pro · mensal", intervalo: "month" },
+  anual: { valor: 9990, nome: "Spark Pro · anual", intervalo: "year" },
+  vitalicio: { valor: 49900, nome: "Spark · acesso vitalício", intervalo: null },
 } as const
 export type Plano = keyof typeof PLANOS
+
+/** Até quando um plano que renova vale depois de cada cobrança (com uns dias de folga para a renovação chegar). */
+export const validade = (plano: "mensal" | "anual") => new Date(Date.now() + (plano === "mensal" ? 33 : 366) * 24 * 3600 * 1000).toISOString()
 
 /** Endereço do site (página de conta), configurado nos segredos: SITE_URL=https://... */
 export const SITE = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "")

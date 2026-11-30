@@ -134,18 +134,20 @@ async function mostrarConta() {
 
   const plano = assinatura?.plano || ""
   const ate = assinatura?.ativo_ate ? new Date(assinatura.ativo_ate) : null
-  const ativo = plano === "vitalicio" || (plano === "anual" && ate && ate > new Date())
+  const ativo = plano === "vitalicio" || ((plano === "anual" || plano === "mensal") && ate && ate > new Date())
   // Texto do plano no idioma atual (refeito quando a pessoa troca o idioma).
   estadoPlano = () => {
     $("plano-status").textContent = !ativo ? t("conta.sem.plano")
       : plano === "vitalicio" ? t("conta.vitalicio")
-      : t("conta.anual.ate", { data: ate.toLocaleDateString(local()) })
+      : t(plano === "mensal" ? "conta.mensal.ate" : "conta.anual.ate", { data: ate.toLocaleDateString(local()) })
   }
   estadoPlano()
-  // Vitalício: nada para comprar. Anual pelo Stripe: renova sozinho. Anual pelo Mercado Pago: pode renovar antes de vencer.
+  // Vitalício: nada para comprar. Pro pelo Stripe: renova sozinho (quem tem o mensal ainda pode passar para o anual ou o vitalício).
+  // Anual pelo Mercado Pago: pode renovar antes de vencer.
   $("bloco-compra").classList.toggle("oculto", plano === "vitalicio")
   const anual = $("comprar").querySelector('[data-plano="anual"]')
-  anual.classList.toggle("oculto", !!ativo && assinatura?.origem !== "mercadopago")
+  anual.classList.toggle("oculto", !!ativo && plano === "anual" && assinatura?.origem !== "mercadopago")
+  $("comprar").querySelector('[data-plano="mensal"]').classList.toggle("oculto", !!ativo)
   if (ativo && assinatura?.origem === "mercadopago") { anual.dataset.t = "conta.renovar"; anual.textContent = t("conta.renovar") }
   $("portal").disabled = !assinatura?.cliente_stripe
 

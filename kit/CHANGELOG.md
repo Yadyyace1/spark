@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0 — 2026-11-30
+
+- **Plano grátis + Pro:** grátis (instalador, todos os temas, conectores gratuitos, economia básica de tokens e perfil), **Pro mensal R$ 19,90** ou **anual R$ 99,90** (as habilidades do ofício, todos os conectores com instalação guiada, economia completa, memória do negócio, painel completo, backup, comunidade) e **vitalício R$ 499**. O porquê e a tabela completa em `docs/PLANOS.md`.
+- **Site:** os botões de baixar (grátis, Windows e Mac) foram para a abertura, no lugar de "Quero minha IA pronta" e "Ver como funciona"; o aviso do Windows/Mac virou uma linha só e a instrução de descompactar, uma nota com *. A demonstração do Spark preparando a IA fica ao lado do "sem × com o Spark", agora com 5 itens de cada lado. Planos em três cartões, com a chave mensal/anual. Nova dúvida: "O grátis é grátis mesmo?".
+- **Pagamento:** o Pro mensal é uma assinatura mês a mês no Stripe (`pagamento` e `stripe-webhook`); cancelar volta para o grátis. Para o banco que já existe: `supabase/migracao-0.20-pro-mensal.sql`.
+- Ainda falta: o assistente separar o que é do grátis e o que é do Pro (hoje libera tudo).
+
 ## 0.19.0 — 2026-11-30
 
 - **Site reescrito como uma história** (Comece pelo Porquê): a promessa, por que o Spark existe (sem × com o Spark), como funciona em 3 passos, o que muda no dia a dia, planos, dúvidas e o "Deixa com a gente".

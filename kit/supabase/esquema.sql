@@ -34,7 +34,7 @@ create policy "perfis: editar o próprio" on public.perfis for update to authent
 -- ---------- assinaturas ----------
 create table if not exists public.assinaturas (
   conta uuid primary key references auth.users (id) on delete cascade,
-  plano text not null default '' check (plano in ('', 'anual', 'vitalicio')),
+  plano text not null default '' check (plano in ('', 'mensal', 'anual', 'vitalicio')),
   ativo_ate timestamptz,                 -- vitalício: fica vazio (para sempre)
   cliente_stripe text unique,            -- id do cliente no Stripe (cus_...)
   origem text not null default '' check (origem in ('', 'stripe', 'mercadopago')),  -- onde foi pago o plano atual
@@ -89,7 +89,7 @@ drop policy if exists "posts: ler com plano" on public.posts;
 create policy "posts: ler com plano" on public.posts for select to authenticated
   using (exists (
     select 1 from public.assinaturas a
-    where a.conta = (select auth.uid()) and (a.plano = 'vitalicio' or (a.plano = 'anual' and a.ativo_ate > now()))
+    where a.conta = (select auth.uid()) and (a.plano = 'vitalicio' or (a.plano in ('mensal', 'anual') and a.ativo_ate > now()))
   ));
 drop policy if exists "posts: publicar com plano" on public.posts;
 create policy "posts: publicar com plano" on public.posts for insert to authenticated
@@ -97,7 +97,7 @@ create policy "posts: publicar com plano" on public.posts for insert to authenti
     autor = (select auth.uid())
     and exists (
       select 1 from public.assinaturas a
-      where a.conta = (select auth.uid()) and (a.plano = 'vitalicio' or (a.plano = 'anual' and a.ativo_ate > now()))
+      where a.conta = (select auth.uid()) and (a.plano = 'vitalicio' or (a.plano in ('mensal', 'anual') and a.ativo_ate > now()))
     )
   );
 drop policy if exists "posts: apagar o próprio" on public.posts;

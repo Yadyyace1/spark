@@ -4,6 +4,11 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.20.0 · 30/11/2026
+- **Plano grátis**, para sempre: instalador, temas, conectores gratuitos, economia básica de tokens e o seu perfil.
+- **Pro** mensal (R$ 19,90) ou anual (R$ 99,90) e **vitalício** (R$ 499): a IA trabalhando no seu negócio.
+- Site: **baixar grátis** logo na abertura, a demonstração junto do "sem × com o Spark" e os planos com a chave mensal/anual.
+
 ## 0.19.0 · 30/11/2026
 - **Site novo:** conta uma história (por que o Spark existe, como funciona, o que muda no seu dia), com textos de venda em português e inglês e sem números de quantidade.
 - **Mais visual:** animações na abertura, uma janela mostrando o Spark preparando a IA, a comparação "sem × com o Spark", a faixa de ferramentas e o medidor de economia.
