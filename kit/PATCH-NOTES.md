@@ -1,0 +1,100 @@
+# Spark · Patch notes
+
+O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam em `kit/CHANGELOG.md`.
+
+---
+
+## 0.18.0 · 30/11/2026
+- O site virou **"Sua IA pronta para o seu trabalho em minutos"**: fala de IA em geral, para qualquer país, e diz que hoje funciona com o Claude e que ChatGPT, Gemini e Cursor estão chegando.
+- **Português e inglês** no site inteiro, com botão de idioma ao lado do Entrar.
+- **Tema claro e escuro** com botão ao lado do idioma (abre no escuro).
+- "O que vem" virou **Recursos**; os 6 recursos em 3 + 3 e os 4 passos numa linha só.
+
+## 0.17.1 · 30/11/2026
+- **Contas no ar:** Supabase (São Paulo), site em spark-claude.vercel.app e Stripe em modo de teste.
+- **Mercado Pago desligado:** a cobrança fica só pelo Stripe (o código continua guardado).
+
+## 0.17.0 · 30/11/2026
+- **Mercado Pago** para o Brasil (Pix, boleto, cartão em até 12x) ao lado do Stripe para fora do país.
+
+## 0.16.0 · 30/11/2026
+- **Login e contas** pelo Supabase: e-mail e senha, confirmação, recuperar senha.
+- **Planos:** Anual R$ 99,90/ano e Vitalício R$ 499, pagos pelo Stripe.
+- **Página de conta:** plano, configurações (nome, cartão, faturas, cancelar) e comunidade para quem tem plano.
+
+## 0.15.0 · 30/11/2026
+- **Instalar sem o aviso "O Windows protegeu o computador"**: um comando no PowerShell baixa e abre o instalador. No Mac, o mesmo pelo Terminal.
+- Instaladores com o sistema no nome: **Spark para Windows.exe** e **Spark para Mac.command**.
+- Cada versão sai num zip com a pasta **Spark Instalador vX.Y.Z**.
+
+## 0.14.1 · 30/11/2026
+- **Repositório simplificado:** na raiz só o LEIA-ME, os dois instaladores e a pasta `kit` com todo o resto.
+- LEIA-ME novo, passo a passo.
+
+## 0.14.0 · 28/11/2026
+- **Assistente em 10 idiomas.**
+- Tela de **login** antes das configurações.
+
+## 0.13.0 · 28/11/2026
+- Repositório passa a se chamar **Yadyyace1/spark**.
+- **Painel Hoje redesenhado** (saudação, números do dia, abas, guia de comandos).
+- **12 avatares** ilustrados no assistente.
+
+## 0.12.0 · 27/11/2026
+- **Versão para Mac** (`Spark.command`), que faz o mesmo que o instalador do Windows.
+
+## 0.11.0 · 27/11/2026
+- Catálogo com **104 itens**, incluindo 5 IAs de imagem novas.
+- **29 habilidades prontas** e o **guia de comandos** no painel.
+
+## 0.10.0 · 27/11/2026
+- Catálogo de 84 para **99 itens** (Adobe, WhatsApp Business, Instagram/Facebook, Perplexity e outros).
+- **24 áreas de trabalho** (imobiliário, fitness, beleza, restaurante e mais).
+- Atendente de IA no WhatsApp.
+- Temas com **fundo animado** e fundo com foto própria.
+
+## 0.9.0 · 27/11/2026
+- **Spark: criação**, 17 habilidades em português (roteiros, redes sociais, textos, estudo).
+- Etapa **Skills** no assistente.
+- Painel Hoje aparece na página de criar.
+
+## 0.8.1 · 27/11/2026
+- Correções da instalação ("claude não é reconhecido" e o registro do kit).
+- Log de cada instalação para achar erros sem print.
+- Personalização em **carrossel**.
+
+## 0.8.0 · 26/11/2026
+- **Nova marca: Spark**, com ícone de faísca âmbar.
+- Instalador **Spark.exe** redesenhado.
+- Aba **Personalização** com o catálogo inteiro, filtros e notas.
+- 5 níveis de gasto de tokens, até o **modo extremo**.
+- Chat de suporte, tutorial e a tela final **"We got you."**
+
+## 0.7.1 · 26/11/2026
+- Instalador renomeado para **Boost.exe**, com ícone próprio.
+
+## 0.7.0 · 26/11/2026
+- **Primeiro instalador para Windows**: instala Git, Node.js e Claude Code, faz o login e abre o assistente.
+- O assistente **instala tudo** com a pessoa (chaves guardadas no computador, nunca no chat).
+- **Backup e restaurar** (`/backup`, `/restaurar`).
+
+## 0.6.0 · 25/11/2026
+- **7 temas** para o app do Claude, claro e escuro.
+- **Painel Hoje** ao lado do chat (limites, atalhos, lembretes).
+
+## 0.5.0 · 25/11/2026
+- Assistente com **interface nova**, 6 etapas e recomendação explicada.
+
+## 0.4.0 · 25/11/2026
+- **Onboarding guiado:** o assistente pergunta como a pessoa trabalha e recomenda o que instalar.
+
+## 0.3.0 · 25/11/2026
+- **Tráfego pago na Meta** (7 skills de anúncios).
+- Checagem de segurança antes de publicar um app.
+- Referências de UI e "game juice".
+
+## 0.2.0 · 25/11/2026
+- Ferramentas testadas: medir consumo (ccusage), economizar tokens (rtk), Graphify, edição de vídeo e 3D.
+
+## 0.1.0 · 25/11/2026
+- **Primeira versão:** módulos base, design, vídeo, web e dados, com guia de instalação e roteiro de consultoria.
