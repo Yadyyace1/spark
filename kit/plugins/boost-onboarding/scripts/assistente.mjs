@@ -34,15 +34,20 @@ const PERMITIDOS = ["assistente", "dados"];
 const DIST = join(raiz, "app", "dist");
 const temApp = existsSync(join(DIST, "index.html"));
 
-// API de contas do Spark (login): SPARK_API ou "api" do dados/marca.json. Só https (ou localhost, para teste).
-const API_CONTAS = (() => {
-  let api = process.env.SPARK_API ?? "";
-  if (!api) { try { api = JSON.parse(readFileSync(join(raiz, "dados", "marca.json"), "utf8")).api ?? ""; } catch { /* sem marca */ } }
-  try {
-    const u = new URL(api);
-    return u.protocol === "https:" || /^(127\.0\.0\.1|localhost)$/.test(u.hostname) ? u.origin : "";
-  } catch { return ""; }
+// Contas do Spark (login): projeto do Supabase em dados/marca.json ("supabase": { "url", "chave" }, "site"),
+// ou SPARK_SUPABASE_URL / SPARK_SUPABASE_CHAVE / SPARK_SITE. A chave é a publicável (a RLS do banco protege os dados).
+// Só https (ou localhost, para teste).
+const CONTAS = (() => {
+  let marca = {};
+  try { marca = JSON.parse(readFileSync(join(raiz, "dados", "marca.json"), "utf8")); } catch { /* sem marca */ }
+  const url = process.env.SPARK_SUPABASE_URL ?? marca.supabase?.url ?? "";
+  const chave = process.env.SPARK_SUPABASE_CHAVE ?? marca.supabase?.chave ?? "";
+  const site = process.env.SPARK_SITE ?? marca.site ?? "";
+  const seguro = (s) => { try { const u = new URL(s); return u.protocol === "https:" || /^(127\.0\.0\.1|localhost)$/.test(u.hostname) ? u.origin : ""; } catch { return ""; } };
+  const origem = seguro(url);
+  return { origem, config: origem && chave ? { supabase: { url: origem, chave }, site: seguro(site) || undefined } : { site: seguro(site) || undefined } };
 })();
+const API_CONTAS = CONTAS.origem;
 const SEGURANCA = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
@@ -341,7 +346,7 @@ const servidor = createServer(async (req, res) => {
     return res.end(respostasArq && existsSync(respostasArq) ? readFileSync(respostasArq) : "{}");
   }
   if (url.pathname === "/modo") return json(res, 200, { instalar: modoInstalar });
-  if (url.pathname === "/config.json") return json(res, 200, { api: API_CONTAS });
+  if (url.pathname === "/config.json") return json(res, 200, CONTAS.config);
   if (url.pathname === "/plano") {
     if (!plano) return json(res, 404, {});
     const segredos = Object.fromEntries([...variaveisDoPlano()].map((v) => [v, segredoSalvo(v)]));

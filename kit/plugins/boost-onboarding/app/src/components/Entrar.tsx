@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Loader2, LogIn, ShieldCheck, UserPlus } from "lucide-react"
+import { ExternalLink, Loader2, LogIn, ShieldCheck, UserPlus } from "lucide-react"
+import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -8,57 +9,68 @@ import { LogoSpark } from "./Logo"
 import { SeletorIdioma } from "./SeletorIdioma"
 
 export type Conta = { id: string; email: string; nome: string; avatar: string; idioma: string; criado_em: string }
-export type Sessao = { token: string; conta: Conta }
+export type ConfigContas = { supabase?: { url: string; chave: string }; site?: string }
 
-const CHAVE = "spark-sessao"
-
-/** Chamada à API de contas do Spark (no servidor). Devolve os dados ou lança o erro já em português. */
-export async function contaApi<T>(api: string, caminho: string, metodo = "GET", corpo?: unknown, token?: string): Promise<T> {
-  let r: Response
-  try {
-    r = await fetch(`${api}${caminho}`, {
-      method: metodo,
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: corpo ? JSON.stringify(corpo) : undefined,
-    })
-  } catch {
-    throw new Error("Não consegui falar com o servidor do Spark. Confira a internet e tente de novo.")
-  }
-  const dados = r.status === 204 ? {} : await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error((dados as { erro?: string }).erro ?? `erro ${r.status}`)
-  return dados as T
+/** Cliente do Supabase das contas do Spark. A sessão fica só nesta aba (sessionStorage). */
+export function criarCliente(cfg: ConfigContas): SupabaseClient | null {
+  if (!cfg.supabase?.url || !cfg.supabase?.chave) return null
+  return createClient(cfg.supabase.url, cfg.supabase.chave, {
+    auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  })
 }
 
-export function lerSessao(): Sessao | null {
-  try { return JSON.parse(sessionStorage.getItem(CHAVE) || "null") } catch { return null }
-}
-export function guardarSessao(s: Sessao | null) {
-  if (s) sessionStorage.setItem(CHAVE, JSON.stringify(s))
-  else sessionStorage.removeItem(CHAVE)
+/** Conta de quem está logado (dados do Auth + perfil), ou null. */
+export async function lerConta(sb: SupabaseClient): Promise<Conta | null> {
+  const { data } = await sb.auth.getUser()
+  const u = data.user
+  if (!u) return null
+  const { data: p } = await sb.from("perfis").select("nome, avatar, idioma, criado_em").eq("id", u.id).maybeSingle()
+  return { id: u.id, email: u.email ?? "", nome: p?.nome ?? "", avatar: p?.avatar ?? "", idioma: p?.idioma ?? "pt", criado_em: p?.criado_em ?? u.created_at }
 }
 
-/** Tela de entrada: aparece antes das configurações quando o Spark tem um servidor de contas. */
-export function Entrar({ api, entrou }: { api: string; entrou: (s: Sessao) => void }) {
+function emPortugues(m: string): string {
+  if (/invalid login credentials/i.test(m)) return "E-mail ou senha errados."
+  if (/email not confirmed/i.test(m)) return "Confirme o seu e-mail primeiro: o link chegou na sua caixa de entrada."
+  if (/already registered|already exists/i.test(m)) return "Já existe uma conta com esse e-mail. Use Entrar."
+  if (/password should be|weak password/i.test(m)) return "A senha precisa ter pelo menos 8 caracteres, com letras e números."
+  if (/rate limit|too many/i.test(m)) return "Muitas tentativas. Espere um minuto e tente de novo."
+  if (/failed to fetch|network/i.test(m)) return "Não consegui falar com o servidor do Spark. Confira a internet e tente de novo."
+  return m || "Algo deu errado. Tente de novo."
+}
+
+/** Tela de entrada: aparece antes das configurações quando o Spark tem contas (Supabase) configuradas. */
+export function Entrar({ sb, site, entrou }: { sb: SupabaseClient; site?: string; entrou: (c: Conta) => void }) {
   const [modo, setModo] = useState<"entrar" | "criar">("entrar")
   const [email, setEmail] = useState("")
   const [senha, setSenha] = useState("")
   const [nome, setNome] = useState("")
   const [erro, setErro] = useState("")
+  const [aviso, setAviso] = useState("")
   const [enviando, setEnviando] = useState(false)
+  const paginaConta = site ? `${site.replace(/\/$/, "")}/conta.html` : ""
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
     setErro("")
+    setAviso("")
     setEnviando(true)
     try {
-      const idioma = localStorage.getItem("spark-idioma") ?? "pt"
-      const s = modo === "entrar"
-        ? await contaApi<Sessao>(api, "/v1/sessoes", "POST", { email, senha })
-        : await contaApi<Sessao>(api, "/v1/contas", "POST", { email, senha, nome, idioma })
-      guardarSessao(s)
-      entrou(s)
+      if (modo === "criar") {
+        const idioma = localStorage.getItem("spark-idioma") ?? "pt"
+        const { data, error } = await sb.auth.signUp({
+          email, password: senha,
+          options: { data: { nome: nome.trim(), idioma }, ...(paginaConta ? { emailRedirectTo: paginaConta } : {}) },
+        })
+        if (error) throw error
+        if (!data.session) { setAviso("Conta criada! Abra o e-mail que enviamos, clique no link para confirmar e depois entre aqui."); setModo("entrar"); return }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password: senha })
+        if (error) throw error
+      }
+      const c = await lerConta(sb)
+      if (c) entrou(c)
     } catch (err) {
-      setErro((err as Error).message)
+      setErro(emPortugues((err as Error).message))
     } finally {
       setEnviando(false)
     }
@@ -77,7 +89,7 @@ export function Entrar({ api, entrou }: { api: string; entrou: (s: Sessao) => vo
 
         <div className="grid grid-cols-2 gap-1 rounded-xl border p-1" role="tablist">
           {(["entrar", "criar"] as const).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => { setModo(m); setErro("") }}
+            <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => { setModo(m); setErro(""); setAviso("") }}
               className={cn("flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm transition-colors", modo === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
               {m === "entrar" ? <LogIn className="size-4" /> : <UserPlus className="size-4" />} {m === "entrar" ? "Entrar" : "Criar conta"}
             </button>
@@ -96,14 +108,22 @@ export function Entrar({ api, entrou }: { api: string; entrou: (s: Sessao) => vo
           <Input type="password" required minLength={8} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder={modo === "criar" ? "Senha (8 ou mais caracteres)" : "Senha"}
             autoComplete={modo === "criar" ? "new-password" : "current-password"} className="h-11" aria-label="Senha" />
           {erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}
+          {aviso && <p className="text-sm text-primary" role="status">{aviso}</p>}
           <Button type="submit" className="h-11 w-full" disabled={enviando}>
             {enviando ? <Loader2 className="animate-spin" /> : modo === "entrar" ? <LogIn /> : <UserPlus />} {modo === "entrar" ? "Entrar" : "Criar conta e continuar"}
           </Button>
         </form>
 
+        {paginaConta && (
+          <div className="flex justify-between text-xs">
+            <a className="text-muted-foreground underline hover:text-foreground" href={paginaConta} target="_blank" rel="noopener">Esqueci a senha</a>
+            <a className="inline-flex items-center gap-1 text-muted-foreground underline hover:text-foreground" href={paginaConta} target="_blank" rel="noopener">Planos e pagamento <ExternalLink className="size-3" /></a>
+          </div>
+        )}
+
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-          A senha vai protegida (HTTPS) e é guardada só como código embaralhado. As chaves dos seus conectores nunca saem do seu computador.
+          A senha vai protegida (HTTPS) e fica guardada só como código embaralhado. As chaves dos seus conectores nunca saem do seu computador.
         </p>
       </motion.div>
     </div>

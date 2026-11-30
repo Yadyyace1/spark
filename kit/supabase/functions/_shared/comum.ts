@@ -1,0 +1,52 @@
+// Peças comuns das funções de pagamento do Spark.
+import { createClient } from "npm:@supabase/supabase-js@2.120.0"
+
+/** Chave secreta do projeto (ignora a RLS): só aqui, no servidor. Aceita as chaves novas e a legada. */
+function chaveSecreta(): string {
+  const novas = Deno.env.get("SUPABASE_SECRET_KEYS")
+  if (novas) return JSON.parse(novas).default
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+}
+export const admin = () =>
+  createClient(Deno.env.get("SUPABASE_URL")!, chaveSecreta(), { auth: { persistSession: false, autoRefreshToken: false } })
+
+/** Preços em centavos de real. Anual: R$ 99,90 por ano. Vitalício: R$ 499,00 uma vez (pode parcelar). */
+export const PLANOS = {
+  anual: { valor: 9990, nome: "Spark · plano anual" },
+  vitalicio: { valor: 49900, nome: "Spark · acesso vitalício" },
+} as const
+export type Plano = keyof typeof PLANOS
+
+/** Endereço do site (página de conta), configurado nos segredos: SITE_URL=https://... */
+export const SITE = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "")
+
+/** Chamada à API do Stripe (formulário, como o Stripe pede), com a chave secreta guardada nos segredos. */
+export async function stripe(caminho: string, campos: Record<string, string> = {}, metodo = "POST") {
+  const chave = Deno.env.get("STRIPE_SECRET_KEY")
+  if (!chave) throw new Error("a venda ainda não foi ligada (falta a chave do Stripe)")
+  const r = await fetch(`https://api.stripe.com/v1/${caminho}`, {
+    method: metodo,
+    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: metodo === "GET" ? undefined : new URLSearchParams(campos),
+  })
+  const dados = await r.json()
+  if (!r.ok) throw new Error(dados?.error?.message ?? `Stripe respondeu ${r.status}`)
+  return dados
+}
+
+const ORIGENS = (Deno.env.get("ORIGENS_PERMITIDAS") ?? SITE).split(",").map((s) => s.trim()).filter(Boolean)
+export function cors(req: Request): Record<string, string> {
+  const origem = req.headers.get("Origin") ?? ""
+  return {
+    "Access-Control-Allow-Origin": ORIGENS.includes(origem) ? origem : ORIGENS[0] ?? "",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  }
+}
+export function responder(req: Request, status: number, corpo: unknown) {
+  return new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", ...cors(req) } })
+}
+
+/** Um ano a partir de agora (o plano anual vale até esta data; o webhook renova a cada cobrança). */
+export const daquiUmAno = () => new Date(Date.now() + 366 * 24 * 3600 * 1000).toISOString()

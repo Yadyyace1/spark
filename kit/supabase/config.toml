@@ -1,0 +1,9 @@
+# Configuração das funções do Spark no Supabase (supabase functions deploy).
+# As duas conferem a identidade por conta própria: "pagamento" valida o token da sessão,
+# e "stripe-webhook" valida a assinatura do aviso do Stripe. Por isso o verify_jwt fica desligado.
+
+[functions.pagamento]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false

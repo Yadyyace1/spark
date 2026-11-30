@@ -1,122 +1,184 @@
-// Área do cliente: entrar, criar conta, login social, compra (Stripe) e comunidade. A API vem de config.js.
-(() => {
-  const API = (window.SPARK_API || "").replace(/\/$/, "")
-  const $ = (id) => document.getElementById(id)
-  const CHAVE = "spark-site-sessao"
-  let modo = "entrar"
-  const planoPedido = new URLSearchParams(location.search).get("plano")
+// Área do cliente do Spark: entrar e criar conta (Supabase Auth), plano e pagamento (Stripe, pelas funções do
+// Supabase), configurações da conta e comunidade. O endereço e a chave publicável vêm de config.js.
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm"
 
-  // Sessão vinda do login social (#sessao=...) ou erro (#erro=login)
-  const hash = new URLSearchParams(location.hash.slice(1))
-  if (hash.get("sessao")) { sessionStorage.setItem(CHAVE, hash.get("sessao")); history.replaceState(null, "", location.pathname + location.search) }
-  if (hash.get("erro")) { $("erro-conta").textContent = "Não deu para entrar com essa conta. Tente de novo ou use e-mail e senha."; history.replaceState(null, "", location.pathname + location.search) }
+const $ = (id) => document.getElementById(id)
+const CFG = window.SPARK_SUPABASE || {}
+const params = new URLSearchParams(location.search)
+let modo = "entrar"
 
-  async function api(caminho, metodo = "GET", corpo) {
-    const token = sessionStorage.getItem(CHAVE)
-    let r
-    try {
-      r = await fetch(API + caminho, { method: metodo, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined })
-    } catch { throw new Error("Não consegui falar com o servidor do Spark. Tente de novo em instantes.") }
-    const dados = r.status === 204 ? {} : await r.json().catch(() => ({}))
-    if (!r.ok) { const e = new Error(dados.erro || `erro ${r.status}`); e.status = r.status; throw e }
-    return dados
-  }
+if (!CFG.url || !CFG.chave) {
+  $("aviso-api").textContent = "As contas abrem em breve. Enquanto isso, fale com a gente para comprar."
+  $("enviar").disabled = true
+  throw new Error("Spark: contas ainda não configuradas (config.js)")
+}
 
-  if (!API) {
-    $("aviso-api").textContent = "As contas abrem em breve. Enquanto isso, fale com a gente para comprar."
-    $("enviar").disabled = true
-    return
-  }
+const sb = createClient(CFG.url, CFG.chave, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } })
+const AQUI = location.origin + location.pathname
 
-  // abas entrar / criar
-  document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
-    modo = b.dataset.modo
-    document.querySelectorAll(".abas button").forEach((x) => x.classList.toggle("on", x === b))
-    $("nome").classList.toggle("oculto", modo !== "criar")
-    $("senha").autocomplete = modo === "criar" ? "new-password" : "current-password"
-    $("enviar").textContent = modo === "criar" ? "Criar conta" : "Entrar"
-    $("erro-conta").textContent = ""
-  }))
+// ---------- traduz os erros mais comuns do Supabase ----------
+function emPortugues(err) {
+  const m = String(err?.message || err || "")
+  if (/invalid login credentials/i.test(m)) return "E-mail ou senha errados."
+  if (/email not confirmed/i.test(m)) return "Confirme o seu e-mail primeiro: o link chegou na sua caixa de entrada."
+  if (/already registered|already exists/i.test(m)) return "Já existe uma conta com esse e-mail. Use Entrar."
+  if (/password should be|weak password/i.test(m)) return "A senha precisa ter pelo menos 8 caracteres, com letras e números."
+  if (/rate limit|too many/i.test(m)) return "Muitas tentativas. Espere um minuto e tente de novo."
+  if (/failed to fetch|network/i.test(m)) return "Não consegui falar com o servidor. Confira a internet e tente de novo."
+  return m || "Algo deu errado. Tente de novo."
+}
 
-  $("form-conta").addEventListener("submit", async (e) => {
-    e.preventDefault()
-    $("erro-conta").textContent = ""
-    $("enviar").disabled = true
-    try {
-      const corpo = { email: $("email").value, senha: $("senha").value, ...(modo === "criar" ? { nome: $("nome").value } : {}) }
-      const r = await api(modo === "criar" ? "/v1/contas" : "/v1/sessoes", "POST", corpo)
-      sessionStorage.setItem(CHAVE, r.token)
-      await mostrarConta()
-    } catch (err) { $("erro-conta").textContent = err.message } finally { $("enviar").disabled = false }
-  })
+// ---------- entrar / criar conta ----------
+document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
+  modo = b.dataset.modo
+  document.querySelectorAll(".abas button").forEach((x) => x.classList.toggle("on", x === b))
+  $("nome").classList.toggle("oculto", modo !== "criar")
+  $("senha").autocomplete = modo === "criar" ? "new-password" : "current-password"
+  $("enviar").textContent = modo === "criar" ? "Criar conta" : "Entrar"
+  $("erro-conta").textContent = ""
+}))
 
-  // botões de login social: só os provedores configurados no servidor
-  api("/v1/oauth").then(({ provedores }) => {
-    const NOMES = { google: "Google", github: "GitHub", apple: "Apple" }
-    if (!provedores.length) return
-    $("bloco-social").classList.remove("oculto")
-    for (const p of provedores) {
-      const a = document.createElement("a")
-      a.className = "bt contorno"
-      a.textContent = `Continuar com ${NOMES[p]}`
-      a.href = `${API}/v1/oauth/${p}/inicio?volta=${encodeURIComponent(location.origin + location.pathname + location.search)}`
-      $("social").appendChild(a)
+$("form-conta").addEventListener("submit", async (e) => {
+  e.preventDefault()
+  $("erro-conta").textContent = ""
+  $("enviar").disabled = true
+  try {
+    const email = $("email").value.trim(), password = $("senha").value
+    if (modo === "criar") {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: AQUI, data: { nome: $("nome").value.trim(), idioma: "pt" } } })
+      if (error) throw error
+      if (!data.session) { $("erro-conta").textContent = "Conta criada! Abra o e-mail que enviamos e clique no link para confirmar."; return }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password })
+      if (error) throw error
     }
-  }).catch(() => {})
+  } catch (err) { $("erro-conta").textContent = emPortugues(err) } finally { $("enviar").disabled = false }
+})
 
-  async function mostrarConta() {
-    let conta
-    try { conta = (await api("/v1/eu")).conta } catch { sessionStorage.removeItem(CHAVE); return }
-    $("tela-entrar").classList.add("oculto")
-    $("tela-conta").classList.remove("oculto")
-    $("sair").classList.remove("oculto")
-    $("conta-nome").textContent = conta.nome || conta.email.split("@")[0]
-    $("conta-email").textContent = conta.email
-    const ate = conta.plano_ate ? new Date(conta.plano_ate).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : ""
-    $("plano-status").textContent = conta.plano_ativo
-      ? (conta.plano === "vitalicio" ? "Vitalício ✦ acesso para sempre." : `Anual, ativo até ${ate}.`)
-      : "Você ainda não tem um plano."
-    $("comprar").classList.toggle("oculto", conta.plano === "vitalicio" && conta.plano_ativo)
-    if (new URLSearchParams(location.search).get("pago")) $("plano-status").textContent += " Pagamento recebido: a liberação leva alguns segundos (atualize a página)."
-    if (conta.plano_ativo) carregarComunidade()
-    else if (planoPedido) comprar(planoPedido)
+$("esqueci").addEventListener("click", async () => {
+  const email = $("email").value.trim()
+  if (!email) { $("erro-conta").textContent = "Escreva o seu e-mail no campo acima e clique de novo."; return }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: AQUI })
+  $("erro-conta").textContent = error ? emPortugues(error) : "Se houver uma conta com esse e-mail, o link para criar uma senha nova chegou na caixa de entrada."
+})
+
+if (CFG.google) {
+  $("bloco-social").classList.remove("oculto")
+  $("google").addEventListener("click", () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: AQUI + location.search } }))
+}
+
+$("form-senha").addEventListener("submit", async (e) => {
+  e.preventDefault()
+  const { error } = await sb.auth.updateUser({ password: $("senha-nova").value })
+  if (error) { $("erro-senha").textContent = emPortugues(error); return }
+  $("tela-senha").classList.add("oculto")
+  mostrarConta()
+})
+
+// ---------- conta ----------
+let usuario = null
+async function mostrarConta() {
+  const { data } = await sb.auth.getUser()
+  usuario = data.user
+  if (!usuario) return
+  $("tela-entrar").classList.add("oculto")
+  $("tela-conta").classList.remove("oculto")
+  $("sair").classList.remove("oculto")
+
+  const [{ data: perfil }, { data: assinatura }] = await Promise.all([
+    sb.from("perfis").select("nome").eq("id", usuario.id).maybeSingle(),
+    sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe").eq("conta", usuario.id).maybeSingle(),
+  ])
+  $("conta-nome").textContent = perfil?.nome || usuario.email.split("@")[0]
+  $("perfil-nome").value = perfil?.nome || ""
+  $("conta-email").textContent = usuario.email
+
+  const plano = assinatura?.plano || ""
+  const ate = assinatura?.ativo_ate ? new Date(assinatura.ativo_ate) : null
+  const ativo = plano === "vitalicio" || (plano === "anual" && ate && ate > new Date())
+  $("plano-status").textContent = !ativo ? "Você ainda não tem um plano."
+    : plano === "vitalicio" ? "Vitalício ✦ acesso para sempre."
+    : `Anual, ativo até ${ate.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`
+  $("comprar").classList.toggle("oculto", plano === "vitalicio")
+  $("comprar").querySelector('[data-plano="anual"]').classList.toggle("oculto", !!ativo)
+  $("portal").disabled = !assinatura?.cliente_stripe
+
+  if (params.get("pago")) aviso("Pagamento recebido! A liberação leva alguns segundos: se o plano ainda não aparecer, atualize a página.")
+  if (params.get("cancelado")) aviso("O pagamento foi cancelado. Nada foi cobrado.")
+  if (ativo) carregarComunidade()
+  else if (params.get("plano")) comprar(params.get("plano"))
+}
+function aviso(texto) { $("aviso-pagamento").textContent = texto; $("aviso-pagamento").classList.remove("oculto") }
+
+// ---------- pagamento (as funções do Supabase falam com o Stripe) ----------
+async function pagamento(corpo) {
+  const { data, error } = await sb.functions.invoke("pagamento", { body: corpo })
+  if (error) {
+    let msg = error.message
+    try { msg = (await error.context.json()).erro || msg } catch { /* sem corpo */ }
+    throw new Error(msg)
   }
+  return data
+}
+async function comprar(plano) {
+  $("erro-compra").textContent = ""
+  try { location.href = (await pagamento({ acao: "checkout", plano })).url }
+  catch (e) { $("erro-compra").textContent = e.message }
+}
+document.querySelectorAll("#comprar [data-plano]").forEach((b) => b.addEventListener("click", () => comprar(b.dataset.plano)))
+$("portal").addEventListener("click", async () => {
+  $("erro-portal").textContent = ""
+  try { location.href = (await pagamento({ acao: "portal" })).url }
+  catch (e) { $("erro-portal").textContent = e.message }
+})
 
-  async function comprar(plano) {
-    $("erro-compra").textContent = ""
-    try { const { url } = await api("/v1/checkout", "POST", { plano }); location.href = url }
-    catch (e) { $("erro-compra").textContent = e.message }
+// ---------- configurações ----------
+$("form-perfil").addEventListener("submit", async (e) => {
+  e.preventDefault()
+  const nome = $("perfil-nome").value.trim().slice(0, 60)
+  const { error } = await sb.from("perfis").update({ nome }).eq("id", usuario.id)
+  if (error) { alert(emPortugues(error)); return }
+  $("conta-nome").textContent = nome || usuario.email.split("@")[0]
+  $("perfil-ok").classList.remove("oculto")
+  setTimeout(() => $("perfil-ok").classList.add("oculto"), 2000)
+})
+
+// ---------- comunidade (a RLS só libera para quem tem plano) ----------
+async function carregarComunidade() {
+  const { data: posts, error } = await sb.from("posts").select("id, autor_nome, texto, criado_em").order("criado_em", { ascending: false }).limit(50)
+  if (error) return
+  $("comunidade").classList.remove("oculto")
+  const lista = $("posts")
+  lista.replaceChildren()
+  for (const p of posts) {
+    const d = document.createElement("div")
+    d.className = "post"
+    const b = document.createElement("b"); b.textContent = p.autor_nome || "Membro"
+    const s = document.createElement("small"); s.textContent = new Date(p.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })
+    const t = document.createElement("p"); t.textContent = p.texto
+    d.append(b, s, t)
+    lista.appendChild(d)
   }
-  document.querySelectorAll("#comprar [data-plano]").forEach((b) => b.addEventListener("click", () => comprar(b.dataset.plano)))
+}
+$("form-post").addEventListener("submit", async (e) => {
+  e.preventDefault()
+  $("erro-post").textContent = ""
+  const texto = $("texto-post").value.trim()
+  if (texto.length < 2) return
+  const { error } = await sb.from("posts").insert({ texto })
+  if (error) { $("erro-post").textContent = emPortugues(error); return }
+  $("texto-post").value = ""
+  carregarComunidade()
+})
 
-  async function carregarComunidade() {
-    const { link, posts } = await api("/v1/comunidade")
-    $("comunidade").classList.remove("oculto")
-    if (link) { $("grupo").href = link; $("grupo").classList.remove("oculto") }
-    const lista = $("posts")
-    lista.replaceChildren()
-    for (const p of posts) {
-      const d = document.createElement("div")
-      d.className = "post"
-      const b = document.createElement("b"); b.textContent = p.nome || "Membro"
-      const s = document.createElement("small"); s.textContent = new Date(p.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })
-      const t = document.createElement("p"); t.textContent = p.texto
-      d.append(b, s, t)
-      lista.appendChild(d)
-    }
-  }
-  $("form-post").addEventListener("submit", async (e) => {
-    e.preventDefault()
-    const texto = $("texto-post").value.trim()
-    if (!texto) return
-    try { await api("/v1/comunidade", "POST", { texto }); $("texto-post").value = ""; carregarComunidade() } catch (err) { alert(err.message) }
-  })
+$("sair").addEventListener("click", async () => {
+  await sb.auth.signOut()
+  location.href = "index.html"
+})
 
-  $("sair").addEventListener("click", async () => {
-    await api("/v1/sessoes", "DELETE").catch(() => {})
-    sessionStorage.removeItem(CHAVE)
-    location.href = "index.html"
-  })
-
-  if (sessionStorage.getItem(CHAVE)) mostrarConta()
-})()
+// ---------- início ----------
+sb.auth.onAuthStateChange((evento) => {
+  if (evento === "PASSWORD_RECOVERY") { $("tela-entrar").classList.add("oculto"); $("tela-senha").classList.remove("oculto"); return }
+  if (evento === "SIGNED_IN" && !usuario) setTimeout(mostrarConta, 0)
+})
+sb.auth.getSession().then(({ data }) => { if (data.session) mostrarConta() })

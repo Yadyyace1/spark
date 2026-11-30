@@ -23,7 +23,8 @@ import { Instalacao } from "@/components/Instalacao"
 import { postar } from "@/lib/api"
 import { LogoSpark } from "@/components/Logo"
 import { Suporte } from "@/components/Suporte"
-import { Entrar, contaApi, guardarSessao, lerSessao, type Conta, type Sessao } from "@/components/Entrar"
+import { Entrar, criarCliente, lerConta, type Conta, type ConfigContas } from "@/components/Entrar"
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { pegar as pegarLocal } from "@/lib/api"
 import { motion } from "motion/react"
 import { Tutorial, tutorialJaVisto } from "@/components/Tutorial"
@@ -53,31 +54,23 @@ export default function App() {
   const [instalando, setInstalando] = useState(false)
   const [skills, setSkills] = useState<Set<string> | null>(null)
   const [tutorial, setTutorial] = useState(() => !tutorialJaVisto())
-  // Login: só quando o Spark tem servidor de contas (config.json). undefined = ainda conferindo.
-  const [api, setApi] = useState<string | undefined>(undefined)
+  // Login: só quando o Spark tem contas no Supabase (config.json). undefined = ainda conferindo; null = sem contas.
+  const [contas, setContas] = useState<{ sb: SupabaseClient | null; site?: string } | undefined>(undefined)
   const [conta, setConta] = useState<Conta | null>(null)
   useEffect(() => {
-    pegarLocal<{ api?: string }>("config.json").then(async (c) => {
-      const endereco = c?.api ?? ""
-      if (endereco) {
-        const s = lerSessao()
-        if (s) {
-          try { const r = await contaApi<{ conta: Conta }>(endereco, "/v1/eu", "GET", undefined, s.token); setConta(r.conta) }
-          catch { guardarSessao(null) }
-        }
-      }
-      setApi(endereco)
-    })
+    pegarLocal<ConfigContas>("config.json").then(async (c) => {
+      const sb = criarCliente(c ?? {})
+      if (sb) { const atual = await lerConta(sb).catch(() => null); if (atual) setConta(atual) }
+      setContas({ sb, site: c?.site })
+    }).catch(() => setContas({ sb: null }))
   }, [])
-  function entrou(s: Sessao) {
-    setConta(s.conta)
+  function entrou(c: Conta) {
+    setConta(c)
     // O nome e o avatar da conta entram nas respostas, se a pessoa ainda não respondeu.
-    setRespostas((r) => ({ ...r, nome: (r.nome as string) || s.conta.nome || undefined, avatar: (r.avatar as string) || s.conta.avatar || undefined }))
+    setRespostas((r) => ({ ...r, nome: (r.nome as string) || c.nome || undefined, avatar: (r.avatar as string) || c.avatar || undefined }))
   }
   async function sair() {
-    const s = lerSessao()
-    if (api && s) await contaApi(api, "/v1/sessoes", "DELETE", undefined, s.token).catch(() => undefined)
-    guardarSessao(null)
+    await contas?.sb?.auth.signOut().catch(() => undefined)
     setConta(null)
   }
 
@@ -134,10 +127,10 @@ export default function App() {
     [selecao, rec, dados, avaliados],
   )
 
-  if (!dados || api === undefined) {
+  if (!dados || contas === undefined) {
     return <div className="grid min-h-screen place-items-center text-muted-foreground"><Loader2 className="size-6 animate-spin" /></div>
   }
-  if (api && !conta) return <Entrar api={api} entrou={entrou} />
+  if (contas.sb && !conta) return <Entrar sb={contas.sb} site={contas.site} entrou={entrou} />
 
   const mudar = (id: string, v: Respostas[string]) => {
     setRespostas((r) => ({ ...r, [id]: v }))

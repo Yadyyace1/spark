@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.16.0 — 2026-11-30
+
+- **Contas no Supabase** (no lugar do servidor próprio da Vultr, que saiu):
+  - `supabase/esquema.sql`: perfis, assinaturas, comunidade e eventos do Stripe, todos com RLS (cada pessoa vê só o que é dela; a comunidade só abre com plano ativo; no máximo 10 posts por hora);
+  - login por e-mail e senha, confirmação por e-mail, recuperar senha e Google (opcional);
+  - o assistente do instalador pede login quando o `marca.json` tem `"supabase"`; a sessão fica só na aba.
+- **Planos e pagamento pelo Stripe**, em `supabase/functions/`:
+  - `pagamento` abre o Checkout do Stripe (anual R$ 99,90/ano com renovação; vitalício R$ 499 uma vez) e o portal do cliente (trocar o cartão, faturas, cancelar);
+  - `stripe-webhook` confere a assinatura de cada aviso do Stripe e é o único que muda o plano de alguém;
+  - os dados do cartão são digitados só nas páginas do Stripe.
+- **Página de conta do site** (`site/conta.html`): entrar ou criar conta, o plano, **Configurações da conta** (nome, cartão e assinatura) e a comunidade.
+- O preço do anual no site passa a ser R$ 99,90.
+- Passo a passo para ligar tudo em `docs/CONTAS-E-PAGAMENTOS.md`. O Stripe no Brasil não parcela nem aceita PayPal: o documento explica as alternativas.
+
 ## 0.15.0 — 2026-11-30
 
 - **Instalar sem o aviso "O Windows protegeu o computador":** um comando no PowerShell (`kit/instalador/instalar-windows.ps1`) baixa a versão mais nova da página de Releases, descompacta em `Downloads\Spark Instalador vX.Y.Z` e abre o instalador. O SmartScreen só avisa sobre arquivos baixados pelo navegador, então por esse caminho o aviso não aparece. No Mac, o mesmo com `kit/instalador/instalar-mac.sh`, que também evita o bloqueio do Gatekeeper.
