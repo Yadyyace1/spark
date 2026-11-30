@@ -18,10 +18,10 @@
     <div class="wrap">
       <a class="marca" href="#"><img src="logo.svg" alt="" width="34" height="34" /> Spark</a>
       <nav class="menu">
+        <a class="opcional" href="#baixar" data-t="nav.baixar">Baixar</a>
         <a class="opcional" href="#como" data-t="nav.como">Como funciona</a>
         <a class="opcional" href="#recursos" data-t="nav.recursos">Recursos</a>
         <a class="opcional" href="#planos" data-t="nav.planos">Planos</a>
-        <a class="opcional" href="#baixar" data-t="nav.baixar">Baixar</a>
         <a class="opcional" href="#perguntas" data-t="nav.duvidas">Dúvidas</a>
         <button class="icone-bt" id="trocar-idioma" type="button" aria-label="Mudar o idioma">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg><span>PT</span>
@@ -46,12 +46,27 @@
           <a class="bt contorno" href="#como" data-t="hero.cta2">Ver como funciona</a>
         </div>
         <p class="ias" data-t="hero.ias">Funciona hoje com o Claude · ChatGPT, Gemini e Cursor em breve</p>
-        <div class="numeros revela">
-          <div><b>104</b><span data-t="num.conectores">conectores e ferramentas</span></div>
-          <div><b>29</b><span data-t="num.habilidades">habilidades prontas</span></div>
-          <div><b>10</b><span data-t="num.temas">temas visuais</span></div>
-          <div><b>10</b><span data-t="num.idiomas">idiomas</span></div>
+      </div>
+    </section>
+
+    <section id="baixar">
+      <div class="wrap">
+        <div class="titulo-secao revela"><span class="etiqueta" data-t="baixar.etiqueta">Baixar</span><h2 data-t="baixar.titulo">Baixe o instalador</h2><p data-t="baixar.sub"></p></div>
+        <div class="baixar revela">
+          <div class="cartao so">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z" /></svg>
+            <h3>Windows</h3><p class="peso" id="peso-windows">Windows 10 e 11</p>
+            <a class="bt ambar" href="baixar/Spark-Windows.zip" download data-t="baixar.win">Baixar para Windows</a>
+            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.win.aviso"></p><code>irm https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-windows.ps1 | iex</code></details>
+          </div>
+          <div class="cartao so">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>
+            <h3>Mac</h3><p class="peso" id="peso-mac">macOS (Apple Silicon e Intel)</p>
+            <a class="bt ambar" href="baixar/Spark-Mac.zip" download data-t="baixar.mac">Baixar para Mac</a>
+            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.mac.aviso"></p><code>curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash</code></details>
+          </div>
         </div>
+        <p class="garantia" id="versao-atual"></p>
       </div>
     </section>
 
@@ -109,27 +124,6 @@
           </div>
         </div>
         <p class="garantia" data-t="planos.garantia"></p>
-      </div>
-    </section>
-
-    <section id="baixar">
-      <div class="wrap">
-        <div class="titulo-secao revela"><span class="etiqueta" data-t="baixar.etiqueta">Baixar</span><h2 data-t="baixar.titulo">Baixe o instalador</h2><p data-t="baixar.sub"></p></div>
-        <div class="baixar revela">
-          <div class="cartao so">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z" /></svg>
-            <h3>Windows</h3><p class="peso" id="peso-windows">Windows 10 e 11</p>
-            <a class="bt ambar" href="baixar/Spark-Windows.zip" download data-t="baixar.win">Baixar para Windows</a>
-            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.win.aviso"></p><code>irm https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-windows.ps1 | iex</code></details>
-          </div>
-          <div class="cartao so">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>
-            <h3>Mac</h3><p class="peso" id="peso-mac">macOS (Apple Silicon e Intel)</p>
-            <a class="bt ambar" href="baixar/Spark-Mac.zip" download data-t="baixar.mac">Baixar para Mac</a>
-            <details><summary data-t="baixar.aviso.q">Apareceu um aviso?</summary><p data-t="baixar.mac.aviso"></p><code>curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash</code></details>
-          </div>
-        </div>
-        <p class="garantia" id="versao-atual"></p>
       </div>
     </section>
 

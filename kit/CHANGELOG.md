@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.4 — 2026-11-30
+
+- Site: sai a faixa de números da abertura (conectores, habilidades, temas, idiomas) e a seção **Baixar** sobe para logo depois dela, também primeiro no menu.
+
 ## 0.18.3 — 2026-11-30
 
 - **Entrar com Google, Outlook, Facebook, GitHub e X** na página de conta (entrar e criar conta). Cada botão aparece sozinho quando a rede é ligada no Supabase (o site pergunta ao `auth/v1/settings`).

@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.18.4 · 30/11/2026
+- Site mais direto: sem a faixa de números, e o **Baixar** logo no começo da página.
+
 ## 0.18.3 · 30/11/2026
 - **Entrar com Google, Outlook, Facebook, GitHub e X**, com o nome e a foto vindos da rede. Os botões aparecem conforme cada rede é ligada.
 
