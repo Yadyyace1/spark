@@ -48,5 +48,31 @@ export function responder(req: Request, status: number, corpo: unknown) {
   return new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", ...cors(req) } })
 }
 
+/** Chamada à API do Mercado Pago (JSON), com o Access Token guardado nos segredos (MP_ACCESS_TOKEN). */
+export async function mercadoPago(caminho: string, corpo?: unknown, metodo = corpo ? "POST" : "GET", chaveIdempotencia?: string) {
+  const token = Deno.env.get("MP_ACCESS_TOKEN")
+  if (!token) throw new Error("o Mercado Pago ainda não foi ligado (falta o Access Token)")
+  const r = await fetch(`https://api.mercadopago.com/${caminho}`, {
+    method: metodo,
+    headers: {
+      Authorization: `Bearer ${token}`, "Content-Type": "application/json",
+      ...(chaveIdempotencia ? { "X-Idempotency-Key": chaveIdempotencia } : {}),
+    },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  })
+  const dados = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(dados?.message ?? `Mercado Pago respondeu ${r.status}`)
+  return dados
+}
+
+/** Até quantas parcelas o Mercado Pago oferece no cartão (segredo MP_PARCELAS; padrão 12). */
+export const PARCELAS = Math.min(12, Math.max(1, Number(Deno.env.get("MP_PARCELAS") ?? 12) || 12))
+
 /** Um ano a partir de agora (o plano anual vale até esta data; o webhook renova a cada cobrança). */
 export const daquiUmAno = () => new Date(Date.now() + 366 * 24 * 3600 * 1000).toISOString()
+
+/** Um ano depois da data em que o plano atual vence (renovar antes da hora não perde dias). */
+export function maisUmAno(ativoAte: string | null | undefined) {
+  const base = Math.max(Date.now(), ativoAte ? new Date(ativoAte).getTime() : 0)
+  return new Date(base + 366 * 24 * 3600 * 1000).toISOString()
+}

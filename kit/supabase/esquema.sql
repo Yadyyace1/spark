@@ -6,7 +6,7 @@
 --   public.perfis         nome, avatar e idioma de cada conta (a pessoa edita o próprio)
 --   public.assinaturas    plano de cada conta; só as funções de pagamento (chave de serviço) escrevem aqui
 --   public.posts          comunidade: só quem tem plano ativo lê e publica
---   public.eventos_stripe eventos do Stripe já processados (para não processar duas vezes)
+--   public.eventos_pagamento avisos do Stripe e do Mercado Pago já processados (para não processar duas vezes)
 
 create schema if not exists privado;
 revoke all on schema privado from public, anon, authenticated;
@@ -36,8 +36,10 @@ create table if not exists public.assinaturas (
   plano text not null default '' check (plano in ('', 'anual', 'vitalicio')),
   ativo_ate timestamptz,                 -- vitalício: fica vazio (para sempre)
   cliente_stripe text unique,            -- id do cliente no Stripe (cus_...)
+  origem text not null default '' check (origem in ('', 'stripe', 'mercadopago')),  -- onde foi pago o plano atual
   atualizado_em timestamptz not null default now()
 );
+alter table public.assinaturas add column if not exists origem text not null default '';
 alter table public.assinaturas enable row level security;
 revoke all on public.assinaturas from anon, authenticated;
 grant select on public.assinaturas to authenticated;
@@ -120,11 +122,11 @@ drop trigger if exists antes_de_postar on public.posts;
 create trigger antes_de_postar before insert on public.posts
   for each row execute function privado.preparar_post();
 
--- ---------- eventos do Stripe (idempotência do webhook) ----------
-create table if not exists public.eventos_stripe (
+-- ---------- avisos de pagamento já processados (Stripe e Mercado Pago) ----------
+create table if not exists public.eventos_pagamento (
   id text primary key,
   recebido_em timestamptz not null default now()
 );
-alter table public.eventos_stripe enable row level security;
-revoke all on public.eventos_stripe from anon, authenticated;
+alter table public.eventos_pagamento enable row level security;
+revoke all on public.eventos_pagamento from anon, authenticated;
 -- Sem políticas: só a chave de serviço usa.

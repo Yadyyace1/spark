@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.0 — 2026-11-30
+
+- **Mercado Pago para o Brasil**, ao lado do Stripe (que fica para pagamentos internacionais):
+  - na página de conta, a pessoa escolhe **Brasil** (Pix, boleto ou cartão em até 12x) ou **Internacional** (cartão de qualquer país);
+  - a função `pagamento` cria a preferência do Checkout Pro com o preço definido no servidor e o parcelamento (segredo `MP_PARCELAS`, padrão 12);
+  - nova função `mercadopago-webhook`: confere a assinatura do aviso (`x-signature`), busca o pagamento na API e só libera o plano se a situação, o valor e a moeda baterem; estorno e chargeback tiram o plano;
+  - no Mercado Pago o anual é um pagamento por ano: renovar antes de vencer soma mais um ano, sem perder dias.
+- `assinaturas` guarda a origem do plano (`stripe` ou `mercadopago`); a tabela de avisos virou `eventos_pagamento`.
+- O vitalício no site mostra "até 12x no cartão"; o passo a passo do Mercado Pago está em `docs/CONTAS-E-PAGAMENTOS.md`.
+
 ## 0.16.0 — 2026-11-30
 
 - **Contas no Supabase** (no lugar do servidor próprio da Vultr, que saiu):

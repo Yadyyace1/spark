@@ -87,7 +87,7 @@ async function mostrarConta() {
 
   const [{ data: perfil }, { data: assinatura }] = await Promise.all([
     sb.from("perfis").select("nome").eq("id", usuario.id).maybeSingle(),
-    sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe").eq("conta", usuario.id).maybeSingle(),
+    sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe, origem").eq("conta", usuario.id).maybeSingle(),
   ])
   $("conta-nome").textContent = perfil?.nome || usuario.email.split("@")[0]
   $("perfil-nome").value = perfil?.nome || ""
@@ -99,18 +99,30 @@ async function mostrarConta() {
   $("plano-status").textContent = !ativo ? "Você ainda não tem um plano."
     : plano === "vitalicio" ? "Vitalício ✦ acesso para sempre."
     : `Anual, ativo até ${ate.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`
-  $("comprar").classList.toggle("oculto", plano === "vitalicio")
-  $("comprar").querySelector('[data-plano="anual"]').classList.toggle("oculto", !!ativo)
+  // Vitalício: nada para comprar. Anual pelo Stripe: renova sozinho. Anual pelo Mercado Pago: pode renovar antes de vencer.
+  $("bloco-compra").classList.toggle("oculto", plano === "vitalicio")
+  const anual = $("comprar").querySelector('[data-plano="anual"]')
+  anual.classList.toggle("oculto", !!ativo && assinatura?.origem !== "mercadopago")
+  if (ativo && assinatura?.origem === "mercadopago") anual.textContent = "Renovar o anual · R$ 99,90"
   $("portal").disabled = !assinatura?.cliente_stripe
 
   if (params.get("pago")) aviso("Pagamento recebido! A liberação leva alguns segundos: se o plano ainda não aparecer, atualize a página.")
   if (params.get("cancelado")) aviso("O pagamento foi cancelado. Nada foi cobrado.")
+  if (params.get("pendente")) aviso("Pagamento em processamento (Pix ou boleto). O plano é liberado sozinho assim que o pagamento for confirmado.")
   if (ativo) carregarComunidade()
   else if (params.get("plano")) comprar(params.get("plano"))
 }
 function aviso(texto) { $("aviso-pagamento").textContent = texto; $("aviso-pagamento").classList.remove("oculto") }
 
-// ---------- pagamento (as funções do Supabase falam com o Stripe) ----------
+// ---------- pagamento (as funções do Supabase falam com o Mercado Pago e o Stripe) ----------
+const NOTAS = {
+  mercadopago: "Pix, boleto ou cartão (Visa, Mastercard, Elo, Hipercard, American Express) em até 12x. No Mercado Pago o anual não renova sozinho: quando estiver perto de vencer, é só renovar aqui (os dias que faltam não se perdem).",
+  stripe: "Cartão de crédito de qualquer país (Visa, Mastercard, American Express e outras). O anual renova sozinho todo ano; dá para cancelar a qualquer momento em Configurações.",
+}
+const meio = () => document.querySelector('input[name="meio"]:checked')?.value || "mercadopago"
+function mostrarNota() { $("nota-meio").textContent = NOTAS[meio()] + " Os dados do cartão são digitados na página de pagamento e nunca passam pelo Spark." }
+document.querySelectorAll('input[name="meio"]').forEach((r) => r.addEventListener("change", mostrarNota))
+mostrarNota()
 async function pagamento(corpo) {
   const { data, error } = await sb.functions.invoke("pagamento", { body: corpo })
   if (error) {
@@ -122,7 +134,7 @@ async function pagamento(corpo) {
 }
 async function comprar(plano) {
   $("erro-compra").textContent = ""
-  try { location.href = (await pagamento({ acao: "checkout", plano })).url }
+  try { location.href = (await pagamento({ acao: "checkout", plano, provedor: meio() })).url }
   catch (e) { $("erro-compra").textContent = e.message }
 }
 document.querySelectorAll("#comprar [data-plano]").forEach((b) => b.addEventListener("click", () => comprar(b.dataset.plano)))

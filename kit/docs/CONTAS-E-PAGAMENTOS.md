@@ -6,25 +6,25 @@ O login e os planos rodam em serviços prontos, sem servidor para manter:
 |---|---|---|
 | Contas (e-mail e senha, Google, recuperar senha, confirmação por e-mail) | **Supabase Auth** | grátis até 50 mil usuários ativos por mês |
 | Banco (perfis, planos, comunidade) | **Supabase** (Postgres com RLS) | grátis (500 MB) |
-| Cobrança (cartão, assinatura anual, portal do cliente) | **Stripe**, chamado pelas funções do Supabase | só a taxa por venda |
+| Cobrança no Brasil (Pix, boleto, cartão em até 12x) | **Mercado Pago**, chamado pelas funções do Supabase | só a taxa por venda |
+| Cobrança internacional (cartão de qualquer país, assinatura anual, portal do cliente) | **Stripe**, chamado pelas funções do Supabase | só a taxa por venda |
 | Página de conta e planos | **site/** publicado na Vercel | grátis |
 
-O assistente do instalador também tem login (mesma conta). A compra e o cartão ficam na página **conta.html** do site, que abre as páginas seguras do Stripe: **os dados do cartão nunca passam pelo Spark**.
+O assistente do instalador também tem login (mesma conta). A compra e o cartão ficam na página **conta.html** do site. A pessoa escolhe **Brasil** (Mercado Pago) ou **Internacional** (Stripe), e a página abre o pagamento seguro do serviço escolhido: **os dados do cartão nunca passam pelo Spark**.
 
 ## Planos
 
-| Plano | Preço | Como cobra |
-|---|---|---|
-| Anual | R$ 99,90 por ano | assinatura que renova sozinha; dá para cancelar no portal |
-| Vitalício | R$ 499 uma vez | pagamento único |
+| Plano | Preço | Mercado Pago (Brasil) | Stripe (internacional) |
+|---|---|---|---|
+| Anual | R$ 99,90 por ano | pagamento único por ano (Pix, boleto ou cartão parcelado); renovar antes de vencer soma mais um ano | assinatura que renova sozinha; cancelar no portal |
+| Vitalício | R$ 499 uma vez | Pix, boleto ou cartão em até 12x | pagamento único no cartão |
 
 Os preços ficam em `supabase/functions/_shared/comum.ts` (`PLANOS`, em centavos) e no texto de `site/index.html` e `site/conta.html`.
 
 ### Parcelamento e PayPal
 
-- **O Stripe no Brasil não oferece parcelamento** no cartão nem PayPal. Com ele, o vitalício é cobrado à vista no cartão (Pix e boleto podem ser ligados no painel do Stripe, em Payment methods).
-- Para **parcelar em até 12x** com Visa, Mastercard, Elo, Hipercard e Amex, mais Pix e boleto, o serviço brasileiro indicado é o **Mercado Pago** (ou Pagar.me). Dá para trocar só a função `pagamento` mantendo o resto.
-- **PayPal** é uma conta e uma integração à parte (PayPal Checkout).
+- O parcelamento (até 12x, segredo `MP_PARCELAS` para mudar) é do **Mercado Pago**. O Stripe no Brasil não parcela.
+- **PayPal** não está incluído: seria uma conta e uma integração à parte (PayPal Checkout).
 
 ## Ligar tudo (uma vez)
 
@@ -44,6 +44,12 @@ Os preços ficam em `supabase/functions/_shared/comum.ts` (`PLANOS`, em centavos
 2. **Developers → API keys**: copie a **Secret key** (`sk_test_...` no teste, `sk_live_...` depois).
 3. **Settings → Billing → Customer portal**: ative o portal (trocar cartão, faturas, cancelar assinatura) e salve.
 
+### 2b. Mercado Pago
+
+1. Entre em **mercadopago.com.br/developers** com a conta do Mercado Pago que vai receber e crie uma aplicação (**Suas integrações → Criar aplicação**, produto *Checkout Pro*).
+2. **Credenciais de produção** (ou de teste, para começar): copie o **Access Token**.
+3. **Webhooks → Configurar notificações**: URL `https://<ref-do-projeto>.supabase.co/functions/v1/mercadopago-webhook`, evento **Pagamentos**. Salve e copie a **assinatura secreta**.
+
 ### 3. Funções do Supabase (com o Supabase CLI ou pelo MCP do Supabase)
 
 ```powershell
@@ -52,6 +58,7 @@ npx supabase login
 npx supabase link --project-ref <ref-do-projeto>
 npx supabase functions deploy pagamento
 npx supabase functions deploy stripe-webhook
+npx supabase functions deploy mercadopago-webhook
 ```
 
 Segredos das funções (**Edge Functions → Secrets** no painel, ou `npx supabase secrets set NOME=valor`):
@@ -60,6 +67,9 @@ Segredos das funções (**Edge Functions → Secrets** no painel, ou `npx supaba
 |---|---|
 | `STRIPE_SECRET_KEY` | a Secret key do Stripe |
 | `STRIPE_WEBHOOK_SECRET` | o `whsec_...` do passo 4 |
+| `MP_ACCESS_TOKEN` | o Access Token do Mercado Pago |
+| `MP_WEBHOOK_SECRET` | a assinatura secreta do webhook do Mercado Pago |
+| `MP_PARCELAS` | opcional: até quantas parcelas (padrão 12) |
 | `SITE_URL` | o endereço do site, sem barra no fim (ex.: `https://spark.vercel.app`) |
 | `ORIGENS_PERMITIDAS` | opcional: outros endereços do site, separados por vírgula |
 
@@ -84,7 +94,7 @@ Segredos das funções (**Edge Functions → Secrets** no painel, ou `npx supaba
 
 No modo de teste do Stripe, use o cartão `4242 4242 4242 4242` (qualquer data futura e CVC). Confira:
 1. criar conta → e-mail de confirmação → entrar;
-2. comprar o anual → a página volta com "Pagamento recebido" e o plano aparece em segundos;
+2. comprar o anual pelos dois meios → a página volta com "Pagamento recebido" e o plano aparece em segundos (no Mercado Pago, use os cartões e usuários de teste da conta de desenvolvedor);
 3. "Gerenciar pagamento" → portal do Stripe → cancelar → o plano some no fim do período;
 4. a comunidade só aparece com plano ativo.
 
@@ -93,5 +103,5 @@ Depois, troque a `STRIPE_SECRET_KEY` e o webhook para os de produção (`sk_live
 ## Segurança
 
 - Toda tabela tem **RLS**: cada pessoa lê só o próprio perfil e a própria assinatura; a comunidade só abre com plano ativo.
-- O plano **só muda pelo webhook** (assinado pelo Stripe e conferido na função); ninguém consegue se dar um plano pelo navegador.
-- A chave secreta do Supabase e a do Stripe ficam só nos segredos das funções, nunca no site nem no repositório.
+- O plano **só muda pelos webhooks**: o do Stripe confere a assinatura do aviso; o do Mercado Pago confere a assinatura e ainda busca o pagamento na API para checar situação, valor e moeda. Ninguém consegue se dar um plano pelo navegador.
+- As chaves secretas (Supabase, Stripe e Mercado Pago) ficam só nos segredos das funções, nunca no site nem no repositório.

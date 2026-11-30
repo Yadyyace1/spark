@@ -1,7 +1,9 @@
-// Função "pagamento": abre o Checkout do Stripe para assinar um plano, ou o Portal do Stripe para trocar o cartão,
-// ver as faturas e cancelar. Quem chama precisa estar logado (o token da sessão vai no Authorization).
-// Os dados do cartão nunca passam pelo Spark: a pessoa digita direto nas páginas do Stripe.
-import { admin, PLANOS, type Plano, SITE, stripe, responder, cors } from "../_shared/comum.ts"
+// Função "pagamento": abre a página de pagamento de um plano e o portal do cliente. Quem chama precisa estar logado
+// (o token da sessão vai no Authorization). Dois meios:
+//   - Mercado Pago (Brasil): Pix, boleto e cartão em até 12x. O anual é um pagamento por ano, sem renovação automática.
+//   - Stripe (internacional): cartão de qualquer país. O anual é uma assinatura que renova sozinha.
+// Os dados do cartão nunca passam pelo Spark: a pessoa digita direto nas páginas do Mercado Pago ou do Stripe.
+import { admin, mercadoPago, PARCELAS, PLANOS, type Plano, SITE, stripe, responder, cors } from "../_shared/comum.ts"
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) })
@@ -15,7 +17,7 @@ Deno.serve(async (req) => {
   if (erroUsuario || !quem.user) return responder(req, 401, { erro: "entre de novo" })
   const usuario = quem.user
 
-  let pedido: { acao?: string; plano?: string }
+  let pedido: { acao?: string; plano?: string; provedor?: string }
   try { pedido = await req.json() } catch { return responder(req, 400, { erro: "pedido inválido" }) }
 
   try {
@@ -33,8 +35,27 @@ Deno.serve(async (req) => {
 
     if (pedido.acao === "portal") {
       if (!cliente) return responder(req, 400, { erro: "você ainda não tem compras: escolha um plano primeiro" })
-      const p = await stripe("billing_portal/sessions", { customer: cliente, return_url: `${SITE}/conta.html`, locale: "pt-BR" })
+      const p = await stripe("billing_portal/sessions", { customer: cliente, return_url: `${SITE}/conta.html`, locale: "auto" })
       return responder(req, 200, { url: p.url })
+    }
+
+    // Mercado Pago (Checkout Pro): preferência com o preço definido aqui no servidor.
+    if (pedido.acao === "checkout" && pedido.provedor === "mercadopago") {
+      const plano = pedido.plano as Plano
+      if (!(plano in PLANOS)) return responder(req, 400, { erro: "plano inválido" })
+      if (assinatura?.plano === "vitalicio") return responder(req, 400, { erro: "você já tem o acesso vitalício" })
+      const preferencia = await mercadoPago("checkout/preferences", {
+        items: [{ id: plano, title: PLANOS[plano].nome, quantity: 1, currency_id: "BRL", unit_price: PLANOS[plano].valor / 100 }],
+        payer: { email: usuario.email },
+        external_reference: `${usuario.id}:${plano}`,
+        metadata: { conta: usuario.id, plano },
+        payment_methods: { installments: PARCELAS },
+        back_urls: { success: `${SITE}/conta.html?pago=1`, pending: `${SITE}/conta.html?pendente=1`, failure: `${SITE}/conta.html?cancelado=1` },
+        auto_return: "approved",
+        notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mercadopago-webhook`,
+        statement_descriptor: "SPARK",
+      }, "POST", crypto.randomUUID())
+      return responder(req, 200, { url: preferencia.init_point })
     }
 
     if (pedido.acao === "checkout") {
@@ -53,7 +74,7 @@ Deno.serve(async (req) => {
         "line_items[0][price_data][product_data][name]": PLANOS[plano].nome,
         success_url: `${SITE}/conta.html?pago=1`,
         cancel_url: `${SITE}/conta.html?cancelado=1`,
-        locale: "pt-BR",
+        locale: "auto",
         "customer_update[name]": "auto",
       }
       if (plano === "anual") {

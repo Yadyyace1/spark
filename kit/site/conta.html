@@ -47,10 +47,17 @@
 
       <div class="grade">
         <div class="cartao"><h3>Seu plano</h3><p id="plano-status">—</p>
-          <div class="acoes" style="justify-content:flex-start;margin-top:16px" id="comprar">
-            <button class="bt contorno mini" type="button" data-plano="anual">Anual · R$ 99,90/ano</button>
-            <button class="bt ambar mini" type="button" data-plano="vitalicio">Vitalício · R$ 499</button></div>
-          <p style="color:var(--suave);font-size:13px;margin:10px 0 0">Pagamento seguro pelo Stripe: Visa, Mastercard, American Express e outras bandeiras. Os dados do cartão são digitados na página do Stripe e nunca passam pelo Spark.</p>
+          <div id="bloco-compra">
+            <fieldset class="meios" id="meios">
+              <legend>Como prefere pagar?</legend>
+              <label><input type="radio" name="meio" value="mercadopago" checked /> <span><b>Brasil</b> · Pix, boleto ou cartão em até 12x <small>(Mercado Pago)</small></span></label>
+              <label><input type="radio" name="meio" value="stripe" /> <span><b>Internacional</b> · cartão de qualquer país <small>(Stripe)</small></span></label>
+            </fieldset>
+            <div class="acoes" style="justify-content:flex-start;margin-top:14px" id="comprar">
+              <button class="bt contorno mini" type="button" data-plano="anual">Anual · R$ 99,90/ano</button>
+              <button class="bt ambar mini" type="button" data-plano="vitalicio">Vitalício · R$ 499</button></div>
+            <p style="color:var(--suave);font-size:13px;margin:10px 0 0" id="nota-meio"></p>
+          </div>
           <p class="erro" id="erro-compra"></p></div>
         <div class="cartao"><h3>Instalador</h3><p>Baixe, descompacte e dê dois cliques.</p><div class="acoes" style="justify-content:flex-start;margin-top:16px">
           <a class="bt contorno mini" href="https://github.com/Yadyyace1/spark/releases/latest" target="_blank" rel="noopener">Windows e Mac</a></div></div>
@@ -69,7 +76,7 @@
           <span>Cartão, faturas e assinatura</span>
           <button class="bt contorno mini" type="button" id="portal">Gerenciar pagamento</button>
         </div>
-        <p style="color:var(--suave);font-size:13px;margin:8px 0 0">Abre o portal do Stripe: trocar o cartão, ver e baixar as faturas, cancelar a renovação do anual.</p>
+        <p style="color:var(--suave);font-size:13px;margin:8px 0 0" id="nota-portal">Abre o portal do Stripe: trocar o cartão, ver e baixar as faturas, cancelar a renovação do anual. Compras pelo Mercado Pago: os comprovantes ficam na sua conta do Mercado Pago.</p>
         <p class="erro" id="erro-portal"></p>
       </div>
 

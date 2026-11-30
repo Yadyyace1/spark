@@ -132,3 +132,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .linha-form .campo { flex: 1 1 200px; margin: 0; }
 .ok { color: #4cc38a; font-size: 14px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+.meios { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.meios legend { font-size: 14px; color: var(--suave); margin-bottom: 6px; }
+.meios label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; cursor: pointer; font-size: 14px; }
+.meios label:has(input:checked) { border-color: var(--ambar); background: rgba(224, 163, 59, .08); }
+.meios input { accent-color: var(--ambar); margin-top: 3px; }
+.meios small { color: var(--suave); }
