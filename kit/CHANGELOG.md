@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.2 — 2026-12-01
+
+- **Abertura:** título "Sua IA pronta para trabalhar para você em minutos", frase nova e dois botões, um embaixo do outro: **Baixar para Windows** e **Baixar para Mac** (sem a linha "grátis para sempre").
+- **Por que o Spark existe:** "Você não precisa entender de IA. Precisa que ela funcione.", com texto novo; os itens 4 e 5 do sem × com falam do que a IA faz por você e de dados confidenciais. A chave começa em "Com o Spark" e só troca sozinha a cada 30 segundos.
+- **Login:** os botões Google, Outlook, Facebook, GitHub e X aparecem sempre; os que ainda não foram ligados no Supabase avisam que chegam em breve.
+
 ## 0.22.1 — 2026-12-01
 
 - **Pagamento no ar com o Pro mensal:** migração do banco rodada no Supabase (plano `mensal` aceito) e as funções `pagamento` e `stripe-webhook` publicadas de novo.

@@ -397,3 +397,8 @@ footer .wrap { align-items: center; }
 .documento table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
 .documento th, .documento td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
 html[lang="en"] .so-pt, html[lang="pt-BR"] .so-en { display: none; }
+
+/* 0.22.2: dois botões de baixar, um embaixo do outro */
+.baixar-topo { gap: 10px; }
+.baixar-topo .bt-baixar { min-width: 270px; }
+.baixar-topo .bt-baixar.contorno svg { fill: currentColor; }

@@ -67,20 +67,12 @@
 ;(() => {
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches
 
-  // Baixar: o botão principal já vem com o sistema de quem visita (Mac ou Windows); o outro vira um link discreto.
-  const principal = document.getElementById("bt-principal"), outro = document.getElementById("bt-outro"), pos = document.getElementById("pos-baixar")
-  if (principal && outro) {
-    const ehMac = /Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)
-    if (ehMac) {
-      const MAC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>'
-      principal.href = "baixar/Spark-Mac.zip"; principal.dataset.so = "mac"
-      principal.innerHTML = `${MAC}<span data-t="baixar.mac">Baixar grátis para Mac</span>`
-      outro.href = "baixar/Spark-Windows.zip"; outro.dataset.so = "win"; outro.dataset.t = "baixar.outro.win"
-    }
-    // Depois de clicar: a instrução curta de descompactar (e o aviso do sistema) aparece só aí.
+  // Baixar: depois do clique, a instrução curta de descompactar (e o aviso do sistema) aparece só aí.
+  const pos = document.getElementById("pos-baixar")
+  if (pos) {
     let ultimo = ""
     const mostrar = () => { if (ultimo) { pos.textContent = window.t(`baixar.pos.${ultimo}`); pos.classList.remove("oculto") } }
-    for (const a of [principal, outro]) a.addEventListener("click", () => { ultimo = a.dataset.so; mostrar() })
+    document.querySelectorAll(".bt-baixar").forEach((a) => a.addEventListener("click", () => { ultimo = a.dataset.so; mostrar() }))
     document.addEventListener("spark-idioma", mostrar)
   }
 
@@ -126,8 +118,8 @@
       contraste.dataset.lado = lado
       botoes.forEach((b) => { b.classList.toggle("on", b.dataset.lado === lado); b.setAttribute("aria-selected", b.dataset.lado === lado) })
     }
-    virar("sem")
-    let auto = calmo ? null : setInterval(() => virar(contraste.dataset.lado === "sem" ? "com" : "sem"), 3800)
+    virar("com")
+    let auto = calmo ? null : setInterval(() => virar(contraste.dataset.lado === "sem" ? "com" : "sem"), 30000)
     botoes.forEach((b) => b.addEventListener("click", () => { clearInterval(auto); auto = null; virar(b.dataset.lado) }))
   }
 

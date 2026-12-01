@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.22.2 · 01/12/2026
+- Título novo, botões **Baixar para Windows** e **Baixar para Mac**, copy nova do "por que o Spark existe" e os botões de entrar com Google, Outlook, Facebook, GitHub e X sempre à mostra.
+
 ## 0.22.1 · 01/12/2026
 - **Pagamentos ligados:** o Pro mensal, o anual e o vitalício já cobram pelo Stripe (em modo de teste).
 

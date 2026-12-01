@@ -66,27 +66,26 @@ $("esqueci").addEventListener("click", async () => {
 })
 
 // ---------- entrar com Google, Outlook, Facebook, GitHub e X ----------
-// Cada botão só aparece quando a rede está ligada no Supabase (Authentication > Sign In / Providers):
-// o próprio Supabase diz quais estão ligadas, então ligar uma rede lá já faz o botão aparecer aqui.
+// Os cinco botões aparecem sempre. O Supabase diz quais redes já estão ligadas (Authentication > Sign In / Providers):
+// essas entram direto; as que ainda não foram ligadas avisam que chegam em breve.
 const ESCOPOS = { azure: "email openid profile", github: "read:user user:email" }
-fetch(CFG.url + "/auth/v1/settings", { headers: { apikey: CFG.chave } }).then((r) => r.json()).then(({ external: ligadas = {} }) => {
-  let alguma = false
-  document.querySelectorAll(".rede").forEach((b) => {
+let ligadas = {}
+fetch(CFG.url + "/auth/v1/settings", { headers: { apikey: CFG.chave } }).then((r) => r.json()).then((c) => { ligadas = c.external ?? {} }).catch(() => {})
+$("bloco-social").classList.remove("oculto")
+document.querySelectorAll(".rede").forEach((b) => {
+  b.classList.remove("oculto")
+  b.title = t("conta.rede", { rede: b.dataset.nome })
+  b.setAttribute("aria-label", b.title)
+  b.addEventListener("click", async () => {
+    $("erro-conta").textContent = ""
     // O X é "x" (OAuth 2.0) nos projetos novos e "twitter" nos antigos.
     const provedor = b.dataset.rede === "x" ? (ligadas.x ? "x" : ligadas.twitter ? "twitter" : "") : ligadas[b.dataset.rede] ? b.dataset.rede : ""
-    if (!provedor) return
-    alguma = true
-    b.classList.remove("oculto")
-    b.title = t("conta.rede", { rede: b.dataset.nome })
-    b.setAttribute("aria-label", b.title)
-    b.addEventListener("click", async () => {
-      b.disabled = true
-      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: AQUI + location.search, scopes: ESCOPOS[provedor] } })
-      if (error) { $("erro-conta").textContent = t("erro.rede.social", { rede: b.dataset.nome }); b.disabled = false }
-    })
+    if (!provedor) { $("erro-conta").textContent = t("erro.rede.breve", { rede: b.dataset.nome }); return }
+    b.disabled = true
+    const { error } = await sb.auth.signInWithOAuth({ provider: provedor, options: { redirectTo: AQUI + location.search, scopes: ESCOPOS[provedor] } })
+    if (error) { $("erro-conta").textContent = t("erro.rede.social", { rede: b.dataset.nome }); b.disabled = false }
   })
-  $("bloco-social").classList.toggle("oculto", !alguma)
-}).catch(() => {})
+})
 if (params.get("error_description")) $("erro-conta").textContent = params.get("error_description")
 
 // O nome e a foto vêm da rede usada para entrar (cada uma chama de um jeito).
