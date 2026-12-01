@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.22.1 · 01/12/2026
+- **Pagamentos ligados:** o Pro mensal, o anual e o vitalício já cobram pelo Stripe (em modo de teste).
+
 ## 0.22.0 · 30/11/2026
 - **Site mais limpo:** a primeira tela é só o título, uma frase, o botão de baixar grátis e as ferramentas.
 - **Temas com cara de app** e as opções de personalização à mostra.

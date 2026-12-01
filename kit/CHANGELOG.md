@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.1 — 2026-12-01
+
+- **Pagamento no ar com o Pro mensal:** migração do banco rodada no Supabase (plano `mensal` aceito) e as funções `pagamento` e `stripe-webhook` publicadas de novo.
+- A chave secreta do Stripe é lida de `STRIPE_SECRET_KEY` ou, se não houver, do segredo `API STRIPE` (nome usado no painel do projeto).
+
 ## 0.22.0 — 2026-11-30
 
 - **Primeira tela enxuta** (referências: Raycast, Warp e Cursor): só o título, uma frase, um botão "Baixar grátis" que já vem com o sistema de quem visita (Windows ou Mac, o outro num link discreto) e a faixa de ferramentas fechando a tela. Saíram o selo, a linha "funciona hoje com o Claude", os tamanhos e versões de sistema. A instrução de descompactar e o aviso do Windows/Mac só aparecem depois do clique em baixar.

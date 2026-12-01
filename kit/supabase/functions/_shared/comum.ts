@@ -27,7 +27,8 @@ export const SITE = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "")
 
 /** Chamada à API do Stripe (formulário, como o Stripe pede), com a chave secreta guardada nos segredos. */
 export async function stripe(caminho: string, campos: Record<string, string> = {}, metodo = "POST") {
-  const chave = Deno.env.get("STRIPE_SECRET_KEY")
+  // O nome padrão é STRIPE_SECRET_KEY; "API STRIPE" é o nome usado no painel do projeto spark.
+  const chave = Deno.env.get("STRIPE_SECRET_KEY") ?? Deno.env.get("API STRIPE") ?? Deno.env.get("API_STRIPE")
   if (!chave) throw new Error("a venda ainda não foi ligada (falta a chave do Stripe)")
   const r = await fetch(`https://api.stripe.com/v1/${caminho}`, {
     method: metodo,
