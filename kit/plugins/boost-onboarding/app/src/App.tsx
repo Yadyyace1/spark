@@ -32,6 +32,8 @@ import { Avatar } from "@/lib/avatares"
 import { SeletorIdioma } from "@/components/SeletorIdioma"
 import { CircleHelp } from "lucide-react"
 import { coresDoTema } from "@/components/SimulacaoClaude"
+import { PlanoContexto, criarEstado, lerPlano, type EstadoPlano, type RegrasPlanos } from "@/lib/planos"
+import { SeloPlano, avisarPro } from "@/components/Pro"
 
 const OBRIGATORIAS = ["area", "nivel", "preferencia", "economia", "sensivel"]
 const MEMORIA = "boost-onboarding-v2"
@@ -57,14 +59,23 @@ export default function App() {
   // Login: só quando o Spark tem contas no Supabase (config.json). undefined = ainda conferindo; null = sem contas.
   const [contas, setContas] = useState<{ sb: SupabaseClient | null; site?: string } | undefined>(undefined)
   const [conta, setConta] = useState<Conta | null>(null)
+  // Plano da conta (grátis ou Pro). Sem contas (consultoria), libera tudo.
+  const [regras, setRegras] = useState<RegrasPlanos | null>(null)
+  const [plano, setPlano] = useState<{ pro: boolean; nome: string }>({ pro: true, nome: "" })
   useEffect(() => {
     pegarLocal<ConfigContas>("config.json").then(async (c) => {
       const sb = criarCliente(c ?? {})
-      if (sb) { const atual = await lerConta(sb).catch(() => null); if (atual) setConta(atual) }
+      if (sb) {
+        setRegras(await pegarLocal<RegrasPlanos>("dados/planos.json"))
+        const atual = await lerConta(sb).catch(() => null)
+        if (atual) { setConta(atual); setPlano(await lerPlano(sb).catch(() => ({ pro: false, nome: "gratis" }))) }
+      }
       setContas({ sb, site: c?.site })
     }).catch(() => setContas({ sb: null }))
   }, [])
-  function entrou(c: Conta) {
+  const estadoPlano = useMemo(() => criarEstado(plano.pro, plano.nome, contas?.sb ? regras : null, contas?.site), [plano, regras, contas])
+  async function entrou(c: Conta) {
+    if (contas?.sb) setPlano(await lerPlano(contas.sb).catch(() => ({ pro: false, nome: "gratis" })))
     setConta(c)
     // O nome e o avatar da conta entram nas respostas, se a pessoa ainda não respondeu.
     setRespostas((r) => ({ ...r, nome: (r.nome as string) || c.nome || undefined, avatar: (r.avatar as string) || c.avatar || undefined }))
@@ -165,10 +176,11 @@ export default function App() {
       const extras = itensAparencia()
       r.grupos.essenciais = [...r.grupos.essenciais, ...extras]
       setRec(r)
-      setSelecao(new Set([...r.selecao, ...extras.map((e) => e.item.id)]))
+      // No grátis, o que é do Pro aparece com cadeado, mas não vem marcado.
+      setSelecao(new Set([...r.selecao, ...extras.map((e) => e.item.id)].filter((id) => !porId[id] || !estadoPlano.bloqueadoItem(porId[id]))))
       setEscolhas([])
     }
-    if (i === IDX_SKILLS && skills === null) setSkills(new Set(skillsRecomendadas(dados!.skills, respostas)))
+    if (i === IDX_SKILLS && skills === null) setSkills(new Set(skillsRecomendadas(dados!.skills, respostas).filter((id) => !estadoPlano.bloqueadaSkill(id))))
     setEtapa(i)
   }
 
@@ -179,6 +191,7 @@ export default function App() {
   }
 
   function alternar(id: string) {
+    if (!selecao.has(id) && porId[id] && estadoPlano.bloqueadoItem(porId[id])) { avisarPro(estadoPlano, porId[id].nome); return }
     setSelecao((s) => {
       const n = new Set(s)
       if (n.has(id)) n.delete(id)
@@ -201,6 +214,8 @@ export default function App() {
       totais: totais.totais,
       teto_tokens: rec.teto,
       sistema: dados!.ambiente.sistema || "win",
+      // O servidor confere o plano com o Supabase por este acesso e tira o que for do Pro, se a conta não tiver.
+      acesso: contas?.sb ? (await contas.sb.auth.getSession()).data.session?.access_token ?? "" : undefined,
     }
     try {
       const r = await postar<{ instalar?: boolean }>("confirmar", corpo)
@@ -235,7 +250,7 @@ export default function App() {
 
   if (instalando) {
     return (
-      <Casca marca={dados.marca} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
+      <Casca plano={estadoPlano} marca={dados.marca} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 lg:px-8">
           <header className="space-y-2">
             <h1 className="text-3xl font-semibold tracking-tight">Instalação</h1>
@@ -249,7 +264,7 @@ export default function App() {
 
   if (pronto) {
     return (
-      <Casca marca={dados.marca} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
+      <Casca plano={estadoPlano} marca={dados.marca} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
         <div className="mx-auto max-w-xl px-4 py-20 text-center space-y-5">
           <CheckCircle2 className="mx-auto size-14 text-primary" />
           <h1 className="text-4xl font-bold tracking-tight">Deixa com a gente{nome ? `, ${nome}` : ""}.</h1>
@@ -267,7 +282,7 @@ export default function App() {
   const temResumo = etapa >= IDX_REC && rec && totais
 
   return (
-    <Casca marca={dados.marca} progresso={((etapa + 1) / titulos.length) * 100} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
+    <Casca plano={estadoPlano} marca={dados.marca} progresso={((etapa + 1) / titulos.length) * 100} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
       <div className={cn("mx-auto grid gap-8 px-4 py-8 lg:px-8", etapa === IDX_DESC ? "max-w-[1600px] py-5" : "max-w-7xl lg:grid-cols-[220px_1fr]")}>
         <nav aria-label="Etapas" className={cn("hidden", etapa !== IDX_DESC && "lg:block")}>
           <div className="sticky top-24">
@@ -402,9 +417,10 @@ export default function App() {
 }
 
 type Usuario = { nome: string; avatar?: string }
-function Casca({ marca, progresso, visual, setVisual, usuario, abrirTutorial, sair, children }: { marca: Marca; progresso?: number; visual: Visual; setVisual: (v: Visual) => void; usuario?: Usuario; abrirTutorial?: () => void; sair?: () => void; children: React.ReactNode }) {
+function Casca({ plano, marca, progresso, visual, setVisual, usuario, abrirTutorial, sair, children }: { plano: EstadoPlano; marca: Marca; progresso?: number; visual: Visual; setVisual: (v: Visual) => void; usuario?: Usuario; abrirTutorial?: () => void; sair?: () => void; children: React.ReactNode }) {
   const escuro = visual.modo === "escuro"
   return (
+    <PlanoContexto.Provider value={plano}>
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 lg:px-8">
@@ -417,6 +433,7 @@ function Casca({ marca, progresso, visual, setVisual, usuario, abrirTutorial, sa
           </div>
           <div className="flex items-center gap-4">
             {progresso != null && <Progress value={progresso} className="hidden h-1.5 w-40 sm:block" aria-label="Progresso" />}
+            <SeloPlano />
             <SeletorIdioma />
             {abrirTutorial && <Button variant="ghost" size="icon" aria-label="Abrir o tutorial" title="Tutorial" onClick={abrirTutorial}><CircleHelp /></Button>}
             <Button variant="ghost" size="icon" aria-label={escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro"} onClick={() => setVisual({ ...visual, modo: escuro ? "claro" : "escuro" })}>
@@ -431,5 +448,6 @@ function Casca({ marca, progresso, visual, setVisual, usuario, abrirTutorial, sa
       <Suporte />
       {marca.rodape && <footer className="border-t py-6 text-center text-xs text-muted-foreground">{marca.rodape}</footer>}
     </div>
+    </PlanoContexto.Provider>
   )
 }

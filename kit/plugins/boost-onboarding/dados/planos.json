@@ -1,0 +1,10 @@
+{
+  "_nota": "O que é do plano grátis e o que é do Pro (docs/PLANOS.md). Lido pela tela do assistente (cadeados) e pelo servidor (que tira da instalação o que é Pro, se a conta não tiver o Pro). Regra dos itens do catálogo: os requisitos e os listados em 'gratis' são grátis; os listados em 'pro' são Pro; os outros do kit são grátis; os que pedem chave ou login, os pagos ou com limites (freemium) e os fluxos prontos (nativo) são Pro; o resto é grátis.",
+  "site_planos": "/conta.html?plano=anual",
+  "itens": {
+    "gratis": ["remote-control", "skills-documentos"],
+    "pro": ["boost-ads", "boost-backup", "boost-video", "meta-ads"]
+  },
+  "skills_gratis": ["primeiros-passos", "melhorar-prompt", "revisar-texto"],
+  "economia_gratis": ["maxima", "alta", "media"]
+}

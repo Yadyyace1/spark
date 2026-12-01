@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 — 2026-11-30
+
+- **O assistente separa o grátis do Pro.** Lê o plano da conta; no grátis, o topo mostra "Grátis · Assinar o Pro" e o que é do Pro (conectores com chave ou login, pagos ou com limites, fluxos prontos, anúncios, vídeo, backup, as skills do ofício e os níveis generoso e extremo) aparece com o selo 🔒 Pro, sem vir marcado, e oferece o upgrade ao clicar.
+- **O servidor garante:** ao confirmar, confere o plano no Supabase com o acesso da conta e tira da instalação o que for do Pro (o acesso não vai para arquivo). Sem contas configuradas, libera tudo, como antes.
+- Regras em `dados/planos.json`; explicação em `docs/PLANOS.md`. boost-onboarding 0.9.0.
+- Site: o Painel Hoje entra no grátis; o Pro destaca backup e restauração.
+
 ## 0.20.0 — 2026-11-30
 
 - **Plano grátis + Pro:** grátis (instalador, todos os temas, conectores gratuitos, economia básica de tokens e perfil), **Pro mensal R$ 19,90** ou **anual R$ 99,90** (as habilidades do ofício, todos os conectores com instalação guiada, economia completa, memória do negócio, painel completo, backup, comunidade) e **vitalício R$ 499**. O porquê e a tabela completa em `docs/PLANOS.md`.

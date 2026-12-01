@@ -6,15 +6,21 @@ import { cn } from "@/lib/utils"
 import { iconeOpcao } from "@/lib/icones"
 import { AVATARES, Avatar } from "@/lib/avatares"
 import type { Pergunta as P, Respostas } from "@/lib/tipos"
+import { usePlano } from "@/lib/planos"
+import { SeloPro, avisarPro } from "./Pro"
 
 type Props = { q: P; respostas: Respostas; mudar: (id: string, v: Respostas[string]) => void; erro?: string }
 
 export function Pergunta({ q, respostas, mudar, erro }: Props) {
+  const plano = usePlano()
   const valor = respostas[q.id]
   const lista = Array.isArray(valor) ? valor : valor != null ? [String(valor)] : []
   const cheio = q.tipo === "multi" && !!q.max && lista.length >= q.max
+  // Os níveis de uso mais alto (generoso e extremo) são do Pro.
+  const doPro = (v: string) => q.id === "economia" && plano.bloqueadaEconomia(v)
 
   function alternar(v: string) {
+    if (doPro(v) && !lista.includes(v)) return avisarPro(plano, "Esse nível")
     if (q.tipo === "unico") return mudar(q.id, v)
     const s = new Set(lista)
     if (s.has(v)) s.delete(v)
@@ -101,6 +107,7 @@ export function Pergunta({ q, respostas, mudar, erro }: Props) {
                 <span className="min-w-0 pr-4">
                   <span className="block font-medium leading-tight">{o.rotulo}</span>
                   {o.descricao && <span className="block text-xs text-muted-foreground mt-1">{o.descricao}</span>}
+                  {doPro(o.valor) && <SeloPro className="mt-2 text-[10px]" />}
                 </span>
                 {on && <Check className="absolute right-3 top-3 size-4 text-primary" />}
               </button>

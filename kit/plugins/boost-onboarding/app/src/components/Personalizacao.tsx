@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Info, Package, Search, SlidersHorizontal, ThumbsDown, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Info, Lock, Package, Search, SlidersHorizontal, ThumbsDown, X } from "lucide-react"
+import { usePlano } from "@/lib/planos"
+import { SeloPro } from "./Pro"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,6 +35,7 @@ type Props = {
 }
 
 export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas, detalhes, teto, tokens, mensal, orcamento, voltar, revisar }: Props) {
+  const plano = usePlano()
   const [busca, setBusca] = useState("")
   const [ordem, setOrdem] = useState<Ordem>("vibed")
   const [cats, setCats] = useState<Set<string>>(new Set())
@@ -102,6 +105,9 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
       setEscolhas((l) => l.filter((e) => e.id !== id))
     } else {
       alternar(id)
+      // Item do Pro no plano grátis: o App avisa e não marca; o vibed não conta como escolha.
+      const a = itens.find((x) => x.item.id === id)
+      if (a && plano.bloqueadoItem(a.item)) return
       setEscolhas((l) => [...l.filter((e) => e.id !== id), { id, quer: true }])
     }
   }
@@ -254,6 +260,7 @@ function Cartao({ a, destaque, vibe, on, adicionar, dispensar, detalhes }: { a: 
   const Icone = iconeCategoria(it.categoria)
   const score = sparkScore(it)
   const [faiscas, setFaiscas] = useState(0)
+  const bloqueado = usePlano().bloqueadoItem(it)
   return (
     <article className={cn("relative flex h-[340px] flex-col gap-3 overflow-hidden rounded-3xl border bg-card p-5 transition-colors", destaque ? "shadow-2xl shadow-black/40 ring-1 ring-primary/30" : "shadow-lg shadow-black/20", on && "border-primary/70 shadow-primary/20")}>
       {destaque && <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />}
@@ -270,6 +277,7 @@ function Cartao({ a, destaque, vibe, on, adicionar, dispensar, detalhes }: { a: 
       {a.motivos.length > 0 && <p className="relative line-clamp-2 text-xs text-foreground/70"><Faisca className="mr-1 inline size-3 text-primary" />{a.motivos.join(" · ")}</p>}
       {a.avisos[0] && <p className="relative line-clamp-1 text-xs text-amber-400/90">{a.avisos[0]}</p>}
       <div className="relative flex flex-wrap gap-1">
+        {bloqueado && <SeloPro className="text-[10px]" />}
         <Badge variant="outline" className={cn("text-[10px]", it.oficial ? "border-sky-500/40 text-sky-300" : it.kit ? "border-primary/40 text-primary" : "text-muted-foreground")}>{it.oficial ? "oficial" : it.kit ? "do Spark" : "comunidade"}</Badge>
         <Badge variant="outline" className="text-[10px]">{(it.custo?.mensal_brl ?? 0) > 0 ? `R$ ${it.custo!.mensal_brl}/mês` : it.custo?.tipo === "freemium" ? "grátis + pago" : "grátis"}</Badge>
         <Badge variant="outline" className="text-[10px]">{it.tokens_fixos ? `${num(it.tokens_fixos)} tokens` : "leve"}</Badge>
@@ -277,8 +285,8 @@ function Cartao({ a, destaque, vibe, on, adicionar, dispensar, detalhes }: { a: 
       </div>
       <div className="relative mt-auto flex items-center gap-1.5">
         <motion.div whileTap={{ scale: 0.92 }} className="flex-1">
-          <Button size="sm" variant={on ? "secondary" : "default"} className="relative w-full" onClick={() => { if (!on) setFaiscas((n) => n + 1); adicionar() }}>
-            {on ? <><Check /> Na seleção</> : <><Faisca className="size-4" /> Spark</>}
+          <Button size="sm" variant={on ? "secondary" : bloqueado ? "outline" : "default"} className="relative w-full" onClick={() => { if (!on && !bloqueado) setFaiscas((n) => n + 1); adicionar() }}>
+            {on ? <><Check /> Na seleção</> : bloqueado ? <><Lock /> Liberar com o Pro</> : <><Faisca className="size-4" /> Spark</>}
           </Button>
         </motion.div>
         <Button size="icon" variant="ghost" className="size-8 text-muted-foreground" onClick={detalhes} aria-label={`Detalhes de ${it.nome}`}><Info /></Button>

@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
 import { iconeCategoria } from "@/lib/icones"
 import { brl, num } from "@/lib/motor"
 import type { Avaliado } from "@/lib/tipos"
+import { usePlano } from "@/lib/planos"
+import { SeloPro } from "./Pro"
 
 export function SeloCusto({ a }: { a: Avaliado }) {
   const c = a.item.custo ?? { tipo: "gratis" }
@@ -24,6 +26,7 @@ type Props = { a: Avaliado; marcado: boolean; alternar: () => void; detalhes: ()
 export function ItemCard({ a, marcado, alternar, detalhes }: Props) {
   const it = a.item
   const Icone = iconeCategoria(it.categoria)
+  const bloqueado = usePlano().bloqueadoItem(it)
   return (
     <div
       role="checkbox"
@@ -35,6 +38,7 @@ export function ItemCard({ a, marcado, alternar, detalhes }: Props) {
         "group relative flex flex-col gap-3 rounded-xl border bg-card p-4 text-left transition-all cursor-pointer outline-none",
         "hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50",
         marcado && "border-primary/70 bg-primary/[0.06] hover:border-primary",
+        bloqueado && "border-dashed opacity-75",
       )}
     >
       <div className="flex items-start gap-3">
@@ -51,6 +55,7 @@ export function ItemCard({ a, marcado, alternar, detalhes }: Props) {
       <p className="text-sm text-muted-foreground leading-relaxed">{it.resumo}</p>
 
       <div className="flex flex-wrap gap-1.5">
+        {bloqueado && <SeloPro />}
         <SeloCusto a={a} />
         <Badge variant="outline">{it.tokens_fixos ? `${num(it.tokens_fixos)} tokens/sessão` : "não pesa no uso"}</Badge>
         <SeloOrigem a={a} />

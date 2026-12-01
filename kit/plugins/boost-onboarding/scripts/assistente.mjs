@@ -48,6 +48,46 @@ const CONTAS = (() => {
   return { origem, config: origem && chave ? { supabase: { url: origem, chave }, site: seguro(site) || undefined } : { site: seguro(site) || undefined } };
 })();
 const API_CONTAS = CONTAS.origem;
+
+// Plano grátis × Pro (dados/planos.json; a tela usa as mesmas regras para os cadeados). Quem garante é aqui:
+// com contas ligadas, a seleção de quem não tem o Pro perde os itens, as skills e o nível de uso do Pro.
+// Sem contas (Spark usado na consultoria, sem login), libera tudo.
+const lerJson = (arq) => { try { return JSON.parse(readFileSync(join(raiz, "dados", arq), "utf8")); } catch { return null; } };
+const REGRAS = lerJson("planos.json");
+const CATALOGO = new Map((lerJson("catalogo.json")?.itens ?? []).map((i) => [i.id, i]));
+function itemPro(i) {
+  if (!REGRAS || i.tipo === "requisito" || REGRAS.itens.gratis.includes(i.id)) return false;
+  if (REGRAS.itens.pro.includes(i.id)) return true;
+  if (i.kit) return false;
+  if ((i.passos ?? []).some((p) => p.tipo === "segredo" || p.tipo === "login")) return true;
+  if ((i.custo?.tipo ?? "gratis") !== "gratis") return true;
+  return i.tipo === "nativo";
+}
+/** Plano da conta, conferido no Supabase com o acesso de quem está logado (a RLS só devolve a própria assinatura). */
+async function planoDaConta(acesso) {
+  if (!CONTAS.config.supabase || !REGRAS) return "livre";
+  if (typeof acesso !== "string" || !acesso || acesso.length > 8192) return "gratis";
+  try {
+    const r = await fetch(`${CONTAS.config.supabase.url}/rest/v1/assinaturas?select=plano,ativo_ate`, {
+      headers: { apikey: CONTAS.config.supabase.chave, Authorization: `Bearer ${acesso}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) return "gratis";
+    const [a] = await r.json();
+    const vale = a?.ativo_ate && new Date(a.ativo_ate) > new Date();
+    return a?.plano === "vitalicio" || ((a?.plano === "anual" || a?.plano === "mensal") && vale) ? a.plano : "gratis";
+  } catch { return "gratis"; }
+}
+/** Tira da seleção o que é do Pro (plano grátis). */
+function soGratis(corpo) {
+  const tirados = [];
+  const fica = (lista, livre) => (Array.isArray(lista) ? lista : []).filter((id) => (livre(String(id)) ? true : (tirados.push(String(id)), false)));
+  corpo.selecao = fica(corpo.selecao, (id) => { const i = CATALOGO.get(id); return !i || !itemPro(i); });
+  corpo.skills = fica(corpo.skills, (id) => REGRAS.skills_gratis.includes(id));
+  corpo.desligados = (Array.isArray(corpo.desligados) ? corpo.desligados : []).filter((id) => corpo.selecao.includes(id));
+  if (corpo.respostas?.economia && !REGRAS.economia_gratis.includes(corpo.respostas.economia)) corpo.respostas.economia = "media";
+  corpo.tirados_do_pro = tirados;
+}
 const SEGURANCA = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
@@ -277,6 +317,11 @@ const servidor = createServer(async (req, res) => {
 
     if (url.pathname === "/confirmar") {
       if (!existsSync(saida)) mkdirSync(saida, { recursive: true });
+      // O acesso da conta só serve para conferir o plano: não vai para o arquivo.
+      const acesso = corpo?.acesso;
+      if (corpo && typeof corpo === "object") delete corpo.acesso;
+      corpo.plano = await planoDaConta(acesso);
+      if (corpo.plano === "gratis") soGratis(corpo);
       // Fundo com foto: o navegador manda o mosaico; só aceita SVG feito de retângulos, e grava fora da seleção.
       const apr = corpo?.respostas?.aparencia;
       if (apr && typeof apr.fotoSvg === "string") {
