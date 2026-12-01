@@ -4,6 +4,11 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.22.0 · 30/11/2026
+- **Site mais limpo:** a primeira tela é só o título, uma frase, o botão de baixar grátis e as ferramentas.
+- **Temas com cara de app** e as opções de personalização à mostra.
+- **Privacidade e cookies (LGPD)** e **Termos de uso**, com um aviso discreto de cookies.
+
 ## 0.21.0 · 30/11/2026
 - **Grátis e Pro dentro do Spark:** no plano grátis, o que é do Pro aparece com um cadeado e um botão para assinar; a instalação só leva o que o seu plano libera.
 

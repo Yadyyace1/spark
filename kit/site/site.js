@@ -27,7 +27,10 @@
       d.className = "tema"
       d.style.background = `linear-gradient(160deg, ${fundo}, ${fundo}ee)`
       d.style.color = texto
-      d.innerHTML = `<div class="barras"><i style="background:${destaque}"></i><i style="background:${texto};opacity:.35"></i><i style="background:${texto};opacity:.2"></i></div><b></b><span data-t="temas.tema"></span>`
+      // Uma telinha do app com o tema: barra lateral, mensagens e a caixa de escrever.
+      d.innerHTML = `<div class="mini-app"><div class="mini-lado" style="background:${texto}12"><i style="background:${destaque}"></i><i style="background:${texto}33"></i><i style="background:${texto}22"></i></div>`
+        + `<div class="mini-chat"><em style="background:${texto}1c"></em><em class="eu" style="background:${destaque}"></em><em class="curta" style="background:${texto}1c"></em><div class="mini-caixa" style="border-color:${texto}38"><i style="background:${destaque}"></i></div></div></div>`
+        + `<b></b><span data-t="temas.tema"></span>`
       d.querySelector("b").dataset.nome = nome
       caixa.appendChild(d)
     }
@@ -63,6 +66,30 @@
 // Página inicial: demonstração, faixa de ferramentas, sem × com o Spark, trilha e luz nos cartões.
 ;(() => {
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  // Baixar: o botão principal já vem com o sistema de quem visita (Mac ou Windows); o outro vira um link discreto.
+  const principal = document.getElementById("bt-principal"), outro = document.getElementById("bt-outro"), pos = document.getElementById("pos-baixar")
+  if (principal && outro) {
+    const ehMac = /Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)
+    if (ehMac) {
+      const MAC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" /></svg>'
+      principal.href = "baixar/Spark-Mac.zip"; principal.dataset.so = "mac"
+      principal.innerHTML = `${MAC}<span data-t="baixar.mac">Baixar grátis para Mac</span>`
+      outro.href = "baixar/Spark-Windows.zip"; outro.dataset.so = "win"; outro.dataset.t = "baixar.outro.win"
+    }
+    // Depois de clicar: a instrução curta de descompactar (e o aviso do sistema) aparece só aí.
+    let ultimo = ""
+    const mostrar = () => { if (ultimo) { pos.textContent = window.t(`baixar.pos.${ultimo}`); pos.classList.remove("oculto") } }
+    for (const a of [principal, outro]) a.addEventListener("click", () => { ultimo = a.dataset.so; mostrar() })
+    document.addEventListener("spark-idioma", mostrar)
+  }
+
+  // Aviso de cookies (só o essencial; some depois do "Entendi").
+  const cookies = document.getElementById("cookies")
+  if (cookies && !localStorage.getItem("spark-cookies")) {
+    setTimeout(() => cookies.classList.remove("oculto"), 1200)
+    document.getElementById("cookies-ok").addEventListener("click", () => { localStorage.setItem("spark-cookies", "ok"); cookies.classList.add("oculto") })
+  }
 
   // Demonstração: cada etapa gira e fica pronta, e a barra enche; no fim, recomeça.
   const lista = document.querySelectorAll(".demo-lista li")

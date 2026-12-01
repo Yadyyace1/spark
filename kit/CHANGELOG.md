@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 — 2026-11-30
+
+- **Primeira tela enxuta** (referências: Raycast, Warp e Cursor): só o título, uma frase, um botão "Baixar grátis" que já vem com o sistema de quem visita (Windows ou Mac, o outro num link discreto) e a faixa de ferramentas fechando a tela. Saíram o selo, a linha "funciona hoje com o Claude", os tamanhos e versões de sistema. A instrução de descompactar e o aviso do Windows/Mac só aparecem depois do clique em baixar.
+- **Sem × com o Spark** centralizado, sem a janela ao lado; a demonstração do Spark preparando a IA foi para baixo dos 3 passos de "Como funciona".
+- **Temas mais visuais:** cada tema vira uma telinha do app (barra lateral, mensagens e caixa de escrever), em mais fileiras, e uma linha com fundo animado, a sua foto, estilo das mensagens e claro/escuro. Novo título: "Escolha o visual da sua IA".
+- **LGPD:** páginas de **Privacidade e cookies** e **Termos de uso** (português e inglês), links no rodapé e um aviso de cookies discreto no canto (só o essencial, sem rastreamento). O e-mail de contato vem de `contato` em `site/config.js` (falta preencher).
+
 ## 0.21.0 — 2026-11-30
 
 - **O assistente separa o grátis do Pro.** Lê o plano da conta; no grátis, o topo mostra "Grátis · Assinar o Pro" e o que é do Pro (conectores com chave ou login, pagos ou com limites, fluxos prontos, anúncios, vídeo, backup, as skills do ofício e os níveis generoso e extremo) aparece com o selo 🔒 Pro, sem vir marcado, e oferece o upgrade ao clicar.

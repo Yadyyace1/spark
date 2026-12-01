@@ -318,3 +318,82 @@ h1 em { background-size: 200% auto; animation: reluz 6s linear infinite; }
 @media (max-width: 980px) { .planos.tres { grid-template-columns: 1fr; max-width: 520px; } .planos.tres .plano.destaque { transform: none; } }
 .abertura h1 { max-width: 17ch; }
 .abertura .lead { margin-bottom: 28px; }
+
+/* ---------- 0.22: primeira tela enxuta (título, frase, baixar e a faixa de ferramentas) ---------- */
+.abertura { min-height: calc(100svh - 69px); display: flex; flex-direction: column; padding: 0; }
+.abertura-miolo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 0 36px; }
+.abertura h1 { margin-top: 0; }
+.abertura .lead { max-width: 50ch; margin-bottom: 30px; }
+.baixar-topo { display: flex; flex-direction: column; align-items: center; margin: 0; max-width: none; }
+.bt-baixar { padding: 16px 30px; font-size: 16px; gap: 10px; }
+.bt-baixar svg { width: 20px; height: 20px; fill: currentColor; }
+.baixar-mini { margin: 14px 0 0; font-size: 13px; color: var(--suave); }
+.baixar-mini a { color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); transition: border-color .2s; }
+.baixar-mini a:hover { border-color: var(--ambar); }
+.pos-baixar { margin: 16px auto 0; max-width: 500px; padding: 10px 16px; border-radius: 12px; border: 1px solid #e0a33b44; background: #e0a33b12; font-size: 13px; color: var(--item); animation: entrar .5s ease forwards; }
+.faixa { margin: 0; padding: 0 0 36px; }
+.faixa p { font-size: 12px; margin-bottom: 18px; }
+.faixa-itens { gap: 46px; animation-duration: 50s; }
+.faixa-itens span { padding: 0; border: 0; background: none; color: var(--suave); font-size: 18px; font-weight: 600; letter-spacing: -.01em; opacity: .7; transition: opacity .2s, color .2s; }
+.faixa-itens span:hover { opacity: 1; color: var(--texto); }
+@keyframes rolar { to { transform: translateX(calc(-50% - 23px)); } }
+
+/* sem × com: centralizado */
+#porque .contraste { max-width: 640px; }
+#porque .lado { grid-template-columns: 1fr; gap: 10px; }
+#porque .lado li { padding: 15px 20px; }
+
+/* a demonstração embaixo dos passos */
+.demo-como { max-width: 560px; margin: 60px auto 0; }
+
+/* temas: telinhas do app em mais fileiras */
+.temas { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.tema { padding: 10px 10px 12px; min-height: 0; gap: 4px; justify-content: flex-start; }
+.tema b { font-size: 13px; margin-top: 6px; }
+.tema span { font-size: 11px; }
+.mini-app { height: 92px; display: flex; border-radius: 10px; overflow: hidden; border: 1px solid #ffffff12; }
+.mini-lado { width: 24%; padding: 9px 6px; display: flex; flex-direction: column; gap: 5px; }
+.mini-lado i { height: 5px; border-radius: 3px; }
+.mini-chat { flex: 1; padding: 9px 8px 7px; display: flex; flex-direction: column; gap: 6px; }
+.mini-chat em { height: 9px; width: 72%; border-radius: 5px; }
+.mini-chat em.eu { align-self: flex-end; width: 52%; }
+.mini-chat em.curta { width: 40%; }
+.mini-caixa { margin-top: auto; height: 15px; border: 1px solid; border-radius: 8px; position: relative; }
+.mini-caixa i { position: absolute; right: 3px; top: 2px; width: 9px; height: 9px; border-radius: 50%; }
+.extras-visual { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.extra { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--borda); border-radius: 16px; background: var(--cartao); }
+.extra b { font-size: 14px; margin-top: 8px; }
+.extra span { font-size: 12px; color: var(--suave); }
+.amostra { display: flex; height: 64px; border-radius: 10px; }
+.amostra.animado { background: linear-gradient(120deg, #2bbf8f, #7c8cff, #ff4fd8, #e0a33b); background-size: 300% 300%; animation: fluir 8s ease-in-out infinite alternate; }
+@keyframes fluir { to { background-position: 100% 50%; } }
+.amostra.foto { background: repeating-conic-gradient(#b9814a 0 25%, #7a5232 0 50%) 0 0 / 16px 16px; opacity: .9; }
+.amostra.bolhas { background: var(--campo); flex-direction: column; justify-content: center; gap: 7px; padding: 10px; border: 1px solid var(--borda); }
+.amostra.bolhas em { height: 11px; width: 62%; border-radius: 8px; background: var(--borda); }
+.amostra.bolhas em:last-child { align-self: flex-end; width: 46%; background: var(--ambar); }
+.amostra.claro-escuro { background: linear-gradient(90deg, #faf6ef 50%, #17140f 50%); border: 1px solid var(--borda); }
+@media (max-width: 900px) { .temas { grid-template-columns: repeat(3, 1fr); } .extras-visual { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .temas { grid-template-columns: repeat(2, 1fr); } }
+
+/* rodapé e aviso de cookies */
+footer .wrap { align-items: center; }
+.links-rodape { display: flex; gap: 18px; }
+.links-rodape a { color: var(--suave); text-decoration: none; }
+.links-rodape a:hover { color: var(--texto); }
+.aviso-rodape { flex-basis: 100%; font-size: 12px; opacity: .8; }
+.cookies { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: 360px; padding: 18px; border-radius: 18px; border: 1px solid var(--borda); background: var(--painel); backdrop-filter: blur(14px); box-shadow: 0 20px 60px var(--sombra); font-size: 14px; animation: entrar .5s ease forwards; }
+.cookies p { margin: 6px 0 14px; color: var(--suave); font-size: 13px; }
+.cookies-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cookies-acoes a { color: var(--suave); font-size: 13px; }
+@media (max-width: 600px) { .cookies { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+
+/* páginas de texto (privacidade, termos) */
+.documento { max-width: 760px; margin: 60px auto 40px; }
+.documento h1 { font-size: clamp(32px, 5vw, 46px); max-width: none; margin: 0 0 6px; }
+.documento .data { color: var(--suave); font-size: 14px; margin: 0 0 30px; }
+.documento h2 { font-size: 21px; margin: 34px 0 8px; }
+.documento p, .documento li { color: var(--item); font-size: 16px; }
+.documento ul { padding-left: 20px; }
+.documento table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+.documento th, .documento td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+html[lang="en"] .so-pt, html[lang="pt-BR"] .so-en { display: none; }
