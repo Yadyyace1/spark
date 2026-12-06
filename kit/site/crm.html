@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spark · CRM</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <div class="ceu" aria-hidden="true"></div>
+  <header class="topo"><div class="wrap"><a class="marca" href="index.html"><img src="logo.svg" alt="" width="34" height="34" /> Spark</a>
+    <nav class="menu">
+      <a href="conta.html">Minha conta</a>
+      <button class="icone-bt" id="trocar-tema" type="button" aria-label="Usar o tema claro">
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+      </button>
+      <button class="bt contorno mini oculto" id="sair" type="button">Sair</button>
+    </nav></div></header>
+
+  <main class="wrap crm">
+    <!-- carregando, sem login, fora da equipe ou banco sem o CRM -->
+    <div class="painel" id="crm-aviso"><p id="crm-aviso-texto" style="margin:0;text-align:center">Carregando o CRM…</p>
+      <p class="oculto" style="text-align:center;margin:16px 0 0" id="crm-aviso-entrar"><a class="bt ambar mini" href="conta.html">Entrar na conta</a></p></div>
+
+    <section class="oculto" id="crm">
+      <div class="crm-topo">
+        <div><h1>CRM</h1><p style="margin:2px 0 0;color:var(--suave)" id="crm-resumo"></p></div>
+        <div class="acoes" style="margin:0">
+          <button class="bt contorno mini" type="button" id="exportar">Exportar planilha</button>
+          <button class="bt ambar mini" type="button" id="novo">+ Novo contato</button>
+        </div>
+      </div>
+
+      <div class="funil" id="funil"></div>
+
+      <div class="crm-filtros">
+        <input class="campo" id="busca" type="search" placeholder="Buscar por nome, e-mail, telefone, etiqueta ou nota" autocomplete="off" />
+        <select class="campo" id="filtro-etiqueta"><option value="">Todas as etiquetas</option></select>
+      </div>
+
+      <div class="tabela-crm">
+        <table>
+          <thead><tr><th>Contato</th><th>Etapa</th><th>Plano</th><th>Origem</th><th>Entrou em</th><th>Último acesso</th><th>Boas-vindas</th></tr></thead>
+          <tbody id="linhas"></tbody>
+        </table>
+        <p class="vazio-crm oculto" id="vazio">Nenhum contato com esse filtro.</p>
+      </div>
+    </section>
+
+    <!-- ficha de um contato (ou contato novo) -->
+    <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
+      <form id="form-ficha" method="dialog">
+        <h2 id="ficha-titulo">Contato</h2>
+        <div id="ficha-acoes-rapidas" class="acoes" style="justify-content:flex-start;margin:6px 0 0"></div>
+        <dl id="ficha-info"></dl>
+        <label for="f-nome">Nome</label>
+        <input class="campo" id="f-nome" maxlength="120" autocomplete="off" />
+        <label for="f-email">E-mail</label>
+        <input class="campo" id="f-email" type="email" maxlength="320" autocomplete="off" />
+        <label for="f-telefone">Telefone / WhatsApp</label>
+        <input class="campo" id="f-telefone" maxlength="40" autocomplete="off" placeholder="(11) 91234-5678" />
+        <label for="f-etiquetas">Etiquetas (separe por vírgula)</label>
+        <input class="campo" id="f-etiquetas" maxlength="400" autocomplete="off" placeholder="indicação, empresa, quente" />
+        <label for="f-notas">Anotações</label>
+        <textarea class="campo" id="f-notas" maxlength="5000" placeholder="O que conversaram, próximos passos, combinados…"></textarea>
+        <p class="erro" id="erro-ficha" role="alert"></p>
+        <div class="acoes" style="justify-content:space-between;margin:0">
+          <button class="link" type="button" id="apagar" style="color:#ef6b6b">Apagar contato</button>
+          <span style="display:flex;gap:8px"><button class="bt contorno mini" type="button" id="fechar">Fechar</button>
+            <button class="bt ambar mini" type="button" id="salvar">Salvar</button></span>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+  <script type="module" src="crm.js"></script>
+</body>
+</html>

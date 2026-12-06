@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.0 — 2026-12-06
+
+E-mails da conta e CRM interno. Só site e Supabase: o instalador continua o da 0.23.0.
+
+- **E-mails em português, pelo Gmail do Spark:** modelos novos de confirmação de conta e de senha nova (`supabase/emails/`), enviados pelo SMTP do Gmail configurado no Supabase Auth (o envio de teste do Supabase só mandava para a equipe, em inglês, umas 2 vezes por hora).
+- **Boas-vindas:** função nova `boas-vindas` (SMTP na porta 465, segredos `SMTP_USUARIO` e `SMTP_SENHA`). A página da conta chama uma vez por sessão; a função confere o token, só manda para quem já confirmou o e-mail (até 7 dias depois) e uma vez só, marcando `crm_contatos.boas_vindas_em` (se o envio falha, a marca volta).
+- **Reenviar a confirmação:** depois de criar a conta, ou ao tentar entrar sem ter confirmado, aparece "Não chegou? Reenviar o e-mail". As mensagens lembram de olhar o spam e a aba Promoções.
+- **CRM interno (`site/crm.html`):** toda conta entra sozinha (gatilho em `auth.users`, que nunca bloqueia o cadastro), e as que já existiam entram na migração. Funil com Leads, Cadastraram, Confirmaram e Pro (etapa calculada na hora por `crm_lista()`), plano, origem, último acesso e boas-vindas; busca, filtro por etiqueta, ficha com telefone, etiquetas e anotações, contatos avulsos, atalhos de e-mail e WhatsApp e exportação para planilha (CSV com `;`, abre direto no Excel).
+- **Só a equipe vê:** tabela `public.equipe` (sem escrita pelo navegador) e RLS em `crm_contatos`; contatos de conta não podem ser apagados pelo CRM. O link "CRM" aparece no topo da conta só para a equipe.
+- Migração `supabase/migracao-0.24-crm.sql` (o `esquema.sql` já inclui). Passo a passo em `docs/CONTAS-E-PAGAMENTOS.md`, seção "E-mails da conta e CRM interno".
+- Política de privacidade: e-mails da conta, cadastro interno e o Google (Gmail) entre os serviços usados.
+
 ## 0.23.0 — 2026-12-06
 
 Redesign enxuto do assistente de onboarding (a página que abre no navegador durante a instalação).

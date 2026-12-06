@@ -4,6 +4,11 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.24.0 · 06/12/2026
+- **E-mails da conta em português:** a confirmação de cadastro e a troca de senha chegam com a cara do Spark, e quem não recebeu pode pedir de novo com um clique.
+- **Boas-vindas:** depois de confirmar o e-mail, a pessoa recebe os 3 primeiros passos para deixar a IA pronta.
+- **CRM da equipe:** todo mundo que cria conta aparece numa lista com a etapa (cadastrou, confirmou, Pro), com anotações, etiquetas, contatos avulsos e exportação para planilha.
+
 ## 0.23.0 · 06/12/2026
 - **Abertura animada:** o Spark acende na tela antes de começar (quem prefere menos movimento no computador entra direto).
 - **Escolha quanto tempo quer gastar:** Rápida (8 perguntas), Normal (14) ou Completa (20). Dá para trocar depois sem perder as respostas.

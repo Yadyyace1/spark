@@ -121,3 +121,41 @@ O site mostra o botão de cada rede sozinho assim que ela é ligada no Supabase:
 | X | https://developer.x.com/en/portal/dashboard > o app > User authentication settings (OAuth 2.0, Web App, e ligue "Request email from users") | X / Twitter (OAuth 2.0) |
 
 O que o Spark pega de cada rede: o e-mail (para a conta), o nome (vira o nome do perfil se a pessoa ainda não tiver um) e a foto (aparece no topo da conta). Se a pessoa já tem conta com o mesmo e-mail, o Supabase junta as duas.
+
+## E-mails da conta e CRM interno (0.24)
+
+O que muda para quem cria conta:
+
+| E-mail | Quem manda | Quando |
+|---|---|---|
+| **Confirme seu e-mail** | Supabase Auth, pelo Gmail do Spark | logo depois de criar a conta (o site tem "Não chegou? Reenviar o e-mail") |
+| **Crie uma senha nova** | Supabase Auth, pelo Gmail do Spark | quando a pessoa clica em "Esqueci a senha" |
+| **Boas-vindas ao Spark** | função `boas-vindas`, pelo mesmo Gmail | uma vez só, quando a pessoa abre a conta já com o e-mail confirmado (até 7 dias depois da confirmação) |
+
+E o **CRM** (`site/crm.html`, link "CRM" no topo da conta, só para a equipe): toda conta nova entra sozinha, com a etapa calculada na hora (**Lead** = contato sem conta, **Cadastrou** = falta confirmar o e-mail, **Confirmou** = plano grátis, **Pro** = plano ativo), plano, origem (e-mail, Google...), último acesso e se o e-mail de boas-vindas já saiu. Dá para anotar, pôr etiquetas e telefone, cadastrar contatos avulsos (leads), buscar, filtrar e exportar uma planilha (CSV para o Excel ou o Google Planilhas).
+
+### Ligar (uma vez)
+
+1. **Banco:** SQL Editor → cole `kit/supabase/migracao-0.24-crm.sql` → **Run**. Depois ponha você na equipe (troque pelo e-mail com que você entra no Spark):
+   ```sql
+   insert into public.equipe (conta) select id from auth.users where email = 'seu@email.com' on conflict do nothing;
+   ```
+2. **Senha de app do Gmail:** use um Gmail só do Spark (ou o seu). Ligue a verificação em duas etapas da conta Google e crie uma senha de app em https://myaccount.google.com/apppasswords (nome: "Spark"). O Google mostra 16 letras: é essa a senha do SMTP, não a senha normal do Gmail. O Gmail manda até uns 500 e-mails por dia.
+3. **SMTP do Supabase:** Authentication → Emails → **SMTP Settings** (https://supabase.com/dashboard/project/zzfzdrzopmkmuonccqvc/auth/smtp) → ligue **Enable custom SMTP**:
+   - Sender email: o Gmail · Sender name: `Spark`
+   - Host: `smtp.gmail.com` · Port: `465` · Username: o Gmail · Password: a senha de app
+4. **Modelos:** Authentication → Emails → **Templates** (https://supabase.com/dashboard/project/zzfzdrzopmkmuonccqvc/auth/templates):
+   - *Confirm signup*: assunto `Confirme seu e-mail no Spark ✦`, corpo = `kit/supabase/emails/confirmar-cadastro.html`
+   - *Reset password*: assunto `Crie uma senha nova no Spark`, corpo = `kit/supabase/emails/recuperar-senha.html`
+5. **Segredos da função** (Edge Functions → Secrets): `SMTP_USUARIO` = o Gmail e `SMTP_SENHA` = a senha de app. Opcionais: `SMTP_NOME` (padrão "Spark") e `SMTP_HOST` (padrão `smtp.gmail.com`).
+6. **Publicar a função:** `npx supabase functions deploy boas-vindas` (ou pelo MCP do Supabase).
+7. **Testar:** crie uma conta com um e-mail seu no site → o e-mail de confirmação chega em português → clique → a conta abre e o de boas-vindas chega em seguida → a conta aparece no CRM como "Confirmou", com ✓ em Boas-vindas.
+
+Para trocar o Gmail por um domínio próprio depois (Resend, Brevo etc.), mude só o SMTP do passo 3 e os segredos do passo 5 (`SMTP_HOST` também): o resto continua igual. O Supabase não deixa as funções usarem as portas 25 e 587, por isso a função usa a 465.
+
+### Segurança do CRM
+
+- `public.equipe` não tem política de escrita: ninguém entra na equipe pelo navegador, só pelo SQL Editor.
+- `crm_lista()` e a tabela `crm_contatos` só respondem para quem está na equipe (RLS). Os contatos de conta não podem ser apagados pelo CRM (só os avulsos), e o nome e o e-mail deles vêm da própria conta.
+- A função `boas-vindas` confere o token da sessão: cada pessoa só dispara o próprio e-mail, uma vez (a marca fica em `crm_contatos.boas_vindas_em`). Se o envio falhar, a marca volta e tenta de novo na próxima visita.
+- Um erro no CRM nunca impede alguém de criar a conta: o gatilho só registra um aviso no log do banco.

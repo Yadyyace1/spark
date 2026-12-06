@@ -10,3 +10,7 @@ verify_jwt = false
 
 [functions.mercadopago-webhook]
 verify_jwt = false
+
+# Confere o token da sessão por conta própria, como a "pagamento".
+[functions.boas-vindas]
+verify_jwt = false

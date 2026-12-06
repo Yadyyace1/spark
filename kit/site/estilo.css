@@ -402,3 +402,44 @@ html[lang="en"] .so-pt, html[lang="pt-BR"] .so-en { display: none; }
 .baixar-topo { gap: 10px; }
 .baixar-topo .bt-baixar { min-width: 270px; }
 .baixar-topo .bt-baixar.contorno svg { fill: currentColor; }
+
+/* 0.24: CRM interno (crm.html) */
+.crm { padding: 34px 0 70px; }
+.crm .painel { margin-top: 40px; }
+.crm-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.crm-topo h1 { font-size: 32px; margin: 0; max-width: none; }
+.funil { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 860px) { .funil { grid-template-columns: repeat(2, 1fr); } }
+.funil .etapa { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--borda); border-radius: 16px; background: var(--cartao); color: var(--texto); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s; }
+.funil .etapa:hover, .funil .etapa.on { border-color: var(--ambar); }
+.funil .etapa.on { box-shadow: 0 0 0 1px var(--ambar) inset; }
+.funil .etapa b { font-size: 30px; line-height: 1.1; color: var(--numero); }
+.funil .etapa strong { font-size: 15px; }
+.funil .etapa span { color: var(--suave); font-size: 12.5px; }
+.crm-filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.crm-filtros .campo { margin: 0; flex: 1 1 260px; }
+.crm-filtros select.campo { flex: 0 1 230px; }
+.tabela-crm { overflow-x: auto; border: 1px solid var(--borda); border-radius: 16px; background: var(--painel); }
+.tabela-crm table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela-crm th { text-align: left; font-weight: 600; color: var(--suave); padding: 12px 14px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+.tabela-crm td { padding: 12px 14px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+.tabela-crm tbody tr:last-child td { border-bottom: 0; }
+.tabela-crm tbody tr { cursor: pointer; }
+.tabela-crm tbody tr:hover, .tabela-crm tbody tr:focus { background: var(--destaque-a); outline: none; }
+.tabela-crm td small { display: block; color: var(--suave); }
+.selo-etapa { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--fundo-2); color: var(--suave); }
+.selo-etapa.cadastrou { background: #e0a33b22; color: var(--selo); }
+.selo-etapa.confirmou { background: #2b8fd622; color: #3d9be0; }
+.selo-etapa.pro { background: #4cc38a22; color: var(--verde); }
+.tag-crm { display: inline-block; margin: 4px 4px 0 0; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--borda); font-size: 12px; color: var(--suave); }
+.vazio-crm { margin: 0; padding: 30px; text-align: center; color: var(--suave); }
+dialog.ficha { width: min(580px, 94vw); max-height: 90vh; border: 1px solid var(--borda); border-radius: 22px; background: var(--cartao); color: var(--texto); padding: 26px; box-shadow: 0 30px 80px var(--sombra); }
+dialog.ficha::backdrop { background: #0009; backdrop-filter: blur(3px); }
+.ficha h2 { margin: 0; font-size: 22px; }
+.ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 14px 0 16px; }
+.ficha dl:empty { display: none; }
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; }
+.ficha label { display: block; font-size: 13px; color: var(--suave); margin: 0 0 4px; }
+.ficha .campo:disabled { opacity: .65; }
+.ficha textarea.campo { min-height: 110px; resize: vertical; }

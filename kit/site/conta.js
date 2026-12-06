@@ -50,12 +50,25 @@ $("form-conta").addEventListener("submit", async (e) => {
     if (modo === "criar") {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: AQUI, data: { nome: $("nome").value.trim(), idioma: window.idiomaSpark?.() ?? "pt" } } })
       if (error) throw error
-      if (!data.session) { $("erro-conta").textContent = t("msg.confirme"); return }
+      if (!data.session) { $("erro-conta").textContent = t("msg.confirme"); $("bloco-reenviar").classList.remove("oculto"); return }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password })
       if (error) throw error
     }
-  } catch (err) { $("erro-conta").textContent = emPortugues(err) } finally { $("enviar").disabled = false }
+  } catch (err) {
+    $("erro-conta").textContent = emPortugues(err)
+    if (/email not confirmed/i.test(String(err?.message))) $("bloco-reenviar").classList.remove("oculto")
+  } finally { $("enviar").disabled = false }
+})
+
+// O e-mail de confirmação não chegou: manda de novo (o Supabase limita a um por minuto).
+$("reenviar").addEventListener("click", async () => {
+  const email = $("email").value.trim()
+  if (!email) { $("erro-conta").textContent = t("msg.esqueci.email"); return }
+  $("reenviar").disabled = true
+  const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: AQUI } })
+  $("erro-conta").textContent = error ? emPortugues(error) : t("msg.reenviado")
+  setTimeout(() => { $("reenviar").disabled = false }, 60000)
 })
 
 $("esqueci").addEventListener("click", async () => {
@@ -115,10 +128,17 @@ async function mostrarConta() {
   $("tela-conta").classList.remove("oculto")
   $("sair").classList.remove("oculto")
 
-  const [{ data: perfil }, { data: assinatura }] = await Promise.all([
+  const [{ data: perfil }, { data: assinatura }, { data: daEquipe }] = await Promise.all([
     sb.from("perfis").select("nome").eq("id", usuario.id).maybeSingle(),
     sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe, origem").eq("conta", usuario.id).maybeSingle(),
+    sb.from("equipe").select("conta").eq("conta", usuario.id).maybeSingle(),
   ])
+  $("link-crm").classList.toggle("oculto", !daEquipe)
+  // Boas-vindas: a função manda o e-mail uma vez só, depois que o e-mail foi confirmado (uma tentativa por sessão do navegador).
+  if (usuario.email_confirmed_at && !sessionStorage.getItem("spark-boas-vindas")) {
+    sessionStorage.setItem("spark-boas-vindas", "1")
+    sb.functions.invoke("boas-vindas", { body: {} }).catch(() => {})
+  }
   const rede = daRede(usuario)
   // Conta criada pela rede: guarda o nome que veio dela (uma vez só; depois a pessoa muda nas configurações).
   if (!perfil?.nome && rede.nome) {
