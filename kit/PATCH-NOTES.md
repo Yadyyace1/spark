@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.24.1 · 06/12/2026
+- **Instalação sem login, por enquanto:** o assistente abre direto, sem pedir para entrar na conta do Spark, enquanto o login é consertado.
+
 ## 0.24.0 · 06/12/2026
 - **E-mails da conta em português:** a confirmação de cadastro e a troca de senha chegam com a cara do Spark, e quem não recebeu pode pedir de novo com um clique.
 - **Boas-vindas:** depois de confirmar o e-mail, a pessoa recebe os 3 primeiros passos para deixar a IA pronta.

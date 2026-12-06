@@ -37,10 +37,13 @@ const temApp = existsSync(join(DIST, "index.html"));
 // Contas do Spark (login): projeto do Supabase em dados/marca.json ("supabase": { "url", "chave" }, "site"),
 // ou SPARK_SUPABASE_URL / SPARK_SUPABASE_CHAVE / SPARK_SITE. A chave é a publicável (a RLS do banco protege os dados).
 // Só https (ou localhost, para teste).
+// Login desligado ("login": false na marca, ou SPARK_SEM_LOGIN=1): o assistente abre direto, sem a tela de
+// entrar, como na consultoria (sem plano conferido, tudo liberado). A configuração das contas fica guardada.
 const CONTAS = (() => {
   let marca = {};
   try { marca = JSON.parse(readFileSync(join(raiz, "dados", "marca.json"), "utf8")); } catch { /* sem marca */ }
-  const url = process.env.SPARK_SUPABASE_URL ?? marca.supabase?.url ?? "";
+  const semLogin = marca.login === false || process.env.SPARK_SEM_LOGIN === "1";
+  const url = semLogin ? "" : process.env.SPARK_SUPABASE_URL ?? marca.supabase?.url ?? "";
   const chave = process.env.SPARK_SUPABASE_CHAVE ?? marca.supabase?.chave ?? "";
   const site = process.env.SPARK_SITE ?? marca.site ?? "";
   const seguro = (s) => { try { const u = new URL(s); return u.protocol === "https:" || /^(127\.0\.0\.1|localhost)$/.test(u.hostname) ? u.origin : ""; } catch { return ""; } };

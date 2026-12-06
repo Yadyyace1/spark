@@ -4,6 +4,7 @@
   "cor": "#E0A33B",
   "consultor": "João Vitor",
   "rodape": "Nada é instalado sem o seu OK. Senhas e chaves nunca passam pelo chat.",
+  "login": false,
   "supabase": {
     "url": "https://zzfzdrzopmkmuonccqvc.supabase.co",
     "chave": "sb_publishable_aBfHmmaQ2ZmAMCO6nvtKVg_1yaafJvo"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.1 — 2026-12-06
+
+- **Assistente sem login, por enquanto:** o login do Spark está com problema, então `dados/marca.json` ganhou `"login": false` (ou `SPARK_SEM_LOGIN=1`). O assistente abre direto, sem a tela "Entrar no Spark", como na consultoria: sem conta, o plano não é conferido e tudo fica liberado (sem cadeados do Pro). A configuração do Supabase continua no arquivo; para religar o login, é só tirar a linha `"login": false`. O login do Claude no instalador não muda.
+- boost-onboarding 0.10.1.
+
 ## 0.24.0 — 2026-12-06
 
 E-mails da conta e CRM interno. Só site e Supabase: o instalador continua o da 0.23.0.
