@@ -25,6 +25,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/restaurar.mjs" "<arquivo>" --aplicar
    O script guarda uma cópia do que for sobrescrito em `~/Spark/Backups/antes-de-restaurar-<data>/`, então dá para voltar atrás.
 
 4. **Segredos:** o script lista as variáveis (`BOOST_...`) que precisam da chave de cada serviço. Mostre o comando de cada uma com `COLE_AQUI` e peça para a pessoa rodar **no terminal dela**. Nunca peça para colar a chave no chat. Se ela colar, avise que ficou registrada na conversa e sugira gerar uma chave nova no serviço.
+   - **No Mac:** as chaves vão para `~/.config/spark/segredos.sh` e os MCPs que precisam delas ficam esperando (o app do Claude no Mac não lê as variáveis do Terminal, então o valor é gravado na configuração na hora). Depois que a pessoa salvar as chaves, rode o passo 3 de novo: só os MCPs que esperavam entram.
 
 5. **Fechar:** peça para reiniciar o app do Claude. Depois, `claude mcp list` mostra quais MCPs conectaram; os que pedem login (OAuth) a pessoa autentica em `/mcp`.
 

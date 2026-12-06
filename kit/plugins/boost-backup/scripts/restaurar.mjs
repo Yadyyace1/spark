@@ -28,6 +28,32 @@ function claude(a, opcoes = {}) {
 }
 const json = (t, padrao) => { try { return JSON.parse(t); } catch { return padrao; } };
 
+// Mac e Linux: o app do Claude não lê as variáveis do Terminal, então um ${CHAVE} na configuração de um MCP
+// não seria trocado pelo valor. Aqui ele vira o valor na hora, lido do ambiente ou do ~/.config/spark/segredos.sh
+// (onde o Spark guarda as chaves). MCP com chave do backup ainda sem valor fica esperando: rodar de novo adiciona só ele.
+const ARQ_SEGREDOS = join(casa, ".config", "spark", "segredos.sh");
+function valorSegredo(nome) {
+  if (process.env[nome]) return process.env[nome];
+  if (win || !existsSync(ARQ_SEGREDOS)) return "";
+  try { return execFileSync("/bin/sh", ["-c", '. "$1" >/dev/null 2>&1; printenv "$2"', "sh", ARQ_SEGREDOS, nome], { encoding: "utf8" }).replace(/\n$/, ""); }
+  catch { return ""; }
+}
+const chavesDoBackup = new Set((b.segredos_para_preencher ?? []).map((s) => s.variavel));
+const esperandoChave = new Set();
+/** Devolve a configuração pronta para gravar, ou null se falta alguma chave do backup (só no Mac/Linux). */
+function prepararMcp(cfg) {
+  if (win) return cfg;
+  let txt = JSON.stringify(cfg);
+  const usadas = [...new Set([...txt.matchAll(/\$\{([A-Z][A-Z0-9_]*)\}/g)].map((m) => m[1]))];
+  const faltando = usadas.filter((v) => chavesDoBackup.has(v) && !valorSegredo(v));
+  if (faltando.length) { faltando.forEach((v) => esperandoChave.add(v)); return null; }
+  for (const v of usadas) {
+    const valor = valorSegredo(v);
+    if (valor) txt = txt.split(`\${${v}}`).join(JSON.stringify(valor).slice(1, -1));
+  }
+  return JSON.parse(txt);
+}
+
 const arquivos = Object.entries(b.arquivos ?? {});
 const marketsJa = new Set(json(claude(["plugin", "marketplace", "list", "--json"]).saida, []).map((m) => m.name));
 const pluginsJa = new Map(json(claude(["plugin", "list", "--json"]).saida, []).map((p) => [p.id, p]));
@@ -75,22 +101,31 @@ for (const p of b.plugins ?? []) {
 }
 
 // 4: MCPs (o JSON vai pela entrada padrão, nunca na linha de comando)
-for (const [n, cfg] of mcpsUsuario) {
+for (const [n, cfgBackup] of mcpsUsuario) {
+  const cfg = prepararMcp(cfgBackup);
+  if (!cfg) { console.log(`· MCP ${n}: esperando a chave (veja abaixo)`); continue; }
   const r = claude(["mcp", "add-json", n, "-", "-s", "user"], { input: JSON.stringify(cfg) });
   console.log(`${r.ok ? "✓" : "⚠"} MCP ${n}${r.ok ? "" : `: ${r.saida.trim().split("\n").pop()}`}`);
 }
-for (const [pasta, n, cfg] of mcpsProjeto) {
+for (const [pasta, n, cfgBackup] of mcpsProjeto) {
   if (!existsSync(pasta)) { console.log(`· MCP ${n}: a pasta ${pasta} não existe aqui, pulei`); continue; }
+  const cfg = prepararMcp(cfgBackup);
+  if (!cfg) { console.log(`· MCP ${n} (${pasta}): esperando a chave (veja abaixo)`); continue; }
   const r = claude(["mcp", "add-json", n, "-", "-s", "local"], { input: JSON.stringify(cfg), cwd: pasta });
   console.log(`${r.ok ? "✓" : "⚠"} MCP ${n} (${pasta})`);
 }
 
 // 5: segredos
-const faltam = (b.segredos_para_preencher ?? []).filter((s) => !process.env[s.variavel]);
-if (faltam.length) {
+// No Mac/Linux, só as chaves dos MCPs que ficaram esperando (os que já existem já têm o valor gravado).
+const faltam = (b.segredos_para_preencher ?? []).filter((s) => (win ? !process.env[s.variavel] : esperandoChave.has(s.variavel)));
+if (faltam.length && win) {
   console.log("\nPreencha estas variáveis (as chaves de cada serviço), cada uma no seu terminal, sem colar no chat:");
-  for (const s of faltam) console.log(win
-    ? `  [Environment]::SetEnvironmentVariable("${s.variavel}", "COLE_AQUI", "User")   # ${s.servidor} (${s.chave})`
-    : `  echo 'export ${s.variavel}="COLE_AQUI"' >> ~/.zshrc   # ${s.servidor} (${s.chave})`);
+  for (const s of faltam) console.log(`  [Environment]::SetEnvironmentVariable("${s.variavel}", "COLE_AQUI", "User")   # ${s.servidor} (${s.chave})`);
+} else if (faltam.length) {
+  console.log("\nPreencha estas chaves no Terminal, uma linha por chave, trocando COLE_AQUI pela chave (nunca no chat).");
+  console.log("Elas ficam em ~/.config/spark/segredos.sh, que só o seu usuário lê:");
+  console.log("  mkdir -p ~/.config/spark && touch ~/.config/spark/segredos.sh && chmod 600 ~/.config/spark/segredos.sh");
+  for (const s of faltam) console.log(`  echo "export ${s.variavel}='COLE_AQUI'" >> ~/.config/spark/segredos.sh   # ${s.servidor} (${s.chave})`);
+  if (esperandoChave.size) console.log("Depois rode a restauração de novo com --aplicar: ela adiciona só os MCPs que ficaram esperando a chave.");
 }
 console.log("\nPronto. Reinicie o Claude para valer tudo.");

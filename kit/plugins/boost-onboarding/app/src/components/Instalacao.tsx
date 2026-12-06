@@ -237,7 +237,7 @@ const SELO: Record<Status, { texto: string; classe: string }> = {
   erro: { texto: "deu erro", classe: "border-rose-500/40 text-rose-400" },
 }
 
-function CartaoItem({ it, status, saida, segredos, valores, setValor, salvarSegredo, instalar, marcarFeito, observacao, setObservacao }: CartaoProps) {
+function CartaoItem({ it, status, saida, segredos, valores, setValor, salvarSegredo, instalar, marcarFeito, sistema, observacao, setObservacao }: CartaoProps) {
   const [comObs, setComObs] = useState(!!observacao)
   const pronto = status === "ok" || status === "feito"
   const faltaSegredo = segredosDe(it).some((v) => !segredos[v])
@@ -267,7 +267,9 @@ function CartaoItem({ it, status, saida, segredos, valores, setValor, salvarSegr
             const salvo = segredos[p.variavel!]
             return (
               <div key={i} className="space-y-2 rounded-lg border border-dashed p-3">
-                <div className="flex items-center gap-2 text-sm"><KeyRound className="size-4 text-primary" /> Chave <code className="text-xs">{p.variavel}</code> <Ajuda titulo="Onde fica a chave">A chave é salva como variável do Windows, só no seu usuário deste computador. Ela não vai para o chat, para o Claude nem para a internet: só o programa que precisa dela lê.</Ajuda> {salvo && <Badge variant="outline" className="border-emerald-500/40 text-emerald-400">salva</Badge>}</div>
+                <div className="flex items-center gap-2 text-sm"><KeyRound className="size-4 text-primary" /> Chave <code className="text-xs">{p.variavel}</code> <Ajuda titulo="Onde fica a chave">{sistema === "win"
+                  ? "A chave é salva como variável do Windows, só no seu usuário deste computador. Ela não vai para o chat, para o Claude nem para a internet: só o programa que precisa dela lê."
+                  : "A chave fica só neste computador, num arquivo que só o seu usuário consegue ler (~/.config/spark/segredos.sh), e vai direto para a configuração do conector. Ela não passa pelo chat nem pelo Claude: só o programa que precisa dela lê."}</Ajuda> {salvo && <Badge variant="outline" className="border-emerald-500/40 text-emerald-400">salva</Badge>}</div>
                 <p className="text-xs text-muted-foreground">{p.texto} Ela fica só no seu computador e não passa pelo chat.</p>
                 {!salvo && (
                   <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); salvarSegredo(p.variavel!) }}>

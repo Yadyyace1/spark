@@ -125,7 +125,7 @@ const variaveisDoPlano = () => new Set((plano?.itens ?? []).flatMap((i) => i.pas
 
 const NOME_VALIDO = /^[A-Z][A-Z0-9_]{1,63}$/;
 // No Mac e no Linux as chaves ficam em ~/.config/spark/segredos.sh (permissão 600, só o usuário lê),
-// carregado pelo ~/.zshrc e pelo ~/.bash_profile.
+// carregado pelo ~/.zshrc (e pelo ~/.bash_profile, se a pessoa tiver um).
 const ARQ_SEGREDOS = join(homedir(), ".config", "spark", "segredos.sh");
 function segredoSalvo(nome) {
   if (!NOME_VALIDO.test(nome)) return false;
@@ -149,12 +149,16 @@ const extrasPs = EXTRAS_PATH.map((p) => `'${p.replace(/'/g, "''")}'`).join(", ")
 
 // Roda um comando do plano no PowerShell (Windows) ou no shell (mac/linux), com o PATH recarregado
 // (programas que acabaram de ser instalados já aparecem). Devolve a saída e o código.
+// No Mac, o -l roda o path_helper, que põe /usr/bin antes do Homebrew: as pastas extras vão na frente,
+// como no Spark para Mac.command. E as chaves já salvas são carregadas, para um "$CHAVE" do plano nunca
+// virar vazio quando o instalador é aberto de novo num Terminal que ainda não leu o ~/.zshrc.
+const carregarSegredos = '[ -f "$HOME/.config/spark/segredos.sh" ] && . "$HOME/.config/spark/segredos.sh"; ';
 function rodar(comando) {
   return new Promise((ok) => {
     const prefixo = `$env:Path = (@([Environment]::GetEnvironmentVariable('Path','Machine'), [Environment]::GetEnvironmentVariable('Path','User'), $env:Path) + @(${extrasPs})) -join ';'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; `;
     const [exe, a] = win
       ? ["powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", prefixo + comando]]
-      : ["/bin/sh", ["-lc", `export PATH="$PATH:${EXTRAS_PATH.join(":")}"; ${comando}`]];
+      : ["/bin/sh", ["-lc", `export PATH="${EXTRAS_PATH.join(":")}:$PATH"; ${carregarSegredos}${comando}`]];
     const p = spawn(exe, a, { env: process.env, windowsHide: true });
     let texto = "";
     const juntar = (d) => { texto = (texto + d.toString()).slice(-6000); };
@@ -197,6 +201,8 @@ function salvarSegredo(nome, valor) {
         const linha = '[ -f "$HOME/.config/spark/segredos.sh" ] && . "$HOME/.config/spark/segredos.sh"';
         for (const rc of [".zshrc", ".bash_profile"]) {
           const arq = join(homedir(), rc);
+          // O ~/.bash_profile só se já existir: criar um novo faz o bash deixar de ler o ~/.profile da pessoa.
+          if (rc === ".bash_profile" && !existsSync(arq)) continue;
           const txt = existsSync(arq) ? readFileSync(arq, "utf8") : "";
           if (!txt.includes(".config/spark/segredos.sh")) appendFileSync(arq, `${txt && !txt.endsWith("\n") ? "\n" : ""}\n# Spark: chaves dos conectores\n${linha}\n`);
         }

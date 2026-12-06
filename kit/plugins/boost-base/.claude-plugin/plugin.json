@@ -1,6 +1,6 @@
 {
   "name": "boost-base",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Núcleo do Spark: economia de tokens, setup no Windows, diagnóstico de onboarding, guia de conectores, checagem de segurança pré-lançamento e status line.",
   "author": {
     "name": "João Vitor"

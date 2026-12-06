@@ -17,8 +17,11 @@ clear
 printf '\n  %s✦ Spark%s\n  %sVamos deixar o seu Claude pronto. Você só confirma e entra nas suas contas.%s\n\n' "$AMBAR$NEG" "$FIM" "$SUAVE" "$FIM"
 
 # Janelas do próprio macOS para confirmar e avisar (o texto nunca leva aspas duplas).
+# Sem o "cancel button", o "Agora não" devolvia sucesso igual ao "Continuar" e a recusa era ignorada.
 confirmar() {
-  osascript -e "display dialog \"$1\" with title \"Spark\" buttons {\"Agora não\", \"Continuar\"} default button \"Continuar\" with icon note" >/dev/null 2>&1
+  local resposta
+  resposta="$(osascript -e "display dialog \"$1\" with title \"Spark\" buttons {\"Agora não\", \"Continuar\"} default button \"Continuar\" cancel button \"Agora não\" with icon note" 2>/dev/null)" || return 1
+  case "$resposta" in *Continuar*) return 0 ;; *) return 1 ;; esac
 }
 avisar() {
   osascript -e "display dialog \"$1\" with title \"Spark\" buttons {\"OK\"} default button \"OK\" with icon note" >/dev/null 2>&1
@@ -31,6 +34,13 @@ parar() {
   exit 1
 }
 tem() { command -v "$1" >/dev/null 2>&1; }
+# O /usr/bin/git existe em todo Mac, mas é só um atalho para as Ferramentas de Linha de Comando da Apple:
+# sem elas (ou depois de atualizar o macOS) ele abre uma janela pedindo para instalar e não funciona.
+git_ok() {
+  local g
+  g="$(command -v git 2>/dev/null)" || return 1
+  [ "$g" != /usr/bin/git ] || [ -x "$(xcode-select -p 2>/dev/null)/usr/bin/git" ]
+}
 no_perfil() {
   # Acrescenta uma linha ao ~/.zprofile (lido pelo Terminal), se ainda não estiver lá.
   grep -qsF "$1" "$HOME/.zprofile" || printf '\n%s\n' "$1" >> "$HOME/.zprofile"
@@ -51,7 +61,7 @@ fi
 ok "Homebrew"
 
 faltam=()
-tem git || faltam+=(git)
+git_ok || faltam+=(git)
 tem node || faltam+=(node)
 tem uv || faltam+=(uv)
 if [ ${#faltam[@]} -gt 0 ]; then

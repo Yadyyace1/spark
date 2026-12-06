@@ -4,6 +4,13 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.22.3 · 06/12/2026
+- **Mac mais confiável:** o "Agora não" das janelas do instalador agora respeita a sua resposta, o Git é conferido de verdade, a chave do PixelLab passa a funcionar e as chaves salvas não se perdem quando você abre o instalador de novo.
+- **Restaurar backup no Mac:** os conectores com chave voltam funcionando no app do Claude.
+- **Exa, Apify e Pipedream** passam a valer em qualquer pasta, não só na do instalador.
+- **Barra de status** com o custo certo em português ("$0.12", não "$0,00").
+- Instruções novas para abrir o Spark no **macOS 15 ou mais novo** (Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim).
+
 ## 0.22.2 · 01/12/2026
 - Título novo, botões **Baixar para Windows** e **Baixar para Mac**, copy nova do "por que o Spark existe" e os botões de entrar com Google, Outlook, Facebook, GitHub e X sempre à mostra.
 

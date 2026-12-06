@@ -3,6 +3,10 @@
 # Mostra: modelo │ pasta │ ctx NN% │ 5h NN% │ sem NN%   (ou o custo em US$ para quem usa API)
 # Lê o JSON que o Claude Code manda pela entrada padrão. Não precisa de jq nem de Python.
 
+# Números do JSON vêm com ponto: num Mac (ou Git Bash) em português o printf esperaria vírgula
+# e mostraria "$0,00" no custo. Com o locale C, o ponto vale.
+export LC_ALL=C
+
 json=$(tr -d '\r\n' )
 
 # Devolve o objeto {...} da chave pedida (contando chaves, aguenta objetos aninhados).

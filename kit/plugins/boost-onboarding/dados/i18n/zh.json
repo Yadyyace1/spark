@@ -462,7 +462,8 @@
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
   "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
   "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "遇到问题，请打开屏幕角落的「支持」。本教程可通过顶部的 ? 按钮再次打开。我们会帮你的。",
-  "Deixa com a gente": "交给我们吧"
+  "Deixa com a gente": "交给我们吧",
+  "A chave fica só neste computador, num arquivo que só o seu usuário consegue ler (~/.config/spark/segredos.sh), e vai direto para a configuração do conector. Ela não passa pelo chat nem pelo Claude: só o programa que precisa dela lê.": "密钥只保存在这台电脑上，存放在只有你的用户账户能读取的文件中（~/.config/spark/segredos.sh），并直接写入连接器的配置。它不会经过聊天或 Claude：只有需要它的程序才会读取。"
  },
  "dados": {
   "etapa.0.dica": "为了称呼您并了解您的工作类型。",

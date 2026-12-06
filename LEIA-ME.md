@@ -42,7 +42,10 @@ kit/                     ← todo o resto (plugins, skills, temas, painel, docum
 
 3. Ele baixa a versão mais nova para **Downloads/Spark Instalador vX.Y.Z** e abre o instalador. O Spark instala o que faltar (Homebrew, Git, Node.js, uv e Claude Code), faz o login, registra o kit e abre o assistente. O Homebrew pede a senha do Mac.
 
-**Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe o zip, abra a pasta e, na primeira vez, clique com o **botão direito** em **Spark para Mac.command** → **Abrir** → **Abrir**.
+**Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe o zip e abra a pasta. Na primeira vez o Mac bloqueia o **Spark para Mac.command**, porque ele ainda não tem assinatura da Apple:
+
+- **macOS 15 (Sequoia) ou mais novo:** dê dois cliques nele e clique em **Concluído**. Abra **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim** (o Mac pede a sua senha).
+- **macOS 14 ou mais antigo:** clique com o **botão direito** nele → **Abrir** → **Abrir**.
 
 ## 3. No assistente (navegador)
 
@@ -118,7 +121,7 @@ Depois, dentro do Claude Code, digite `/onboarding`. O passo a passo completo es
 |---|---|
 | "Não achei a pasta kit" | o instalador saiu de perto da pasta `kit`: deixe os dois na mesma pasta |
 | O Windows mostrou "O Windows protegeu o computador" | use o comando do passo 1, ou **Mais informações** → **Executar assim mesmo** |
-| O Mac não abre o Spark para Mac.command | use o comando do passo 2, ou botão direito → **Abrir** |
+| O Mac não abre o Spark para Mac.command | use o comando do passo 2, ou **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim** (no macOS 14 ou anterior: botão direito → **Abrir**) |
 | O tema ou o painel não apareceram | feche e abra de novo o app do Claude |
 | A instalação parou no meio | abra o instalador de novo: ele continua de onde parou |
 

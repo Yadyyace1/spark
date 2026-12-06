@@ -76,7 +76,7 @@
         {
           "tipo": "cmd",
           "win": "winget install -e --id Git.Git --accept-source-agreements --accept-package-agreements --disable-interactivity",
-          "mac": "xcode-select --install"
+          "mac": "brew install git"
         }
       ]
     },
@@ -703,7 +703,7 @@
           "tipo": "cmd",
           "win": "claude mcp add --transport http pixellab https://api.pixellab.ai/mcp -s user -H 'Authorization: Bearer ${PIXELLAB_API_KEY}'",
           "mac": "claude mcp add --transport http pixellab https://api.pixellab.ai/mcp -s user -H 'Authorization: Bearer ${PIXELLAB_API_KEY}'",
-          "nota": "aspas simples mantêm o ${VAR} literal; o Claude Code troca pelo valor ao iniciar. Conferir com claude mcp list; aspas simples mantêm o ${VAR} literal; o Claude Code troca pelo valor ao iniciar. Conferir com claude mcp list"
+          "nota": "aspas simples mantêm o ${VAR} literal; o Claude Code troca pelo valor ao iniciar (no Mac, o Spark grava o valor na hora). Conferir com claude mcp list"
         }
       ],
       "verificar": true
@@ -2496,8 +2496,8 @@
       "passos": [
         {
           "tipo": "cmd",
-          "win": "claude mcp add --transport http exa https://mcp.exa.ai/mcp",
-          "mac": "claude mcp add --transport http exa https://mcp.exa.ai/mcp",
+          "win": "claude mcp add --transport http exa https://mcp.exa.ai/mcp -s user",
+          "mac": "claude mcp add --transport http exa https://mcp.exa.ai/mcp -s user",
           "nota": "no Windows rodar pelo PowerShell"
         }
       ],
@@ -2613,8 +2613,8 @@
       "passos": [
         {
           "tipo": "cmd",
-          "win": "claude mcp add --transport http apify https://mcp.apify.com",
-          "mac": "claude mcp add --transport http apify https://mcp.apify.com",
+          "win": "claude mcp add --transport http apify https://mcp.apify.com -s user",
+          "mac": "claude mcp add --transport http apify https://mcp.apify.com -s user",
           "nota": "no Windows rodar pelo PowerShell"
         }
       ],
@@ -2647,8 +2647,8 @@
       "passos": [
         {
           "tipo": "cmd",
-          "win": "claude mcp add --transport http pipedream https://mcp.pipedream.net/v2",
-          "mac": "claude mcp add --transport http pipedream https://mcp.pipedream.net/v2",
+          "win": "claude mcp add --transport http pipedream https://mcp.pipedream.net/v2 -s user",
+          "mac": "claude mcp add --transport http pipedream https://mcp.pipedream.net/v2 -s user",
           "nota": "no Windows rodar pelo PowerShell"
         }
       ],

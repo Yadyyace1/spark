@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.22.3 — 2026-12-06
+
+Revisão da versão para Mac (testada por simulação no Windows, não num Mac de verdade).
+
+- **"Agora não" funciona no Mac:** as janelas de confirmação do `Spark para Mac.command` não tinham botão de cancelar, então "Agora não" seguia igual a "Continuar" (instalava o Homebrew, o Claude Code etc. mesmo com a recusa). Agora para.
+- **Git no Mac:** o `/usr/bin/git` existe em todo Mac, mas só funciona com as Ferramentas de Linha de Comando da Apple (que somem depois de algumas atualizações do macOS). O instalador confere isso e, se faltar, instala o Git pelo Homebrew. No catálogo, o Git do Mac passa de `xcode-select --install` (que abre uma janela e "termina" antes de instalar) para `brew install git`.
+- **PixelLab no Mac:** a chave ia no cabeçalho como `${PIXELLAB_API_KEY}` literal, que o app do Claude no Mac não troca pelo valor. O plano agora grava o valor na hora em qualquer comando com `${CHAVE}` entre aspas simples, não só no `-e NOME=${CHAVE}`.
+- **Chaves ao reabrir o instalador:** no Mac, cada comando do plano carrega antes o `~/.config/spark/segredos.sh`, então uma chave salva numa execução anterior não vira vazia. E o Homebrew vem antes do `/usr/bin` no PATH, como no instalador.
+- **`~/.bash_profile` só se já existir:** criar um novo fazia o bash deixar de ler o `~/.profile` da pessoa.
+- **Exa, Apify e Pipedream** (Windows e Mac) eram registrados sem `-s user`, ou seja, só valiam dentro da pasta do instalador. Agora valem em qualquer pasta.
+- **Barra de status:** num Mac (ou Git Bash) em português, o custo aparecia "$0,00" e a porcentagem arredondava errado (o `printf` esperava vírgula). Quem já instalou a barra roda `/boost-setup statusline` de novo para pegar a correção.
+- **macOS 15 (Sequoia) ou mais novo:** o "botão direito → Abrir" não libera mais programas sem assinatura. LEIA-ME, LEIA-ME-MAC e o aviso do site depois de baixar agora ensinam **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim** (e mantêm o botão direito para o macOS 14 ou anterior).
+- No assistente, a ajuda "Onde fica a chave" não diz mais "variável do Windows" no Mac (com tradução nos 9 idiomas).
+- **Restaurar backup no Mac:** as chaves dos MCPs voltavam como `${BOOST_...}` e o script mandava salvá-las no `~/.zshrc`, que o app do Claude no Mac não lê, então esses conectores não funcionavam no app. Agora o `restaurar.mjs` grava o valor na hora, lido do `~/.config/spark/segredos.sh`; MCP cuja chave ainda não foi salva fica esperando, e rodar a restauração de novo adiciona só ele. No Windows nada muda.
+- boost-onboarding 0.9.1, boost-base 0.3.1, boost-backup 0.1.1.
+
 ## 0.22.2 — 2026-12-01
 
 - **Abertura:** título "Sua IA pronta para trabalhar para você em minutos", frase nova e dois botões, um embaixo do outro: **Baixar para Windows** e **Baixar para Mac** (sem a linha "grátis para sempre").

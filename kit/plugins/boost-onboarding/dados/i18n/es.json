@@ -462,7 +462,8 @@
   "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef": "i.id === idiomaAtual()) ?? IDIOMAS[0]\n  const caixa = useRef",
   "input, textarea, code, pre, [data-sem-traducao]": "input, textarea, code, pre, [data-sem-traducao]",
   "Se travar em algo, abra o Suporte no canto da tela. E este tutorial volta pelo botão ? no topo. Deixa com a gente.": "Si te trabas en algo, abre el Soporte en la esquina de la pantalla. Y este tutorial vuelve con el botón ? arriba. Déjalo en nuestras manos.",
-  "Deixa com a gente": "Déjalo en nuestras manos"
+  "Deixa com a gente": "Déjalo en nuestras manos",
+  "A chave fica só neste computador, num arquivo que só o seu usuário consegue ler (~/.config/spark/segredos.sh), e vai direto para a configuração do conector. Ela não passa pelo chat nem pelo Claude: só o programa que precisa dela lê.": "La clave se queda solo en esta computadora, en un archivo que solo tu usuario puede leer (~/.config/spark/segredos.sh), y va directo a la configuración del conector. No pasa por el chat ni por Claude: solo la lee el programa que la necesita."
  },
  "dados": {
   "etapa.0.dica": "Para llamarte por tu nombre y entender tu tipo de trabajo.",

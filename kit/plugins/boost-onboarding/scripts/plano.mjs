@@ -34,6 +34,14 @@ const pularPasso = (cmd) => {
   return jaRegistrados.has(nome === "spark" ? "claude-boost" : nome);
 };
 
+// Mac e Linux: o app do Claude não lê as variáveis do Terminal, então um '...${CHAVE}...' entre aspas simples
+// (que no Windows fica literal e o Claude Code troca ao iniciar) vira aspas duplas e grava o valor na hora.
+// Vale para -e 'NOME=${CHAVE}' e também para cabeçalhos como -H 'Authorization: Bearer ${CHAVE}' (PixelLab),
+// que antes ficavam com o ${CHAVE} literal no Mac e não conectavam.
+const VAR_REF = /\$\{[A-Z][A-Z0-9_]*\}/;
+const expandirNaHora = (cmd) => cmd.replace(/'([^']*)'/g, (inteiro, dentro) => (!VAR_REF.test(dentro) ? inteiro
+  : `"${dentro.replace(/[\\"`]/g, "\\$&").replace(/\$(?!\{[A-Z][A-Z0-9_]*\})/g, "\\$")}"`));
+
 const OFICIAL = "claude plugin marketplace add anthropics/claude-plugins-official";
 const usaOficial = (it) => (it.passos || []).some((p) => (p[so] || p.win || "").includes("@claude-plugins-official"));
 const precisaOficial = !jaRegistrados.has("claude-plugins-official");
@@ -45,7 +53,7 @@ const plano = itens.map((it, n) => ({
   aviso: it.aviso || null, conferir: !!it.verificar,
   passos: (it.passos || [])
     .map((p) => ({ tipo: p.tipo, comando: p[so] || p.win || null, texto: p.texto || null, variavel: p.var || null, nota: p.nota || null }))
-    .map((p) => (so !== "win" && p.comando ? { ...p, comando: p.comando.replace(/'([A-Z][A-Z0-9_]*)=\$\{([A-Z][A-Z0-9_]*)\}'/g, (_, nome, variavel) => `"${nome}=$${variavel}"`) } : p))
+    .map((p) => (so !== "win" && p.comando ? { ...p, comando: expandirNaHora(p.comando) } : p))
     .filter((p) => !(p.tipo === "cmd" && pularPasso(p.comando))),
 }));
 for (const p of plano) {
