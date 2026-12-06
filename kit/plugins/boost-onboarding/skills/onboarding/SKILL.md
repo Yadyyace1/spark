@@ -54,7 +54,7 @@ Gera `plano.md` (os passos em ordem: requisitos → plugins e comandos → itens
 Siga o `plano.json` na ordem. Para cada item:
 1. Diga o nome e o que ele faz em uma linha.
 2. `cmd`: rode o comando (depois do OK). Se falhar, leia o erro, tente uma correção óbvia uma vez e, se não resolver, anote e siga para o próximo.
-3. `segredo`: diga onde pegar a chave e o comando para salvar, com `COLE_AQUI` no lugar do valor. Espere ela dizer "pronto". Nunca peça para colar a chave no chat.
+3. `segredo`: se o nome da variável está em `chaves_salvas` da `selecao.json`, a pessoa já colou a chave no começo do assistente: diga isso e siga. Senão, diga onde pegar a chave e o comando para salvar, com `COLE_AQUI` no lugar do valor. Espere ela dizer "pronto". Nunca peça para colar a chave no chat.
 4. `login` e `manual`: explique o caminho e espere ela fazer.
 5. `desligar_depois`: depois de instalar, rode o comando de desligar e diga que dá para ligar quando precisar (`claude plugin enable ...`).
 6. Marque o progresso na lista de tarefas.

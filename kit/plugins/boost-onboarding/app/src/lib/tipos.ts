@@ -29,6 +29,8 @@ export type Pergunta = {
   id: string
   tipo: "texto" | "multi" | "unico" | "faixa" | "avatar"
   titulo: string
+  /** A versão mais curta do onboarding em que a pergunta aparece (sem o campo: em todas). */
+  duracao?: "rapida" | "normal" | "completa"
   placeholder?: string
   max?: number
   min?: number

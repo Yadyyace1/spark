@@ -11,6 +11,7 @@
         },
         {
           "id": "avatar",
+          "duracao": "normal",
           "tipo": "avatar",
           "titulo": "Escolha o seu ícone"
         },
@@ -616,6 +617,7 @@
       "perguntas": [
         {
           "id": "onde",
+          "duracao": "completa",
           "tipo": "multi",
           "titulo": "Onde você usa o Claude?",
           "opcoes": [
@@ -649,6 +651,7 @@
         },
         {
           "id": "plano",
+          "duracao": "normal",
           "tipo": "unico",
           "titulo": "Qual é o seu plano do Claude?",
           "opcoes": [
@@ -694,6 +697,7 @@
         },
         {
           "id": "experiencia",
+          "duracao": "completa",
           "tipo": "unico",
           "titulo": "Quanto você já usou o Claude Code?",
           "opcoes": [
@@ -722,6 +726,7 @@
         },
         {
           "id": "horas",
+          "duracao": "completa",
           "tipo": "faixa",
           "titulo": "Quantas horas por dia você pretende usar o Claude?",
           "min": 0,
@@ -738,6 +743,7 @@
         },
         {
           "id": "equipe",
+          "duracao": "completa",
           "tipo": "unico",
           "titulo": "Você trabalha sozinho ou em equipe?",
           "opcoes": [
@@ -769,6 +775,7 @@
         },
         {
           "id": "idioma",
+          "duracao": "normal",
           "tipo": "unico",
           "titulo": "Em que idioma o Claude deve responder?",
           "opcoes": [
@@ -788,6 +795,7 @@
         },
         {
           "id": "autonomia",
+          "duracao": "completa",
           "tipo": "unico",
           "titulo": "Quanta liberdade o Claude deve ter no seu computador?",
           "opcoes": [
@@ -810,6 +818,7 @@
         },
         {
           "id": "objetivo",
+          "duracao": "completa",
           "tipo": "texto",
           "titulo": "Qual é o seu principal objetivo com o Claude nos próximos 30 dias?",
           "placeholder": "Ex.: lançar meu site, automatizar os cortes das lives, organizar os clientes"
@@ -865,6 +874,7 @@
         },
         {
           "id": "orcamento",
+          "duracao": "normal",
           "tipo": "faixa",
           "titulo": "Quanto você topa gastar por mês com serviços extras (além do Claude)?",
           "min": 0,
@@ -939,6 +949,7 @@
         },
         {
           "id": "remoto",
+          "duracao": "normal",
           "tipo": "unico",
           "titulo": "Quer mandar tarefas para o PC pelo celular?",
           "opcoes": [
@@ -957,6 +968,7 @@
         },
         {
           "id": "estilo",
+          "duracao": "normal",
           "tipo": "unico",
           "titulo": "Como você prefere as respostas do Claude?",
           "opcoes": [

@@ -4,6 +4,12 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.23.0 · 06/12/2026
+- **Abertura animada:** o Spark acende na tela antes de começar (quem prefere menos movimento no computador entra direto).
+- **Escolha quanto tempo quer gastar:** Rápida (8 perguntas), Normal (14) ou Completa (20). Dá para trocar depois sem perder as respostas.
+- **Chaves logo no começo:** já tem a chave do GitHub, do ElevenLabs ou de outro serviço? Cole no início e a instalação segue sem parar para pedir. A chave fica só no seu computador.
+- **Perguntas em abas:** pule de uma etapa para outra quando quiser e veja quanto falta em cada uma.
+
 ## 0.22.3 · 06/12/2026
 - **Mac mais confiável:** o "Agora não" das janelas do instalador agora respeita a sua resposta, o Git é conferido de verdade, a chave do PixelLab passa a funcionar e as chaves salvas não se perdem quando você abre o instalador de novo.
 - **Restaurar backup no Mac:** os conectores com chave voltam funcionando no app do Claude.

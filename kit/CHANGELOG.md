@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.23.0 — 2026-12-06
+
+Redesign enxuto do assistente de onboarding (a página que abre no navegador durante a instalação).
+
+- **Animação de abertura:** o logo do Spark acende, solta faíscas e o assistente aparece (uns 2 segundos, uma vez por sessão do navegador; clique, Esc ou Enter pulam). Quem pede menos movimento no sistema (`prefers-reduced-motion`) não vê a animação, e o resto do assistente passa a respeitar a mesma configuração (`MotionConfig reducedMotion="user"`).
+- **Nova etapa "Começo"**, antes das perguntas, com a duração e as chaves.
+- **3 versões de duração:** Rápida (8 perguntas, ~3 min), Normal (14, ~6 min) e Completa (20, ~8 min). Cada pergunta de `dados/perguntas.json` ganhou `"duracao"` com a versão mais curta em que aparece (sem o campo, aparece em todas); as obrigatórias aparecem sempre. Dá para trocar depois sem perder as respostas, e a escolha vai para a `selecao.json` (`duracao`).
+- **Chaves de API logo no início:** a etapa Começo lista os serviços do catálogo que pedem chave (ElevenLabs, GitHub, OBS, Obsidian, PixelLab, Tripo), com o jeito de pegar e o link, e um campo protegido para colar. As que já estão salvas aparecem como "salva"; no plano grátis, as do Pro ficam com cadeado. Opcional: quem pular cola no cartão do item, como antes.
+- **Servidor:** `/segredo` passa a valer antes do plano (e fora do modo `--instalar`), mas só aceita nomes de passos `segredo` do `catalogo.json` (ou do plano) e continua exigindo o código secreto no `x-boost-token`. Novo `GET /segredos` (também com o código) diz só quais chaves já estão salvas, nunca o valor, conferindo todas num PowerShell só no Windows e no `~/.config/spark/segredos.sh` no Mac. A `selecao.json` ganha `chaves_salvas` (só os nomes), e a skill de onboarding não pede de novo o que já foi salvo.
+- **Etapas em abas:** as perguntas viram abas no topo (fixas ao rolar), com o ícone, o nome e quantas foram respondidas (✓ quando completa, vermelho quando falta uma obrigatória). Dá para ir e voltar entre as abas à vontade; ao sair da última, o assistente confere todas e abre a aba que ficou faltando. A barra lateral agora mostra as fases: Começo, Perguntas, Aparência, Recomendação, Personalização, Skills e Revisão.
+- Traduções das frases novas nos 9 idiomas (e "Etapa X de Y", "Salvar", "salva" e "Ver o Pro", que ficavam em português).
+- boost-onboarding 0.10.0.
+
 ## 0.22.3 — 2026-12-06
 
 Revisão da versão para Mac (testada por simulação no Windows, não num Mac de verdade).

@@ -12,6 +12,7 @@ import { pegar, postar, type ItemPlano, type Plano, type ResultadoItem } from "@
 import { motion } from "motion/react"
 import { Ajuda } from "./Ajuda"
 import { Faisca } from "./Logo"
+import { LINKS } from "@/lib/links"
 import { definirContextoSuporte } from "./Suporte"
 
 const OBS = "spark-observacoes-v1"
@@ -21,13 +22,6 @@ type Status = "pendente" | "rodando" | "ok" | "erro" | "feito"
 const temCmd = (it: ItemPlano) => it.passos.some((p) => p.tipo === "cmd" && p.comando)
 const temManual = (it: ItemPlano) => it.passos.some((p) => p.tipo === "login" || p.tipo === "manual")
 const segredosDe = (it: ItemPlano) => it.passos.filter((p) => p.tipo === "segredo").map((p) => p.variavel!)
-
-const LINKS: [RegExp, string][] = [
-  [/Configurações → Conectores|Conectores/, "https://claude.ai/settings/connectors"],
-  [/platform\.tripo3d\.ai/, "https://platform.tripo3d.ai"],
-  [/github\.com\/settings\/personal-access-tokens/, "https://github.com/settings/personal-access-tokens/new"],
-  [/pixellab/i, "https://pixellab.ai"],
-]
 
 export function Instalacao({ nome }: { nome: string }) {
   const [plano, setPlano] = useState<Plano | null>(null)

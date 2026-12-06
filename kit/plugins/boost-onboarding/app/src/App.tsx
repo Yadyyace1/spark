@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, ClipboardCheck, Loader2, Moon, Palette, RotateCcw, SlidersHorizontal, Sparkles, Sun, Wand2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, ClipboardCheck, Loader2, Clock, Moon, Palette, Rocket, RotateCcw, SlidersHorizontal, Sparkles, Sun, Wand2 } from "lucide-react"
+import { Tabs as AbasPrimitivas } from "radix-ui"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -34,9 +35,11 @@ import { CircleHelp } from "lucide-react"
 import { coresDoTema } from "@/components/SimulacaoClaude"
 import { PlanoContexto, criarEstado, lerPlano, type EstadoPlano, type RegrasPlanos } from "@/lib/planos"
 import { SeloPlano, avisarPro } from "@/components/Pro"
+import { Comeco } from "@/components/Comeco"
+import { DURACOES, OBRIGATORIAS, ehDuracao, etapasDa, type Duracao } from "@/lib/duracao"
 
-const OBRIGATORIAS = ["area", "nivel", "preferencia", "economia", "sensivel"]
 const MEMORIA = "boost-onboarding-v2"
+const vazia = (r: Respostas[string]) => r == null || r === "" || (Array.isArray(r) && !r.length)
 
 type Dados = { catalogo: Catalogo; perguntas: Perguntas; marca: Marca; ambiente: Ambiente; temas: TemaPreview[]; skills: Skill[] }
 
@@ -46,6 +49,9 @@ export default function App() {
   const [ap, setAp] = useState<EscolhaAparencia>(APARENCIA_PADRAO)
   const [visual, setVisualEstado] = useState<Visual>(() => lerVisual("#E0A33B"))
   const [etapa, setEtapa] = useState(0)
+  // Começo (duração e chaves) vem antes das perguntas; a duração decide quantas perguntas aparecem.
+  const [comeco, setComeco] = useState(true)
+  const [duracao, setDuracao] = useState<Duracao>("normal")
   const [erros, setErros] = useState<Record<string, string>>({})
   const [rec, setRec] = useState<Rec | null>(null)
   const [selecao, setSelecao] = useState<Set<string>>(new Set())
@@ -95,7 +101,10 @@ export default function App() {
       const salvo = JSON.parse(localStorage.getItem(MEMORIA) || "null")
       setRespostas({ orcamento: 50, ...pre, ...(salvo?.respostas ?? {}) })
       if (salvo?.ap) setAp({ ...APARENCIA_PADRAO, ...salvo.ap })
-      if (salvo?.etapa) setEtapa(Math.min(salvo.etapa, perguntas.etapas.length))
+      const d: Duracao = ehDuracao(salvo?.duracao) ? salvo.duracao : "normal"
+      setDuracao(d)
+      if (salvo?.comecou) setComeco(false)
+      if (salvo?.etapa) setEtapa(Math.min(salvo.etapa, etapasDa(perguntas, d).length))
       const v = lerVisual(marca?.cor ?? "#E0A33B")
       setVisualEstado(v)
       document.title = `${marca?.nome ?? "Claude"} · Onboarding`
@@ -110,20 +119,26 @@ export default function App() {
     aplicarVisual(visual, t ? { ...coresDoTema(t, visual.modo), destaque: t.destaque } : null)
   }, [visual, ap.tema, dados])
 
+  // As etapas de perguntas desta duração (viram abas); as que ficam sem pergunta somem.
+  const etapas = useMemo(() => (dados ? etapasDa(dados.perguntas, duracao) : []), [dados, duracao])
+
   useEffect(() => {
-    if (dados && !pronto) localStorage.setItem(MEMORIA, JSON.stringify({ respostas, ap, etapa: Math.min(etapa, dados.perguntas.etapas.length) }))
-  }, [respostas, ap, etapa, dados, pronto])
+    if (dados && !pronto) localStorage.setItem(MEMORIA, JSON.stringify({ respostas, ap, etapa: Math.min(etapa, etapas.length), duracao, comecou: !comeco }))
+  }, [respostas, ap, etapa, dados, pronto, etapas, duracao, comeco])
 
   // Ao trocar de etapa, volta para o topo (depois de desenhar a etapa nova).
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [etapa])
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [etapa, comeco])
 
-  const nEtapas = dados ? dados.perguntas.etapas.length : 4
+  const nEtapas = dados ? etapas.length : 4
   const IDX_AP = nEtapas
   const IDX_REC = nEtapas + 1
   const IDX_DESC = nEtapas + 2
   const IDX_SKILLS = nEtapas + 3
   const IDX_REV = nEtapas + 4
-  const titulos = dados ? [...dados.perguntas.etapas.map((e) => e.titulo), "Aparência", "Recomendação", "Personalização", "Skills", "Revisão"] : []
+  // As fases da barra lateral: o Começo, as Perguntas (em abas) e o resto do caminho.
+  const titulos = ["Começo", "Perguntas", "Aparência", "Recomendação", "Personalização", "Skills", "Revisão"]
+  const faseDaEtapa = etapa < nEtapas ? 1 : etapa - nEtapas + 2
+  const fase = comeco ? 0 : faseDaEtapa
   const porId = useMemo(() => Object.fromEntries((dados?.catalogo.itens ?? []).map((i) => [i.id, i])) as Record<string, Item>, [dados])
   const avaliados = useMemo(() => (rec ? (Object.values(rec.grupos).flat() as Avaliado[]) : []), [rec])
   const todosAvaliados = useMemo(() => {
@@ -148,20 +163,33 @@ export default function App() {
     setErros((e) => ({ ...e, [id]: "" }))
   }
 
-  function validar() {
-    if (etapa >= nEtapas) return true
-    const novos: Record<string, string> = {}
-    for (const q of dados!.perguntas.etapas[etapa].perguntas) {
-      const r = respostas[q.id]
-      const vazio = r == null || r === "" || (Array.isArray(r) && !r.length)
-      if (OBRIGATORIAS.includes(q.id) && vazio) novos[q.id] = "Escolha uma opção para continuar."
-    }
+  const faltando = (i: number) => Object.fromEntries(
+    (etapas[i]?.perguntas ?? []).filter((q) => OBRIGATORIAS.includes(q.id) && vazia(respostas[q.id])).map((q) => [q.id, "Escolha uma opção para continuar."]),
+  )
+  const respondida = (q: { id: string; tipo: string }) => q.tipo === "faixa" || !vazia(respostas[q.id])
+
+  /** Confere a aba i; se faltar algo, abre essa aba e rola até a primeira pergunta sem resposta. */
+  function validar(i = etapa) {
+    if (i >= nEtapas) return true
+    const novos = faltando(i)
     setErros(novos)
-    if (Object.keys(novos).length) {
-      document.getElementById(`t-${Object.keys(novos)[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
-      return false
-    }
-    return true
+    if (!Object.keys(novos).length) return true
+    if (i !== etapa) setEtapa(i)
+    setTimeout(() => document.getElementById(`t-${Object.keys(novos)[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60)
+    return false
+  }
+
+  function trocarDuracao(d: Duracao) {
+    // As abas mudam com a duração: recomeça pela primeira (as respostas ficam).
+    setDuracao(d)
+    setEtapa(0)
+    setErros({})
+  }
+
+  function irParaFase(f: number) {
+    if (f === 0) return setComeco(true)
+    setComeco(false)
+    irPara(f === 1 ? 0 : nEtapas + f - 2)
   }
 
   // Os itens de aparência entram como "essenciais" escolhidos pela pessoa, com o motivo dito.
@@ -185,9 +213,20 @@ export default function App() {
   }
 
   function avancar() {
+    if (comeco) { setComeco(false); setErros({}); return irPara(0) }
     if (etapa < nEtapas && !validar()) return
+    // Saindo da última aba: confere as outras (dá para pular de aba em aba sem responder).
+    if (etapa === nEtapas - 1) {
+      const aba = etapas.findIndex((_, i) => Object.keys(faltando(i)).length)
+      if (aba >= 0) { validar(aba); toast.error("Falta responder uma pergunta obrigatória.", { description: etapas[aba].titulo }); return }
+    }
     if (etapa === IDX_AP && !ap.atalhos.length) setAp({ ...ap, atalhos: sugestoesDeAtalho(respostas).slice(0, 4) })
     irPara(etapa + 1)
+  }
+
+  function voltar() {
+    if (!comeco && etapa === 0) return setComeco(true)
+    irPara(etapa - 1)
   }
 
   function alternar(id: string) {
@@ -206,6 +245,7 @@ export default function App() {
     const desligados = avaliados.filter((a) => a.desligado && selecao.has(a.item.id)).map((a) => a.item.id)
     const corpo = {
       respostas: { ...respostas, aparencia: ap },
+      duracao,
       selecao: [...selecao],
       skills: [...(skills ?? [])],
       requisitos: totais.requisitos,
@@ -239,7 +279,8 @@ export default function App() {
   const orcamento = Number(respostas.orcamento ?? 0)
   const itensSelecionados = [...(totais?.requisitos ?? []), ...selecao].map((id) => porId[id]).filter(Boolean)
   const categorias = [...new Set(dados.catalogo.itens.filter((i) => i.tipo !== "requisito").map((i) => i.categoria))]
-  const IconeEtapa = etapa < nEtapas ? ICONE_ETAPA[dados.perguntas.etapas[etapa].icone ?? ""] ?? Bot : [Palette, Wand2, SlidersHorizontal, Sparkles, ClipboardCheck][etapa - nEtapas]
+  const IconeEtapa = comeco ? Rocket : etapa < nEtapas ? ICONE_ETAPA[etapas[etapa].icone ?? ""] ?? Bot : [Palette, Wand2, SlidersHorizontal, Sparkles, ClipboardCheck][etapa - nEtapas]
+  const nomeDuracao = DURACOES.find((d) => d.id === duracao)?.nome
   const SUBTITULOS: Record<number, string> = {
     [IDX_AP]: "Escolha a cara do seu Claude: o tema do app, a tela inicial como dashboard e o visual desta tela.",
     [IDX_REC]: "Montada a partir das suas respostas. Clique num cartão para marcar ou desmarcar, e em Detalhes para ver como é instalado.",
@@ -279,23 +320,28 @@ export default function App() {
     )
   }
 
-  const temResumo = etapa >= IDX_REC && rec && totais
+  // A tela que aparece: -1 é o Começo; depois as abas de perguntas e o resto, como em `etapa`.
+  const tela = comeco ? -1 : etapa
+  const emPerguntas = tela >= 0 && tela < nEtapas
+  const emDesc = tela === IDX_DESC
+  const chaveTela = comeco ? "comeco" : emPerguntas ? "perguntas" : String(etapa)
+  const temResumo = tela >= IDX_REC && rec && totais
 
   return (
-    <Casca plano={estadoPlano} marca={dados.marca} progresso={((etapa + 1) / titulos.length) * 100} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
-      <div className={cn("mx-auto grid gap-8 px-4 py-8 lg:px-8", etapa === IDX_DESC ? "max-w-[1600px] py-5" : "max-w-7xl lg:grid-cols-[220px_1fr]")}>
-        <nav aria-label="Etapas" className={cn("hidden", etapa !== IDX_DESC && "lg:block")}>
+    <Casca plano={estadoPlano} marca={dados.marca} progresso={((fase + 1) / titulos.length) * 100} visual={visual} setVisual={setVisual} usuario={usuario} abrirTutorial={() => setTutorial(true)} sair={conta ? sair : undefined}>
+      <div className={cn("mx-auto grid gap-8 px-4 py-8 lg:px-8", emDesc ? "max-w-[1600px] py-5" : "max-w-7xl lg:grid-cols-[220px_1fr]")}>
+        <nav aria-label="Etapas" className={cn("hidden", !emDesc && "lg:block")}>
           <div className="sticky top-24">
             <ol className="space-y-1">
               {titulos.map((t, i) => {
-                const feita = i < etapa
-                const atual = i === etapa
+                const feita = i < fase
+                const atual = i === fase
                 return (
                   <li key={t}>
                     <button
                       type="button"
                       disabled={!feita}
-                      onClick={() => feita && irPara(i)}
+                      onClick={() => feita && irParaFase(i)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                         atual && "bg-muted font-medium",
@@ -317,49 +363,84 @@ export default function App() {
           </div>
         </nav>
 
-        <motion.main key={etapa} className="min-w-0" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: "easeOut" }}>
-          <header className={cn("flex items-start gap-4", etapa === IDX_DESC ? "mb-4" : "mb-8")}>
+        <motion.main key={chaveTela} className="min-w-0" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: "easeOut" }}>
+          <AbasPrimitivas.Root value={String(etapa)} onValueChange={(v) => irPara(Number(v))} activationMode="manual">
+          {emPerguntas && (
+            <div className="sticky top-16 z-20 -mx-4 mb-6 border-b bg-background/85 px-4 backdrop-blur lg:mx-0 lg:px-0">
+              <div className="flex items-end justify-between gap-4">
+                <AbasPrimitivas.List aria-label="Etapas das perguntas" className="-mb-px flex gap-1 overflow-x-auto">
+                  {etapas.map((e, i) => {
+                    const feitas = e.perguntas.filter(respondida).length
+                    const completa = feitas === e.perguntas.length
+                    const comErro = e.perguntas.some((q) => erros[q.id])
+                    const Icone = ICONE_ETAPA[e.icone ?? ""] ?? Bot
+                    return (
+                      <AbasPrimitivas.Trigger key={i} value={String(i)}
+                        className="group flex shrink-0 items-center gap-2 rounded-t-lg border-b-2 border-transparent px-3 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 data-[state=active]:border-primary data-[state=active]:font-medium data-[state=active]:text-foreground">
+                        <Icone className="size-4 group-data-[state=active]:text-primary" />
+                        {e.titulo}
+                        <span className={cn("grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] tabular-nums",
+                          comErro ? "bg-destructive/15 text-destructive" : completa ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>
+                          {completa && !comErro ? <Check className="size-3" /> : `${feitas}/${e.perguntas.length}`}
+                        </span>
+                      </AbasPrimitivas.Trigger>
+                    )
+                  })}
+                </AbasPrimitivas.List>
+                <button type="button" onClick={() => setComeco(true)} className="mb-2 hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground md:flex">
+                  <Clock className="size-3.5" /> <span>{nomeDuracao}</span> · <span>trocar</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <header className={cn("flex items-start gap-4", emDesc ? "mb-4" : "mb-8")}>
             <span className="hidden sm:grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary ring-1 ring-primary/30">
               <IconeEtapa className="size-7" />
             </span>
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Etapa {etapa + 1} de {titulos.length}</p>
+              <p className="text-sm text-muted-foreground">Etapa {fase + 1} de {titulos.length}</p>
               <h1 className="text-3xl font-semibold tracking-tight">
-                {etapa === IDX_REC ? `Sua recomendação${nome ? `, ${nome}` : ""}` : etapa === IDX_REV ? "Revise antes de instalar" : etapa === IDX_DESC ? "Personalização" : etapa === IDX_SKILLS ? "Suas skills" : titulos[etapa]}
+                {comeco ? "Antes de começar" : tela === IDX_REC ? `Sua recomendação${nome ? `, ${nome}` : ""}` : tela === IDX_REV ? "Revise antes de instalar" : emDesc ? "Personalização" : tela === IDX_SKILLS ? "Suas skills" : tela === IDX_AP ? "Aparência" : etapas[etapa].titulo}
               </h1>
               <p className="text-muted-foreground max-w-2xl">
-                {etapa < nEtapas ? "Responda do seu jeito: dá para mudar tudo no final. As respostas ficam salvas neste navegador." : SUBTITULOS[etapa]}
+                {comeco ? "Escolha quanto tempo quer gastar e, se já tiver, cole as chaves dos serviços que você usa. Dá para mudar tudo depois." : emPerguntas ? "Responda do seu jeito: dá para mudar tudo no final. As respostas ficam salvas neste navegador." : SUBTITULOS[etapa]}
               </p>
-              {etapa < nEtapas && dados.perguntas.etapas[etapa].dica && (
-                <p className="text-sm text-primary">Por que perguntamos: {dados.perguntas.etapas[etapa].dica}</p>
+              {emPerguntas && etapas[etapa].dica && (
+                <p className="text-sm text-primary">Por que perguntamos: {etapas[etapa].dica}</p>
               )}
             </div>
           </header>
 
-          {etapa < nEtapas && (
-            <div className="space-y-10 max-w-4xl">
-              {dados.perguntas.etapas[etapa].perguntas.map((q) => (
-                <Pergunta key={q.id} q={q} respostas={respostas} mudar={mudar} erro={erros[q.id]} />
-              ))}
-            </div>
+          {comeco && <Comeco perguntas={dados.perguntas} itens={dados.catalogo.itens} duracao={duracao} setDuracao={trocarDuracao} sistema={dados.ambiente.sistema || "win"} />}
+
+          {emPerguntas && (
+            <AbasPrimitivas.Content value={String(etapa)} className="outline-none">
+              <motion.div key={etapa} className="space-y-10 max-w-4xl" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: "easeOut" }}>
+                {etapas[etapa].perguntas.map((q) => (
+                  <Pergunta key={q.id} q={q} respostas={respostas} mudar={mudar} erro={erros[q.id]} />
+                ))}
+              </motion.div>
+            </AbasPrimitivas.Content>
           )}
+          </AbasPrimitivas.Root>
 
-          {etapa === IDX_AP && <Aparencia temas={dados.temas} ap={ap} setAp={setAp} visual={visual} setVisual={setVisual} respostas={respostas} />}
+          {tela === IDX_AP && <Aparencia temas={dados.temas} ap={ap} setAp={setAp} visual={visual} setVisual={setVisual} respostas={respostas} />}
 
-          {etapa === IDX_DESC && rec && totais && (
+          {emDesc && rec && totais && (
             <Personalizacao itens={todosAvaliados} selecao={selecao} alternar={alternar} escolhas={escolhas} setEscolhas={setEscolhas}
               detalhes={setAberto} teto={rec.teto} tokens={totais.totais.tokens_fixos} mensal={totais.totais.mensal_brl} orcamento={orcamento}
               voltar={() => irPara(IDX_REC)} revisar={() => irPara(IDX_SKILLS)} />
           )}
 
-          {etapa === IDX_SKILLS && skills && (
+          {tela === IDX_SKILLS && skills && (
             <Skills lista={dados.skills} escolhidas={skills} setEscolhidas={setSkills} respostas={respostas} />
           )}
 
-          {temResumo && etapa !== IDX_DESC && etapa !== IDX_SKILLS && (
+          {temResumo && !emDesc && tela !== IDX_SKILLS && (
             <div className="grid gap-8 xl:grid-cols-[1fr_300px]">
               <div className="min-w-0">
-                {etapa === IDX_REC ? (
+                {tela === IDX_REC ? (
                   <div className="space-y-8">
                     <PerfilResumo respostas={respostas} perguntas={dados.perguntas} perfil={rec.perfil} />
                     <GanhosPorCategoria itens={itensSelecionados} todasCategorias={categorias} />
@@ -387,15 +468,15 @@ export default function App() {
             </div>
           )}
 
-          {etapa !== IDX_DESC && <Separator className="my-10" />}
-          <div className={cn("flex items-center justify-between gap-4 pb-10", etapa === IDX_DESC && "hidden")}>
-            <Button variant="outline" onClick={() => irPara(etapa - 1)} disabled={etapa === 0}><ArrowLeft /> Voltar</Button>
-            {etapa < IDX_REV && (
+          {!emDesc && <Separator className="my-10" />}
+          <div className={cn("flex items-center justify-between gap-4 pb-10", emDesc && "hidden")}>
+            <Button variant="outline" onClick={voltar} disabled={comeco}><ArrowLeft /> Voltar</Button>
+            {tela < IDX_REV && (
               <Button onClick={avancar}>
-                {etapa === IDX_AP ? "Ver minha recomendação" : etapa === IDX_REC ? "Personalizar" : etapa === IDX_DESC ? "Escolher skills" : etapa === IDX_SKILLS ? "Revisar" : "Continuar"} <ArrowRight />
+                {comeco ? "Começar as perguntas" : tela === IDX_AP ? "Ver minha recomendação" : tela === IDX_REC ? "Personalizar" : tela === IDX_SKILLS ? "Revisar" : "Continuar"} <ArrowRight />
               </Button>
             )}
-            {etapa === IDX_REV && (
+            {tela === IDX_REV && (
               <Button onClick={confirmar} disabled={enviando}>{enviando ? <Loader2 className="animate-spin" /> : <Check />} Confirmar e instalar</Button>
             )}
           </div>

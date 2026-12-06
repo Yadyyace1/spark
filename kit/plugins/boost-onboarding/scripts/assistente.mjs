@@ -122,6 +122,9 @@ function gerarPlano() {
 }
 
 const variaveisDoPlano = () => new Set((plano?.itens ?? []).flatMap((i) => i.passos.filter((p) => p.tipo === "segredo").map((p) => p.variavel)));
+// As chaves que a pessoa pode colar logo no começo (antes do plano existir): só as dos passos "segredo" do catálogo.
+const VARIAVEIS_CATALOGO = new Set([...CATALOGO.values()].flatMap((i) => (i.passos ?? []).filter((p) => p.tipo === "segredo" && p.var).map((p) => p.var)));
+const variavelPermitida = (nome) => VARIAVEIS_CATALOGO.has(nome) || variaveisDoPlano().has(nome);
 
 const NOME_VALIDO = /^[A-Z][A-Z0-9_]{1,63}$/;
 // No Mac e no Linux as chaves ficam em ~/.config/spark/segredos.sh (permissão 600, só o usuário lê),
@@ -137,6 +140,24 @@ function segredoSalvo(nome) {
     const v = execFileSync("powershell.exe", ["-NoProfile", "-Command", `[Environment]::GetEnvironmentVariable('${nome}','User')`], { encoding: "utf8" });
     return v.trim().length > 0;
   } catch { return false; }
+}
+/** Quais destas chaves já estão salvas (só sim ou não, nunca o valor). No Windows, um PowerShell só para todas. */
+function segredosSalvos(nomes) {
+  const validos = [...nomes].filter((n) => NOME_VALIDO.test(n));
+  const salvos = new Set(validos.filter((n) => process.env[n]));
+  const falta = validos.filter((n) => !salvos.has(n));
+  if (falta.length && !win) {
+    let txt = "";
+    try { txt = readFileSync(ARQ_SEGREDOS, "utf8"); } catch { /* ainda sem arquivo */ }
+    for (const n of falta) if (txt.includes(`export ${n}=`)) salvos.add(n);
+  } else if (falta.length) {
+    try {
+      const lista = falta.map((n) => `'${n}'`).join(",");
+      const v = execFileSync("powershell.exe", ["-NoProfile", "-Command", `foreach ($n in @(${lista})) { if ([Environment]::GetEnvironmentVariable($n,'User')) { $n } }`], { encoding: "utf8", windowsHide: true });
+      for (const n of v.split(/\r?\n/).map((l) => l.trim())) if (falta.includes(n)) salvos.add(n);
+    } catch { /* sem PowerShell: fica como não salva */ }
+  }
+  return Object.fromEntries(validos.map((n) => [n, salvos.has(n)]));
 }
 
 // Pastas onde os programas do plano se instalam e que nem sempre estão no PATH do registro:
@@ -312,7 +333,7 @@ const servidor = createServer(async (req, res) => {
   if (!hostValido(req)) { res.writeHead(421); return res.end(); }
   const url = new URL(req.url, "http://127.0.0.1");
   // Dados pessoais (respostas, ambiente, plano) só com o código secreto desta execução.
-  const PROTEGIDOS = ["/ambiente.json", "/respostas.json", "/plano"];
+  const PROTEGIDOS = ["/ambiente.json", "/respostas.json", "/plano", "/segredos"];
   if (req.method === "GET" && PROTEGIDOS.includes(url.pathname) && !autorizado(req)) return json(res, 403, { erro: "código inválido" });
 
   if (req.method === "POST") {
@@ -340,6 +361,8 @@ const servidor = createServer(async (req, res) => {
           apr.fotoArquivo = join(pastaSpark, "fundo.svg");
         } else if (apr.fundo === "foto") apr.fundo = "tema";
       }
+      // Só os nomes das chaves já salvas (as coladas no começo, por exemplo), para o Claude não pedir de novo. Nunca o valor.
+      corpo.chaves_salvas = Object.entries(segredosSalvos(VARIAVEIS_CATALOGO)).filter(([, s]) => s).map(([n]) => n);
       const arq = join(saida, "selecao.json");
       writeFileSync(arq, JSON.stringify({ confirmado_em: new Date().toISOString(), ...corpo }, null, 2) + "\n");
       console.log(`CONFIRMADO ${arq}`);
@@ -356,6 +379,14 @@ const servidor = createServer(async (req, res) => {
       ajudando = true;
       try { return json(res, 200, await perguntarAoClaude(pergunta, historico, String(corpo.contexto ?? "").slice(0, 3000))); } finally { ajudando = false; }
     }
+    // Chave colada no começo do assistente ou no cartão da instalação: só nomes de passos "segredo" do catálogo
+    // (ou do plano), com o código secreto (a regra lá em cima já exige). O valor nunca vai para log nem arquivo da sessão.
+    if (url.pathname === "/segredo") {
+      const nome = String(corpo.nome ?? ""), valor = String(corpo.valor ?? "");
+      if (!variavelPermitida(nome)) return json(res, 400, { erro: "variável fora do catálogo" });
+      if (!valor.trim() || valor.length > 4096) return json(res, 400, { erro: "valor vazio" });
+      return json(res, 200, await salvarSegredo(nome, valor.trim()));
+    }
     if (!modoInstalar || !plano) return json(res, 404, {});
     if (url.pathname === "/observacoes") return json(res, 200, salvarObservacoes(corpo.observacoes && typeof corpo.observacoes === "object" ? corpo.observacoes : {}));
 
@@ -364,12 +395,6 @@ const servidor = createServer(async (req, res) => {
       if (ocupado.has(id)) return json(res, 409, { erro: "já está rodando" });
       ocupado.add(id);
       try { return json(res, 200, await executarItem(id)); } finally { ocupado.delete(id); }
-    }
-    if (url.pathname === "/segredo") {
-      const nome = String(corpo.nome ?? ""), valor = String(corpo.valor ?? "");
-      if (!variaveisDoPlano().has(nome)) return json(res, 400, { erro: "variável fora do plano" });
-      if (!valor.trim() || valor.length > 4096) return json(res, 400, { erro: "valor vazio" });
-      return json(res, 200, await salvarSegredo(nome, valor.trim()));
     }
     if (url.pathname === "/claude-md") return json(res, 200, aplicarClaudeMd());
     if (url.pathname === "/fim") {
@@ -397,6 +422,7 @@ const servidor = createServer(async (req, res) => {
     return res.end(respostasArq && existsSync(respostasArq) ? readFileSync(respostasArq) : "{}");
   }
   if (url.pathname === "/modo") return json(res, 200, { instalar: modoInstalar });
+  if (url.pathname === "/segredos") return json(res, 200, segredosSalvos(VARIAVEIS_CATALOGO));
   if (url.pathname === "/config.json") return json(res, 200, CONTAS.config);
   if (url.pathname === "/plano") {
     if (!plano) return json(res, 404, {});

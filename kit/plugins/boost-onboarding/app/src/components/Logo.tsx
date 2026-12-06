@@ -9,9 +9,9 @@ function faisca(cx: number, cy: number, r: number) {
 const FAISCAS = faisca(470, 560, 330) + faisca(770, 260, 120)
 
 /** Só a faísca, na cor do texto (currentColor): para botões e selos. */
-export function Faisca({ className }: { className?: string }) {
+export function Faisca({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="130 130 780 780" className={cn("size-4", className)} aria-hidden="true">
+    <svg viewBox="130 130 780 780" className={cn("size-4", className)} style={style} aria-hidden="true">
       <path d={FAISCAS} fill="currentColor" />
     </svg>
   )
