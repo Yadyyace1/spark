@@ -37,14 +37,14 @@ kit/                     ← todo o resto (plugins, skills, temas, painel, docum
 2. Cole este comando e aperte **Enter**:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Yadyyace1/spark/main/kit/instalador/instalar-mac.sh | bash
+   curl -fsSL https://spark-claude.vercel.app/mac.sh | bash
    ```
 
-3. Ele baixa a versão mais nova para **Downloads/Spark Instalador vX.Y.Z** e abre o instalador. O Spark instala o que faltar (Homebrew, Git, Node.js, uv e Claude Code), faz o login, registra o kit e abre o assistente. O Homebrew pede a senha do Mac.
+3. Ele baixa a versão mais nova para **Downloads/Spark Instalador vX.Y.Z** e abre o instalador numa janela nova do Terminal. Se o Mac já tinha bloqueado o zip baixado pelo navegador, rode o comando mesmo assim: ele baixa de novo, sem o bloqueio. O Spark instala o que faltar (Homebrew, Git, Node.js, uv e Claude Code), faz o login, registra o kit e abre o assistente. O Homebrew pede a senha do Mac.
 
-**Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe o zip e abra a pasta. Na primeira vez o Mac bloqueia o **Spark para Mac.command**, porque ele ainda não tem assinatura da Apple:
+**Prefere baixar pelo navegador?** No site ou em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe o zip e abra a pasta. Na primeira vez o Mac bloqueia o **Spark para Mac.command** (*"A Apple não pôde verificar..."*), porque ele ainda não tem a assinatura paga da Apple:
 
-- **macOS 15 (Sequoia) ou mais novo:** dê dois cliques nele e clique em **Concluído**. Abra **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim** (o Mac pede a sua senha).
+- **macOS 15 (Sequoia) ou mais novo:** dê dois cliques nele e clique em **OK** (ou **Concluído**), nunca em *Mover para o Lixo*. Abra **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim** (o Mac pede a sua senha).
 - **macOS 14 ou mais antigo:** clique com o **botão direito** nele → **Abrir** → **Abrir**.
 
 ## 3. No assistente (navegador)

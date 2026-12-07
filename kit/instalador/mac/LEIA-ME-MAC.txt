@@ -1,14 +1,21 @@
 SPARK - INSTALADOR PARA MAC
 
+Jeito mais fácil, sem nenhum aviso da Apple: abra o Terminal (Cmd + Espaço, digite Terminal),
+cole o comando abaixo e aperte Enter. Ele baixa o Spark de novo, sem o bloqueio, e abre o instalador.
+
+   curl -fsSL https://spark-claude.vercel.app/mac.sh | bash
+
+Pelo zip:
+
 1. Descompacte o zip (dois cliques nele) e abra a pasta do Spark.
 
 2. Na primeira vez o Mac bloqueia o "Spark para Mac.command", porque ele ainda não tem
    assinatura da Apple. Das próximas vezes, dois cliques bastam.
-   - macOS 15 (Sequoia) ou mais novo: dê dois cliques nele e clique em "Concluído". Abra
+   - macOS 15 (Sequoia) ou mais novo: dê dois cliques nele e clique em "OK" (ou "Concluído"),
+     nunca em "Mover para o Lixo". Abra
      Ajustes do Sistema → Privacidade e Segurança, role até o fim e clique em
      "Abrir Mesmo Assim" (o Mac pede a sua senha).
    - macOS 14 ou mais antigo: clique com o botão direito nele → Abrir → Abrir.
-   Sem aviso nenhum: instale pelo Terminal com o comando do LEIA-ME.md (curl ... | bash).
    Se aparecer "não tem permissão", abra o Terminal, digite chmod +x e um espaço, arraste o
    "Spark para Mac.command" para dentro do Terminal e aperte Enter.
 

@@ -4,6 +4,9 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.24.2 · 06/12/2026
+- **Mac sem o aviso "A Apple não pôde verificar":** no site, o botão do Mac agora mostra um comando para colar no Terminal, que baixa e abre o Spark direto. O zip continua disponível, com o passo a passo para liberar na primeira vez.
+
 ## 0.24.1 · 06/12/2026
 - **Instalação sem login, por enquanto:** o assistente abre direto, sem pedir para entrar na conta do Spark, enquanto o login é consertado.
 

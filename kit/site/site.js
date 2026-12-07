@@ -68,12 +68,45 @@
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches
 
   // Baixar: depois do clique, a instrução curta de descompactar (e o aviso do sistema) aparece só aí.
+  // No Mac, o botão mostra primeiro o comando do Terminal: o zip baixado pelo navegador, sem a assinatura
+  // da Apple, é bloqueado na primeira vez ("A Apple não pôde verificar..."); o que o curl baixa não é.
   const pos = document.getElementById("pos-baixar")
+  const mac = document.getElementById("mac-comando")
   if (pos) {
     let ultimo = ""
     const mostrar = () => { if (ultimo) { pos.textContent = window.t(`baixar.pos.${ultimo}`); pos.classList.remove("oculto") } }
-    document.querySelectorAll(".bt-baixar").forEach((a) => a.addEventListener("click", () => { ultimo = a.dataset.so; mostrar() }))
+    document.querySelectorAll("[data-so]").forEach((a) => a.addEventListener("click", (e) => {
+      if (a.dataset.so === "mac" && mac) {
+        e.preventDefault()
+        pos.classList.add("oculto")
+        mac.classList.remove("oculto")
+        mac.scrollIntoView({ block: "nearest", behavior: calmo ? "auto" : "smooth" })
+        return
+      }
+      if (a.dataset.so === "win") mac?.classList.add("oculto")
+      ultimo = a.dataset.so === "mac-zip" ? "mac" : a.dataset.so
+      mostrar()
+    }))
     document.addEventListener("spark-idioma", mostrar)
+  }
+  const copiar = document.getElementById("mac-copiar")
+  if (copiar) {
+    const cmd = document.getElementById("mac-cmd")
+    copiar.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmd.textContent.trim())
+      } catch {
+        // Sem acesso à área de transferência: seleciona o comando para a pessoa copiar com Cmd + C.
+        const faixa = document.createRange()
+        faixa.selectNodeContents(cmd)
+        getSelection().removeAllRanges()
+        getSelection().addRange(faixa)
+        return
+      }
+      copiar.textContent = window.t("mac.copiado")
+      clearTimeout(copiar._volta)
+      copiar._volta = setTimeout(() => { copiar.textContent = window.t("mac.copiar") }, 2200)
+    })
   }
 
   // Aviso de cookies (só o essencial; some depois do "Entendi").

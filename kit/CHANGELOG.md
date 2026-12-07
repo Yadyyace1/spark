@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.2 — 2026-12-06
+
+- **Mac sem o bloqueio "A Apple não pôde verificar...":** o macOS bloqueia na primeira vez todo programa baixado pelo navegador sem a assinatura paga da Apple (Developer ID), e o `Spark para Mac.command` ainda não tem. No site, o botão **Baixar para Mac** agora mostra primeiro o comando do Terminal (`curl -fsSL https://spark-claude.vercel.app/mac.sh | bash`, com botão Copiar), porque o que o `curl` baixa não recebe a marca de quarentena. O zip continua logo abaixo, com o aviso do bloqueio e o caminho Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim.
+- **`site/mac.sh` (novo):** baixa o mesmo `baixar/Spark-Mac.zip` do botão, copia para `Downloads/Spark Instalador vX.Y.Z` por cima da pasta, se ela já existir (não apaga nada, então um `perfil.json` ao lado continua lá), tira a quarentena dessa pasta (`xattr -dr com.apple.quarantine`, para quem já tinha baixado pelo navegador) e abre o `Spark para Mac.command` numa janela nova do Terminal. Fora do Mac, só avisa e para.
+- `instalador/instalar-mac.sh` (o endereço antigo do GitHub) agora só chama o `mac.sh` do site, para existir um instalador só. Antes ele apagava a pasta da versão antes de descompactar.
+- LEIA-ME e LEIA-ME-MAC: comando curto, e no macOS 15 clicar em **OK** (ou **Concluído**) no aviso, nunca em *Mover para o Lixo*.
+
 ## 0.24.1 — 2026-12-06
 
 - **Assistente sem login, por enquanto:** o login do Spark está com problema, então `dados/marca.json` ganhou `"login": false` (ou `SPARK_SEM_LOGIN=1`). O assistente abre direto, sem a tela "Entrar no Spark", como na consultoria: sem conta, o plano não é conferido e tudo fica liberado (sem cadeados do Pro). A configuração do Supabase continua no arquivo; para religar o login, é só tirar a linha `"login": false`. O login do Claude no instalador não muda.
