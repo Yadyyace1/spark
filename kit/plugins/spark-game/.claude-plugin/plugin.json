@@ -1,0 +1,18 @@
+{
+  "name": "spark-game",
+  "version": "0.1.0",
+  "description": "Spark Game (Spark Arcade): três minijogos de Gaussian splats em ASCII, com desafios do dia, que rodam enquanto o Claude trabalha e pausam quando ele termina. Abra com /jogo.",
+  "author": {
+    "name": "João Vitor"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "abrir": {
+      "type": "boolean",
+      "title": "Abrir sozinho",
+      "description": "Abre o painel do jogo na primeira vez que o Claude começa a trabalhar numa conversa. Desligado, abra com /jogo.",
+      "default": true
+    }
+  }
+}

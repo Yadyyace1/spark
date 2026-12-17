@@ -1,0 +1,12 @@
+{
+  "name": "spark-agente",
+  "displayName": "Spark Agente",
+  "version": "0.1.0",
+  "description": "Transforma o Claude no Spark, um agente de IA que trabalha pelo seu negócio: conhece a empresa (memória do negócio), toca uma lista de tarefas, faz o resumo do dia e monta rotinas. Fala português simples e pede o seu OK antes de enviar, publicar ou gastar.",
+  "author": {
+    "name": "João Vitor"
+  },
+  "homepage": "https://spark-claude.vercel.app",
+  "repository": "https://github.com/Yadyyace1/spark",
+  "keywords": ["agente", "spark", "negocio", "produtividade", "portugues"]
+}

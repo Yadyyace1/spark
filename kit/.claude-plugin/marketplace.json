@@ -13,6 +13,12 @@
       "source": "./plugins/boost-base"
     },
     {
+      "name": "spark-agente",
+      "description": "Spark Agente: transforma o Claude no Spark, um agente de IA que trabalha pelo seu negócio, com memória do negócio, lista de tarefas, resumo do dia e rotinas. Pede o seu OK antes de enviar, publicar ou gastar.",
+      "category": "productivity",
+      "source": "./plugins/spark-agente"
+    },
+    {
       "name": "boost-design",
       "description": "Módulo de design: Photopea (edição de imagem grátis) e PixelLab (pixel art por IA, chave própria), fluxo 3D opcional e game juice (golpes com impacto em jogos).",
       "category": "design",
@@ -71,6 +77,12 @@
       "description": "Spark: criação — 29 skills em português para vídeo, prompts de IA, redes, textos, atendimento e WhatsApp, vendas, estudo, rotina e para usar melhor o Claude.",
       "category": "productivity",
       "source": "./plugins/boost-criacao"
+    },
+    {
+      "name": "spark-game",
+      "description": "Spark Game: minijogo de Gaussian splats num painel ao lado do chat, que roda enquanto o Claude trabalha e pausa quando ele termina. Abra com /jogo.",
+      "category": "entertainment",
+      "source": "./plugins/spark-game"
     }
   ]
 }

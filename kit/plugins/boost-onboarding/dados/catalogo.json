@@ -171,6 +171,37 @@
       "kit": true
     },
     {
+      "id": "spark-agente",
+      "nome": "Spark Agente",
+      "categoria": "Economia e base",
+      "tipo": "plugin",
+      "kit": true,
+      "oficial": false,
+      "local": true,
+      "terceiros": false,
+      "dificuldade": 1,
+      "essencial": true,
+      "resumo": "Transforma o Claude no Spark, um agente que trabalha pelo seu negócio: aprende sobre a empresa, toca uma lista de tarefas, faz o resumo do dia e monta rotinas. Sempre pede o seu OK antes de enviar, publicar ou gastar.",
+      "custo": {
+        "tipo": "gratis",
+        "mensal_brl": 0
+      },
+      "tokens_fixos": 1100,
+      "sinais": {
+        "produtividade": 2
+      },
+      "detectar": {
+        "plugin": "spark-agente@claude-boost"
+      },
+      "passos": [
+        {
+          "tipo": "cmd",
+          "win": "claude plugin install spark-agente@claude-boost",
+          "mac": "claude plugin install spark-agente@claude-boost"
+        }
+      ]
+    },
+    {
       "id": "rtk",
       "nome": "rtk",
       "categoria": "Economia e base",
@@ -1723,6 +1754,34 @@
           "tipo": "cmd",
           "win": "claude plugin install boost-backup@claude-boost",
           "mac": "claude plugin install boost-backup@claude-boost"
+        }
+      ]
+    },
+    {
+      "id": "spark-game",
+      "nome": "Spark Game",
+      "categoria": "Arte e jogos",
+      "tipo": "plugin",
+      "kit": true,
+      "oficial": false,
+      "local": true,
+      "terceiros": false,
+      "dificuldade": 1,
+      "resumo": "Um minijogo ao lado do chat para passar o tempo enquanto o Claude trabalha: pegue ideias, desvie de bugs. Pausa sozinho quando ele termina. Abra com /jogo.",
+      "custo": {
+        "tipo": "gratis",
+        "mensal_brl": 0
+      },
+      "tokens_fixos": 0,
+      "sinais": {},
+      "detectar": {
+        "plugin": "spark-game@claude-boost"
+      },
+      "passos": [
+        {
+          "tipo": "cmd",
+          "win": "claude plugin install spark-game@claude-boost",
+          "mac": "claude plugin install spark-game@claude-boost"
         }
       ]
     },

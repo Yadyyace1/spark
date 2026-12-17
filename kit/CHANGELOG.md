@@ -1,5 +1,24 @@
 # Changelog
 
+## Não lançado
+
+- **Plugin novo `spark-game` (Spark Game, a tela se chama Spark Arcade), opcional:** são três minijogos curtos num painel, para passar o tempo enquanto o Claude trabalha.
+  - **Menu:** fica no estilo das Activities do Discord, em que um clique já começa o jogo (ou as teclas 1, 2 e 3).
+    - **Faísca:** você é a faísca do Spark, pega as ideias (combo até x9) e desvia dos bugs. São 3 vidas, e a velocidade sobe a cada 15 s.
+    - **Caça-bugs:** você clica nos bugs que saem do chão antes que fujam. Clicar numa ideia custa 2 s. Cada rodada dura 30 s.
+    - **Constelação:** você repete a ordem em que as estrelas acendem, clicando nelas ou usando as teclas 1 a 7. A cada acerto, a sequência cresce uma estrela.
+  - **Desafios do dia:** são três por dia, um de cada jogo, sorteados pela data (por exemplo, "esmague 18 bugs numa rodada"). Cada desafio dá de 10 a 30 faíscas, e cumprir os três dá mais 20.
+    - As faíscas são pontos do jogo, sem cripto e sem prêmio.
+    - Elas destravam cores novas para a faísca: Violeta, Gelo, Esmeralda e Rubi.
+  - **Reage ao Claude:** o jogo corre só enquanto o Claude trabalha (`session.state` = busy). Ele pausa quando o Claude espera uma resposta, quando a resposta chega ou quando a janela sai de foco.
+  - **Abertura:** `/jogo` abre o painel na janela inteira do app (`placement: "full"`), e o Esc volta ao chat. Na primeira vez que o Claude trabalha numa conversa, o painel abre sozinho ao lado do chat. Isso dá para desligar em `/config` (opção `abrir`).
+  - **Visual:** tudo continua feito de Gaussian splats montados por código (projeção EWA, como no 3DGS). A diferença é que o "pixel" agora é uma célula de texto. A luz de cada célula escolhe um caractere ASCII colorido, num cenário noturno com lua, estrelas, brasas e grama que se mexe, no estilo dos jogos em ASCII.
+    - O desenho fica num `Box` `mono`, então a grade é a mesma no app e no terminal, e o clique cai na célula certa.
+    - Quem desenha é o processador, sem placa de vídeo: uns 4 ms por quadro a 15 fps na janela inteira.
+  - **Dados:** os recordes de cada jogo, as partidas, as faíscas, a cor escolhida e o progresso dos desafios ficam só no computador (`$.store`). O recorde da versão anterior do jogo é aproveitado.
+  - **Onde está registrado:** nos dois `marketplace.json`, no catálogo do assistente (`Arte e jogos`) e nas traduções dos 9 idiomas.
+  - **Para saber mais:** o conceito está em `plugins/spark-game/CONCEITO.md`.
+
 ## 0.24.2 — 2026-12-06
 
 - **Mac sem o bloqueio "A Apple não pôde verificar...":** o macOS bloqueia na primeira vez todo programa baixado pelo navegador sem a assinatura paga da Apple (Developer ID), e o `Spark para Mac.command` ainda não tem. No site, o botão **Baixar para Mac** agora mostra primeiro o comando do Terminal (`curl -fsSL https://spark-claude.vercel.app/mac.sh | bash`, com botão Copiar), porque o que o `curl` baixa não recebe a marca de quarentena. O zip continua logo abaixo, com o aviso do bloqueio e o caminho Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim.
