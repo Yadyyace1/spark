@@ -9,7 +9,7 @@ Spark para Mac.command   ← instalador para Mac (macOS; não roda no iPhone/iPa
 kit/                     ← todo o resto (plugins, skills, temas, painel, documentação)
 ```
 
-> Mantenha o instalador e a pasta `kit` **sempre juntos**: o instalador usa a pasta que está ao lado dele.
+> Durante a instalação, mantenha o instalador e a pasta `kit` **juntos**: o instalador usa a pasta que está ao lado dele. No fim, o kit fica guardado numa pasta fixa (`~/.spark/kit`, que no Windows é `%USERPROFILE%\.spark\kit`) e a pasta baixada pode ser apagada.
 
 ---
 
@@ -26,7 +26,7 @@ kit/                     ← todo o resto (plugins, skills, temas, painel, docum
    - confere o Git e o Node.js e instala o que faltar (pergunta antes);
    - instala o Claude Code, se ainda não tiver;
    - abre o login da sua conta do Claude;
-   - registra o kit no seu Claude;
+   - guarda o kit na pasta fixa do Spark (`~/.spark/kit`) e registra o kit no seu Claude;
    - abre o assistente no navegador.
 
 **Prefere baixar pelo navegador?** Em [Releases](https://github.com/Yadyyace1/spark/releases/latest), baixe **Spark-Instalador-vX.Y.Z.zip**, descompacte (botão direito → *Extrair tudo*) e dê dois cliques em **Spark para Windows.exe**. Nesse caso o Windows mostra *"O Windows protegeu o computador"* na primeira vez: clique em **Mais informações** → **Executar assim mesmo**. O aviso aparece porque o programa ainda não tem assinatura digital paga; o comando acima não passa por ele.
@@ -94,7 +94,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 
 ## Atualizar
 
-Rode de novo o mesmo comando do passo 1 (Windows) ou 2 (Mac): ele baixa a versão nova numa pasta com o número da versão e troca o kit antigo pelo novo (pergunta antes) e mantém as suas escolhas.
+Rode de novo o mesmo comando do passo 1 (Windows) ou 2 (Mac): ele baixa a versão nova, atualiza o kit na pasta fixa do Spark e os plugins que você já tem, e mantém as suas escolhas. Uma versão mais velha rodada por cima de uma mais nova não rebaixa o kit.
 
 ## Instalar só os plugins pelo Claude Code (opcional)
 

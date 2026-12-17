@@ -23,7 +23,7 @@ Pelo zip:
    - instala o Homebrew, o Git, o Node.js e o uv, se faltarem (pergunta antes; o Homebrew pede a senha do Mac);
    - instala o Claude Code pelo instalador oficial da Anthropic, se ainda não tiver;
    - abre o login da sua conta do Claude, se precisar;
-   - registra o kit desta pasta no seu Claude;
+   - guarda o kit na pasta fixa do Spark (~/.spark/kit) e registra o kit no seu Claude;
    - abre o assistente no navegador.
 
 4. No navegador, responda as perguntas, escolha o visual, os conectores e as skills e clique em
@@ -32,5 +32,6 @@ Pelo zip:
 
 5. No fim, feche e abra de novo o app do Claude. Experimente /guia, /painel, /tema e /lembrete.
 
-Mantenha o Spark para Mac.command dentro desta pasta: ele usa a pasta "kit" que está ao lado.
+Durante a instalação, mantenha o Spark para Mac.command dentro desta pasta: ele usa a pasta "kit" que está ao lado.
+No fim, o Spark fica guardado em ~/.spark e esta pasta pode ser apagada.
 Se quiser começar com respostas já preenchidas, coloque um arquivo "perfil.json" ao lado dele.

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Spark: o instalador do Spark para macOS. Faz no Mac o mesmo que o Spark para Windows.exe no Windows:
-# prepara o Mac (Homebrew, Git, Node.js, uv), instala o Claude Code, faz o login, registra o kit desta pasta
-# e abre o assistente no navegador, que instala o resto. Abre com dois cliques (no Terminal).
+# prepara o Mac (Homebrew, Git, Node.js, uv), instala o Claude Code, faz o login, copia o kit desta pasta para
+# a pasta fixa do Spark (~/.spark/kit), registra o kit de lá e abre o assistente no navegador, que instala o resto.
+# Depois disso, a pasta baixada pode ser apagada. Abre com dois cliques (no Terminal).
 # Nada é instalado sem uma confirmação; senhas e chaves nunca passam pelo chat.
 
 cd "$(dirname "$0")" || exit 1
@@ -94,33 +95,33 @@ else
   ok "login feito"
 fi
 
-# 4. Kit do Spark (o marketplace desta pasta)
+# 4. Kit do Spark: não fica registrado na pasta baixada (que a pessoa apaga). O registrar-kit.mjs copia o kit
+#    para ~/.spark/kit e registra de lá; numa versão nova, sobrescreve e atualiza os plugins no lugar.
 etapa "Registrar o kit Spark"
-SITUACAO="$(claude plugin marketplace list --json 2>/dev/null | KIT="$KIT" node -e '
-let t = ""; process.stdin.on("data", (d) => (t += d)).on("end", () => {
-  let lista = []; try { lista = JSON.parse(t) } catch {}
-  const m = lista.find((x) => x.name === "claude-boost")
-  console.log(!m ? "nenhum" : (m.path || m.installLocation) === process.env.KIT ? "mesmo" : "outro")
-})')"
+REGISTRAR="$KIT/plugins/boost-onboarding/scripts/registrar-kit.mjs"
+[ -f "$REGISTRAR" ] || parar "faltou um arquivo do kit (registrar-kit.mjs). Baixe o Spark de novo."
+VERIFICAR="$(node "$REGISTRAR" "$KIT" --verificar 2>&1)" || parar "não consegui ver os kits já registrados no seu Claude. $VERIFICAR"
+SITUACAO="$(printf '%s' "$VERIFICAR" | node -e 'let t = ""; process.stdin.on("data", (d) => (t += d)).on("end", () => { try { const j = JSON.parse(t); console.log(j.situacao + "\t" + (j.atual || "")) } catch { console.log("erro\t") } })')"
+ONDE="${SITUACAO#*$'\t'}"; SITUACAO="${SITUACAO%%$'\t'*}"
+[ "$SITUACAO" = "erro" ] && parar "não consegui ver os kits já registrados no seu Claude."
 if [ "$SITUACAO" = "outro" ]; then
-  confirmar "Já existe um kit Spark no seu Claude, vindo de outro lugar. Trocar pelo kit desta pasta (a versão mais nova)?" || parar "mantive o kit antigo; nada foi alterado."
-  claude plugin marketplace remove claude-boost >/dev/null 2>&1
-  SITUACAO="nenhum"
+  confirmar "Já existe um kit Spark no seu Claude, registrado em: ${ONDE//\"/}. Passar para a pasta fixa do Spark (~/.spark/kit) com a versão desta instalação? Os plugins que você já tem continuam instalados, com as mesmas opções." || parar "mantive o kit antigo; nada foi alterado."
 fi
-if [ "$SITUACAO" = "nenhum" ]; then
-  claude plugin marketplace add "$KIT" || parar "não consegui registrar o kit."
-fi
-claude plugin install boost-onboarding@claude-boost >/dev/null 2>&1
-ok "kit registrado"
+APLICAR="$(node "$REGISTRAR" "$KIT" --aplicar 2>&1)"; codigo=$?
+printf '%s\n' "$APLICAR" | grep -v '^KIT=' | sed 's/^/  /'
+[ $codigo -eq 0 ] || parar "não consegui registrar o kit."
+KIT_FIXO="$(printf '%s\n' "$APLICAR" | sed -n 's/^KIT=//p' | tail -n 1)"
+[ -n "$KIT_FIXO" ] || KIT_FIXO="$KIT"
+ok "kit registrado em $KIT_FIXO (a pasta baixada já pode ser apagada no fim)"
 
 # 5. Assistente no navegador
 etapa "Escolher e instalar (no navegador)"
 EXTRA=()
 [ -f "$BASE/perfil.json" ] && EXTRA=(--respostas "$BASE/perfil.json")
-node "$KIT/plugins/boost-onboarding/scripts/instalar.mjs" "${EXTRA[@]}"
+node "$KIT_FIXO/plugins/boost-onboarding/scripts/instalar.mjs" "${EXTRA[@]}"
 codigo=$?
 [ $codigo -eq 2 ] && parar "o assistente ficou aberto tempo demais sem terminar."
 [ $codigo -ne 0 ] && parar "o assistente fechou com erro (código $codigo)."
 
 printf '\n  %s✦ Deixa com a gente.%s Feche e abra de novo o app do Claude para ver o tema e o painel.\n\n' "$AMBAR$NEG" "$FIM"
-avisar "Tudo pronto! Feche e abra de novo o app do Claude para ver as personalizações. Comandos: /guia, /painel, /tema e /lembrete."
+avisar "Tudo pronto! Feche e abra de novo o app do Claude para ver as personalizações. Comandos: /guia, /painel, /tema e /lembrete. O Spark ficou guardado em ~/.spark: a pasta que você baixou já pode ser apagada."

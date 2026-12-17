@@ -1,5 +1,6 @@
 // Spark: o instalador do Spark para Windows. Prepara o computador, instala o Claude Code, faz o login,
-// registra o kit desta pasta e abre o assistente no navegador, que instala o resto.
+// copia o kit desta pasta para a pasta fixa do Spark (%USERPROFILE%\.spark\kit), registra o kit de lá
+// e abre o assistente no navegador, que instala o resto. Depois disso, a pasta baixada pode ser apagada.
 // Compilado com o compilador C# que já vem no Windows (C# 5, .NET Framework 4.x): ver montar.ps1.
 using System;
 using System.Diagnostics;
@@ -8,6 +9,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -28,6 +30,7 @@ class Instalador : Form
     readonly Barra barra = new Barra();
     readonly string pastaBase = AppDomain.CurrentDomain.BaseDirectory;
     readonly string pastaKit;
+    string kitFixo;  // %USERPROFILE%\.spark\kit, depois de RegistrarKit
     readonly string binLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin");
     bool terminou;
 
@@ -248,7 +251,7 @@ class Instalador : Form
             }
             Escrever("");
             Escrever("Pronto! Reabra o app do Claude para ver o tema e o painel Hoje.");
-            Avisar("Tudo pronto!\n\nFeche e abra de novo o app do Claude (ou digite /reload-plugins) para ver as personalizações.\n\nComandos: /tema, /painel, /lembrete e /onboarding.");
+            Avisar("Tudo pronto!\n\nFeche e abra de novo o app do Claude (ou digite /reload-plugins) para ver as personalizações.\n\nComandos: /tema, /painel, /lembrete e /onboarding.\n\nO Spark ficou guardado na pasta .spark do seu usuário: a pasta que você baixou já pode ser apagada.");
         }
         catch (Exception e)
         {
@@ -346,33 +349,36 @@ class Instalador : Form
         Escrever("Login feito.");
     }
 
+    // O kit não fica registrado na pasta baixada (que a pessoa apaga): registrar-kit.mjs copia o kit para
+    // %USERPROFILE%\.spark\kit e registra de lá. Numa versão nova, sobrescreve e atualiza os plugins no lugar.
     void RegistrarKit()
     {
+        string registrar = Path.Combine(pastaKit, "plugins", "boost-onboarding", "scripts", "registrar-kit.mjs");
+        if (!File.Exists(registrar)) throw new Exception("Faltou um arquivo do kit (registrar-kit.mjs). Baixe o Spark de novo.");
+        string comum = "\"" + registrar + "\" \"" + pastaKit.TrimEnd('\\') + "\" --claude \"" + Claude() + "\"";
+
         string s;
-        Rodar(Claude(), "plugin marketplace list --json", out s, false);
-        string kitJson = pastaKit.TrimEnd('\\').Replace("\\", "\\\\");
-        bool existe = s.Contains("\"name\": \"claude-boost\"");
-        bool mesmaPasta = s.Contains(kitJson);
-        if (existe && !mesmaPasta)
+        if (Rodar("node", comum + " --verificar", out s, false) != 0)
+            throw new Exception("Não consegui ver os kits já registrados no seu Claude.\n" + s.Trim());
+        if (s.Contains("\"situacao\":\"outro\""))
         {
-            if (!Confirmar("Já existe um kit 'claude-boost' no seu Claude, vindo de outro lugar.\n\nTrocar pelo kit desta pasta (a versão mais nova)?"))
+            var atual = Regex.Match(s, "\"atual\":\"((?:[^\"\\\\]|\\\\.)*)\"");
+            string onde = atual.Success ? Regex.Unescape(atual.Groups[1].Value) : "outra pasta";
+            if (!Confirmar("Já existe um kit Spark no seu Claude, registrado em:\n" + onde + "\n\nPassar para a pasta fixa do Spark (" + Path.Combine("%USERPROFILE%", ".spark", "kit") + ") com a versão desta instalação? Os plugins que você já tem continuam instalados, com as mesmas opções."))
                 throw new Exception("Mantive o kit antigo; nada foi alterado.");
-            Rodar(Claude(), "plugin marketplace remove claude-boost");
-            existe = false;
         }
-        if (!existe)
-        {
-            Escrever("Registrando o kit desta pasta…");
-            if (Rodar(Claude(), "plugin marketplace add \"" + pastaKit.TrimEnd('\\') + "\"") != 0)
-                throw new Exception("Não consegui registrar o kit.");
-        }
-        else Escrever("Kit já registrado a partir desta pasta.");
-        Rodar(Claude(), "plugin install boost-onboarding@claude-boost");
+
+        Escrever("Copiando o kit para a pasta fixa do Spark e registrando…");
+        if (Rodar("node", comum + " --aplicar", out s, true) != 0)
+            throw new Exception("Não consegui registrar o kit.");
+        var kit = Regex.Match(s, "^KIT=(.+)$", RegexOptions.Multiline);
+        kitFixo = kit.Success ? kit.Groups[1].Value.Trim() : pastaKit;
+        Escrever("Kit registrado em " + kitFixo + ". A pasta baixada já pode ser apagada no fim.");
     }
 
     void AbrirAssistente()
     {
-        string script = Path.Combine(pastaKit, "plugins", "boost-onboarding", "scripts", "instalar.mjs");
+        string script = Path.Combine(kitFixo ?? pastaKit, "plugins", "boost-onboarding", "scripts", "instalar.mjs");
         string perfil = Path.Combine(pastaBase, "perfil.json");
         string extra = File.Exists(perfil) ? " --respostas \"" + perfil + "\"" : "";
         Escrever("Abrindo o assistente no navegador. Responda, escolha e instale por lá; esta janela espera.");
