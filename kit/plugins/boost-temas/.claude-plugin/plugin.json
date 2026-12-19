@@ -1,7 +1,7 @@
 {
   "name": "boost-temas",
   "version": "0.2.0",
-  "description": "Temas do Spark para o app do Claude: 10 visuais (claro e escuro), cinco com fundo animado; fundo próprio (cor, degradê ou foto em mosaico) e estilo das mensagens. Troque com /tema.",
+  "description": "Temas do Spark para o app do Claude: 10 visuais (claro e escuro), cinco com fundo animado; fundo próprio (cor, degradê ou foto em mosaico), estilo das mensagens e, no Windows, 14 ícones para o app. Troque com /tema e /icone.",
   "author": {
     "name": "João Vitor"
   },
@@ -10,7 +10,7 @@
     "tema": {
       "type": "string",
       "title": "Tema",
-      "description": "O visual do app do Claude. Também dá para trocar com /tema <nome>.",
+      "description": "O visual do app do Claude (nenhum = o padrão do Claude). Também dá para trocar com /tema <nome>.",
       "default": "ambar",
       "options": [
         "ambar",
@@ -22,7 +22,32 @@
         "royal",
         "aurora",
         "noite",
-        "spark"
+        "spark",
+        "nenhum"
+      ]
+    },
+    "icone": {
+      "type": "string",
+      "title": "Ícone do Claude",
+      "description": "O ícone do app do Claude na barra de tarefas e na Área de Trabalho (só no Windows). Muda na hora, e original volta ao de fábrica. Também dá para trocar com /icone <nome>.",
+      "default": "original",
+      "options": [
+        "original",
+        "spark",
+        "ambar",
+        "synthwave",
+        "floresta",
+        "oceano",
+        "caderno",
+        "grafite",
+        "royal",
+        "aurora",
+        "noite",
+        "pixel",
+        "neon",
+        "rubro-negro",
+        "brasil",
+        "meu"
       ]
     },
     "cenario": {

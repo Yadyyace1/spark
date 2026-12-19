@@ -1677,7 +1677,7 @@
       "terceiros": false,
       "dificuldade": 1,
       "aparencia": true,
-      "resumo": "Deixa o app do Claude com a sua cara: 7 temas (claro e escuro), dois com fundo animado. Troque quando quiser com /tema.",
+      "resumo": "Deixa o app do Claude com a sua cara: 10 temas, cinco com fundo animado, e 14 ícones para o app no Windows. Troque quando quiser com /tema e /icone.",
       "custo": {
         "tipo": "gratis",
         "mensal_brl": 0

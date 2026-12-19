@@ -1,6 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderChildren, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
+import { ICONES } from './icones'
 import type { Aba, Arquivo, Caixa, Contagem, Inicio, Lembrete, Projeto, Uso } from '../types'
 
 // O painel "Hoje" do Spark: na página de criar (a faixa acima da caixa de mensagem, enquanto a conversa
@@ -32,7 +33,7 @@ const DICAS = [
 const GUIA: [string, [string, string][]][] = [
   ['Conversa', [['/clear', 'começa do zero (assunto novo)'], ['/compact', 'resume uma conversa longa'], ['/resume', 'volta numa conversa anterior'], ['/model', 'troca o modelo']]],
   ['Ajustes', [['/config', 'configurações e opções dos plugins'], ['/mcp', 'conectores ligados'], ['/memory', 'edita o seu CLAUDE.md']]],
-  ['Spark', [['/painel', 'abre este painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/lembrete', 'anota um lembrete'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
+  ['Spark', [['/painel', 'abre este painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/icone', 'troca o ícone do Claude (Windows)'], ['/lembrete', 'anota um lembrete'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
 ]
 
 function saudacao(hora: number) {
@@ -124,6 +125,12 @@ async function preencher($: EngineInterface, texto: string) {
 async function trocarTema($: EngineInterface, id: string) {
   const r = await $.config.set({ key: 'boost-temas.tema', value: id })
   $.ui.toast('deny' in r ? 'Instale o boost-temas para trocar o tema por aqui.' : `Tema ${id} escolhido.`)
+}
+
+async function trocarIcone($: EngineInterface, id: string, nome: string) {
+  // O boost-temas ouve esta opção, troca o ícone de verdade e recusa com o motivo se não der.
+  const r = await $.config.set({ key: 'boost-temas.icone', value: id }).catch(() => ({ deny: 'Instale o boost-temas para trocar o ícone por aqui.' }))
+  $.ui.toast('deny' in r && r.deny ? r.deny : id === 'original' ? 'O Claude voltou ao ícone original.' : `Ícone ${nome} na barra de tarefas.`)
 }
 
 export const register: Register = (on, options) => {
@@ -221,8 +228,11 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PAINEL }, async ($, e) => {
-    const { Box, Text, Button, Progress, Input, Link } = $.ui.resolve(e)
+    const ui = $.ui.resolve(e)
+    const { Box, Text, Button, Progress, Input, Link } = ui
+    const Svg = e.surface !== 'terminal' && 'Svg' in ui ? ui.Svg : null // o terminal não desenha SVG
     void atalhos
+    const windows = (await $.env.get('OS')) === 'Windows_NT'
     const agoraMs = await $.clock.now()
     const agora = new Date(agoraMs)
     const u = await read($, uso)
@@ -330,6 +340,19 @@ export const register: Register = (on, options) => {
     const visual = (
       <Box flexDirection="column" gap={1}>
         {cartao('v-tema', 'Tema', <Box flexDirection="row" gap={1} flexWrap="wrap">{TEMAS.map(([id, rotulo]) => <Button key={`tema-${id}`} label={rotulo} variant="secondary" onPress={() => void trocarTema($, id)} />)}</Box>)}
+        {windows && cartao('v-icone', 'Ícone do Claude', (
+          <Box flexDirection="column" gap={1}>
+            <Box flexDirection="row" gap={1} flexWrap="wrap">
+              {ICONES.map(([id, rotulo, svg]) => (Svg
+                ? <Button key={`icone-${id}`} plain onPress={() => void trocarIcone($, id, rotulo)}><Svg source={svg} alt={`Ícone ${rotulo}`} width={44} height={44} /></Button>
+                : <Button key={`icone-${id}`} label={rotulo} variant="secondary" onPress={() => void trocarIcone($, id, rotulo)} />))}
+            </Box>
+            <Box flexDirection="row" gap={1} alignItems="center">
+              <Button key="icone-original" label="Voltar ao original" variant="secondary" onPress={() => void trocarIcone($, 'original', 'original')} />
+              <Text size="caption" dimColor>Muda na barra de tarefas, na hora.</Text>
+            </Box>
+          </Box>
+        ))}
         {cartao('v-modelo', 'Modelo e conversa', (
           <Box flexDirection="row" gap={1} flexWrap="wrap">
             <Button key="modelo" label="Trocar o modelo" variant="secondary" onPress={() => void preencher($, '/model ')} />

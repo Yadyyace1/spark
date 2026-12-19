@@ -1,0 +1,74 @@
+{
+  "icones": [
+    {
+      "id": "spark",
+      "nome": "Spark",
+      "descricao": "O símbolo em âmbar com a faísca do Spark."
+    },
+    {
+      "id": "ambar",
+      "nome": "Âmbar",
+      "descricao": "Âmbar quente com o símbolo em madeira escura."
+    },
+    {
+      "id": "synthwave",
+      "nome": "Synthwave",
+      "descricao": "O símbolo no pôr do sol dos anos 80."
+    },
+    {
+      "id": "floresta",
+      "nome": "Floresta",
+      "descricao": "O símbolo é a copa da árvore."
+    },
+    {
+      "id": "oceano",
+      "nome": "Oceano",
+      "descricao": "O sol entrando no mar."
+    },
+    {
+      "id": "caderno",
+      "nome": "Caderno",
+      "descricao": "Tinta azul numa folha pautada."
+    },
+    {
+      "id": "grafite",
+      "nome": "Grafite",
+      "descricao": "Cinza e branco, bem discreto."
+    },
+    {
+      "id": "royal",
+      "nome": "Azul Royal",
+      "descricao": "Pêssego com contorno de cartum."
+    },
+    {
+      "id": "aurora",
+      "nome": "Aurora",
+      "descricao": "Luzes do norte atrás das montanhas."
+    },
+    {
+      "id": "noite",
+      "nome": "Noite estrelada",
+      "descricao": "O símbolo como a maior estrela do céu."
+    },
+    {
+      "id": "pixel",
+      "nome": "Pixel",
+      "descricao": "Pixel art, como num jogo antigo."
+    },
+    {
+      "id": "neon",
+      "nome": "Neon",
+      "descricao": "Letreiro aceso no escuro."
+    },
+    {
+      "id": "rubro-negro",
+      "nome": "Rubro-negro",
+      "descricao": "Listras vermelhas e pretas."
+    },
+    {
+      "id": "brasil",
+      "nome": "Brasil",
+      "descricao": "Verde, amarelo, azul e branco."
+    }
+  ]
+}

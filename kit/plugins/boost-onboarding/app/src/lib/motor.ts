@@ -4,7 +4,7 @@ import * as m from "@motor/recomendar.mjs"
 import type { Ambiente, Avaliado, Catalogo, Marca, Perguntas, Recomendacao, Respostas, Skill } from "./tipos"
 import { pegar as pegarComCodigo } from "./api"
 import { carregarTraducao, idiomaAtual, ligarTradutor, traduzirDados } from "./i18n"
-import type { TemaPreview } from "@/components/Aparencia"
+import type { IconeClaude, TemaPreview } from "@/components/Aparencia"
 
 export const recomendar = m.recomendar as (r: Respostas, c: Catalogo, p: Perguntas, a: Ambiente) => Recomendacao
 export const calcular = m.calcular as (
@@ -17,7 +17,7 @@ export const calcular = m.calcular as (
 export async function carregar() {
   // Vai com o código secreto: ambiente.json e respostas.json só respondem com ele.
   const pegar = async (u: string) => (await pegarComCodigo<object>(u)) ?? {}
-  const [catalogo, perguntas, marca, ambiente, preenchidas, temas, skills] = await Promise.all([
+  const [catalogo, perguntas, marca, ambiente, preenchidas, temas, skills, icones] = await Promise.all([
     pegar("dados/catalogo.json"),
     pegar("dados/perguntas.json"),
     pegar("dados/marca.json"),
@@ -25,6 +25,7 @@ export async function carregar() {
     pegar("respostas.json"),
     pegar("dados/temas.json"),
     pegar("dados/skills.json"),
+    pegar("dados/icones.json"),
   ])
   // Idioma: troca os textos dos dados e liga o tradutor da tela (português não precisa de nada).
   const traducao = await carregarTraducao(idiomaAtual())
@@ -39,6 +40,8 @@ export async function carregar() {
   return {
     ...t,
     ambiente: ambiente as Ambiente,
+    // A troca do ícone do app só existe no Windows.
+    icones: ((ambiente as Ambiente).sistema || "win") === "win" ? (icones as { icones?: IconeClaude[] }).icones ?? [] : [],
     preenchidas: preenchidas as Respostas,
   }
 }

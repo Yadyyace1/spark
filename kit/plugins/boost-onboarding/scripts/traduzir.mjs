@@ -36,6 +36,7 @@ for (const arq of arquivos(join(raiz, "app", "src"))) {
     ui.add(t)
   }
 }
+for (const i of ler("dados/icones.json").icones) { ui.add(i.nome); ui.add(i.descricao) }
 
 // ---------- textos dos dados (chave estável -> texto) ----------
 const dados = {}
