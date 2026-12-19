@@ -1,6 +1,6 @@
 # Agente na nuvem e conector do Claude: como ligar
 
-O código está pronto e testado num banco local. Nada disto funciona em produção até estes passos serem feitos, nesta ordem.
+**Situação em 19/12/2026:** os passos 1 e 2 estão feitos em produção. O passo 3 (nuvem) está desligado, e `nuvem: false` no `site/config.js` deixa essa parte como "Em breve".
 
 | Parte | Para quem | O que faz |
 |---|---|---|
@@ -16,9 +16,13 @@ O código está pronto e testado num banco local. Nada disto funciona em produç
 Antes de abrir para clientes: a conta precisa voltar a ser oferecida (SMTP próprio e confirmação de e-mail ligada), e `site/privacidade.html` precisa dizer que o Spark guarda a memória do negócio e os clientes que a pessoa cadastrar, e que as rodadas da nuvem usam a Anthropic.
 
 ## 2. Conector
-1. Authentication > OAuth Server: ligue, com o caminho de autorização `/conectar.html` e o registro dinâmico de aplicativos permitido.
-2. Authentication > URL Configuration: o Site URL tem de ser o endereço do site, porque o caminho acima parte dele.
-3. Teste com a sua conta: no Claude, adicione um conector personalizado com o endereço que aparece em `agente.html`.
+1. Authentication > URL Configuration: o Site URL tem de ser a raiz do site (sem `/conta.html`), porque o caminho abaixo parte dele.
+2. Authentication > OAuth Server: ligue, com o caminho de autorização `/conectar.html`. Deixe **Allow Dynamic OAuth Apps desligado**: ligado, qualquer um cadastra um aplicativo com nome parecido para tentar enganar os clientes.
+3. Authentication > OAuth Apps: cadastre o Claude, como **Public Client**, com o endereço de volta `https://claude.ai/api/mcp/auth_callback`. Ponha o Client ID em `conectorId` no `site/config.js` (é público).
+4. Edge Functions > conector > Settings: "Verify JWT with legacy secret" desligado. A função confere o acesso sozinha, e o Claude precisa receber a resposta dela para saber onde pedir a autorização. Pela CLI, o `config.toml` já faz isso.
+5. Teste com a sua conta: no Claude, adicione um conector personalizado com o endereço e o código que aparecem em `agente.html`.
+
+O Claude Code usa outro endereço de volta (neste computador), então não entra com esse cadastro. Para ele, cadastre outro aplicativo.
 
 Quem protege: `conectar.html` só libera o acesso se o código voltar para claude.ai, claude.com ou para este computador, e o token do Claude não lê nenhuma tabela direto (só as funções do conector).
 
@@ -29,6 +33,7 @@ Com domínio próprio para o conector, crie o segredo `CONECTOR_URL` com o ender
 2. Edge Functions > Secrets: `ANTHROPIC_API_KEY` (a chave) e `AGENTE_RELOGIO` (uma senha comprida inventada).
 3. `supabase functions deploy agente-nuvem`.
 4. SQL Editor: rode `relogio-agente.sql`, trocando o endereço e a senha.
+5. `nuvem: true` no `site/config.js` e publique o site.
 
 O agente e o ambiente são criados sozinhos na primeira rodada. Para mudar o texto ou as ferramentas, edite `functions/agente-nuvem/index.ts` e publique: ele percebe a mudança e atualiza.
 

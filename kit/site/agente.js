@@ -67,7 +67,8 @@ function desenharEntregas() {
 }
 
 function desenharRotinas() {
-  mostrar("sem-pro", !dados.pro); mostrar("com-pro", dados.pro)
+  // Com a nuvem desligada, uma rotina criada aqui nunca rodaria.
+  mostrar("nuvem-breve", !CFG.nuvem); mostrar("sem-pro", CFG.nuvem && !dados.pro); mostrar("com-pro", CFG.nuvem && dados.pro)
   mostrar("rotinas-vazio", !dados.rotinas.length)
   mostrar("nova-rotina", dados.rotinas.length < 3 && $("form-rotina").classList.contains("oculto"))
   const nomes = DIAS()
@@ -207,6 +208,13 @@ async function copiarTexto(botao, texto) {
 }
 $("endereco").textContent = CONECTOR
 $("copiar").addEventListener("click", () => copiarTexto($("copiar"), CONECTOR))
+// Sem o registro automático de aplicativos no Supabase, a pessoa informa o código do Claude ao conectar.
+if (CFG.conectorId) {
+  $("codigo").textContent = CFG.conectorId
+  $("copiar-codigo").addEventListener("click", () => copiarTexto($("copiar-codigo"), CFG.conectorId))
+  $("ultimo-passo").start = 4
+  mostrar("com-codigo")
+}
 
 // ---------- carregar ----------
 function desenhar() { desenharEntregas(); desenharRotinas(); desenharTarefas(); desenharClientes() }

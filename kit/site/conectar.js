@@ -4,8 +4,8 @@ import { $, comSessao, explicar, L, mostrar, sb } from "./agente-base.js"
 
 const pedido = new URLSearchParams(location.search).get("authorization_id")
 
-// Qualquer aplicativo pode se registrar e escolher o próprio nome. O que não dá para inventar é para onde o código
-// da autorização volta, então só o Claude e os programas deste computador (Claude Code) são aceitos.
+// O Supabase só conhece os aplicativos cadastrados à mão (o Claude). Esta conferência vale mesmo se um dia o registro
+// automático for ligado: o nome dá para inventar, o endereço para onde o código da autorização volta, não.
 function destinoAceito(endereco) {
   let u
   try { u = new URL(endereco) } catch { return null }

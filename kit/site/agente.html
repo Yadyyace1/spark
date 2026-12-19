@@ -41,6 +41,7 @@
           <h3 data-en="Works with your computer off">Trabalha com o computador desligado</h3>
           <p class="nota" data-en="On the days and times you choose, the agent reads your memory, tasks and customers and delivers ready-to-use text here and by e-mail. It never sends or publishes anything for you.">Nos dias e horários que você escolher, o agente lê a memória, as tarefas e os clientes e entrega o texto pronto aqui e no seu e-mail. Ele nunca envia nem publica nada por você.</p>
           <div id="entregas"></div>
+          <p class="vazio oculto" id="nuvem-breve" data-en="Coming soon.">Em breve.</p>
           <div id="sem-pro" class="oculto">
             <p class="vazio" data-en="This is part of Spark Pro.">Esta parte é do Spark Pro.</p>
             <a class="bt ambar mini" href="index.html#planos" data-en="See the plans">Ver os planos</a>
@@ -108,7 +109,11 @@
               <li data-en="Choose to add a custom connector, name it Spark and paste this address:">Escolha adicionar um conector personalizado, dê o nome Spark e cole este endereço:</li>
             </ol>
             <div class="endereco"><code id="endereco"></code><button class="bt contorno mini" type="button" id="copiar" data-en="Copy">Copiar</button></div>
-            <ol start="3"><li data-en="Connect, allow access and ask: “What's on my list today?”">Conecte, permita o acesso e pergunte: “O que tenho para hoje?”</li></ol>
+            <div id="com-codigo" class="oculto">
+              <ol start="3"><li data-en="Open the advanced settings and paste this code into OAuth Client ID. Leave the secret empty.">Abra as configurações avançadas e cole este código em ID do cliente OAuth (OAuth Client ID). Deixe o segredo vazio.</li></ol>
+              <div class="endereco"><code id="codigo"></code><button class="bt contorno mini" type="button" id="copiar-codigo" data-en="Copy">Copiar</button></div>
+            </div>
+            <ol start="3" id="ultimo-passo"><li data-en="Connect, allow access and ask: “What's on my list today?”">Conecte, permita o acesso e pergunte: “O que tenho para hoje?”</li></ol>
           </div>
           <p class="vazio" id="conector-breve" data-en="Coming soon.">Em breve.</p>
         </section>
