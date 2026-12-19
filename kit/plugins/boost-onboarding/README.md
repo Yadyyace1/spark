@@ -65,7 +65,7 @@ npm.cmd install          # no Windows, npm.cmd (o npm.ps1 é bloqueado no PowerS
 npm.cmd run build        # gera app/dist; commitar o dist junto
 ```
 
-Para desenvolver com recarga automática, suba o servidor de dados (`node scripts/assistente.mjs --saida <pasta> --porta 47330 --sem-abrir`) e, em outro terminal, `npm.cmd run dev` dentro de `app/` (o Vite repassa `/dados`, `/ambiente.json`, `/respostas.json` e `/confirmar` para a porta 47330). O algoritmo (`assistente/recomendar.mjs`) é o mesmo do Node: o app importa pelo alias `@motor`.
+Para desenvolver com recarga automática, suba o servidor de dados (`node scripts/assistente.mjs --saida <pasta> --porta 47330 --sem-abrir`) e, em outro terminal, `npm.cmd run dev` dentro de `app/`. O Vite repassa para a porta 47330 tudo que o servidor responde; abra o endereço do Vite com `?t=<código>`, o código que o servidor mostra ao iniciar (todo pedido que muda algo exige o código e a origem da própria página). O algoritmo (`assistente/recomendar.mjs`) é o mesmo do Node: o app importa pelo alias `@motor`.
 
 Componentes: `src/components/Pergunta.tsx` (cartões, chips, faixa), `Recomendacao.tsx`, `ItemCard.tsx`, `ItemDetalhes.tsx` (painel lateral), `Resumo.tsx`, `Revisao.tsx` (linha do tempo), `Visuais.tsx` (perfil e categorias). Ícones das opções e das categorias: `src/lib/icones.tsx`.
 

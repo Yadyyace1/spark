@@ -6,6 +6,7 @@ import { SeloPro, avisarPro } from "./Pro"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { categoriaOriginal } from "@/lib/i18n"
 import type { Respostas, Skill } from "@/lib/tipos"
 import { Ajuda } from "./Ajuda"
 
@@ -71,7 +72,7 @@ export function Skills({ lista, escolhidas, setEscolhidas, respostas }: Props) {
           {visiveis.map((s, i) => {
             const on = escolhidas.has(s.id)
             const bloqueada = !on && plano.bloqueadaSkill(s.id)
-            const Icone = ICONES[s.categoria] ?? BookOpen
+            const Icone = ICONES[s.categoria] ?? ICONES[categoriaOriginal[s.categoria]] ?? BookOpen
             return (
               <motion.button key={s.id} type="button" layout aria-pressed={on} onClick={() => alternar(s.id)}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.02, type: "spring", stiffness: 400, damping: 30 }}

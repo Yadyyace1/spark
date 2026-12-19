@@ -9,7 +9,7 @@ Uma rotina é um pedido que o Spark faz sozinho num horário. Antes de criar, co
 
 1. **O quê:** o pedido exato, escrito como se a pessoa mesma pedisse (por exemplo: "Use a skill bom-dia e deixe rascunhos para os e-mails que pedem resposta").
 2. **Quando:** dia e hora (por exemplo: dias úteis às 8h).
-3. **O que pode sem perguntar:** rotina **nunca** envia, publica, apaga nem gasta dinheiro sozinha. Ela prepara (rascunhos, arquivos, relatórios) e deixa para a pessoa aprovar.
+3. **O que pode sem perguntar:** rotina **nunca** envia, publica, apaga nem gasta dinheiro sozinha. Ela prepara (rascunhos, arquivos, relatórios) e deixa para a pessoa aprovar. Como roda sem ninguém olhando, ela também não anota tarefa nem muda a memória do negócio por causa do que leu num e-mail ou numa página: deixa isso no relatório para a pessoa decidir.
 
 ## Como agendar
 

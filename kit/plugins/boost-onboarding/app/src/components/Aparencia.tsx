@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Check, LayoutDashboard, Moon, Palette, Plus, Sparkles, Sun, Wand2, X } from "lucide-react"
+import { useState, type Dispatch, type SetStateAction } from "react"
+import { AppWindow, Check, LayoutDashboard, Moon, Palette, Plus, Sparkles, Sun, Wand2, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,15 +17,18 @@ const FUNDOS: [EscolhaAparencia["fundo"], string][] = [["tema", "Do tema"], ["co
 const ESTILOS: [EscolhaAparencia["estilo"], string, string][] = [["padrao", "Padrão", "como o Claude vem"], ["bolhas", "Bolhas", "mensagens arredondadas"], ["cartoes", "Cartões", "com borda, mais organizado"]]
 
 export type { TemaPreview }
+export type IconeClaude = { id: string; nome: string; descricao: string }
 
 export type EscolhaAparencia = {
   tema: string | null; cenario: boolean; painel: boolean; abrirPainel: boolean; atalhos: string[]
   fundo: "tema" | "cor" | "degrade" | "foto" | "nenhum"; cor: string; degrade: string[]; fotoSvg?: string; estilo: "padrao" | "bolhas" | "cartoes"; inicio: boolean
+  /** Ícone do app do Claude (só no Windows): o id de dados/icones.json, ou "original". */
+  icone?: string
 }
 
 export const APARENCIA_PADRAO: EscolhaAparencia = {
   tema: "ambar", cenario: true, painel: true, abrirPainel: false, atalhos: [],
-  fundo: "tema", cor: "#141210", degrade: ["#1b1036", "#0b1f3a"], estilo: "padrao", inicio: true,
+  fundo: "tema", cor: "#141210", degrade: ["#1b1036", "#0b1f3a"], estilo: "padrao", inicio: true, icone: "original",
 }
 
 const SUGESTOES: Record<string, string[]> = {
@@ -49,14 +52,16 @@ export function sugestoesDeAtalho(r: Respostas) {
 
 type Props = {
   temas: TemaPreview[]
+  /** Vazio fora do Windows: a etapa não mostra a troca de ícone. */
+  icones: IconeClaude[]
   ap: EscolhaAparencia
-  setAp: (a: EscolhaAparencia) => void
+  setAp: Dispatch<SetStateAction<EscolhaAparencia>>
   visual: Visual
   setVisual: (v: Visual) => void
   respostas: Respostas
 }
 
-export function Aparencia({ temas, ap, setAp, visual, setVisual, respostas }: Props) {
+export function Aparencia({ temas, icones, ap, setAp, visual, setVisual, respostas }: Props) {
   const [novo, setNovo] = useState("")
   const [lendoFoto, setLendoFoto] = useState(false)
   const [erroFoto, setErroFoto] = useState("")
@@ -65,7 +70,8 @@ export function Aparencia({ temas, ap, setAp, visual, setVisual, respostas }: Pr
     if (!arquivo) return
     setErroFoto("")
     setLendoFoto(true)
-    try { mudar({ fundo: "foto", fotoSvg: await fotoParaMosaico(arquivo) }) } catch (e) { setErroFoto((e as Error).message) } finally { setLendoFoto(false) }
+    // Grava sobre a escolha mais recente: o que a pessoa trocou enquanto a foto processava não volta atrás.
+    try { const fotoSvg = await fotoParaMosaico(arquivo); setAp((atual) => ({ ...atual, fundo: "foto", fotoSvg })) } catch (e) { setErroFoto((e as Error).message) } finally { setLendoFoto(false) }
   }
   const sugestoes = sugestoesDeAtalho(respostas)
   const atalhos = ap.atalhos.length ? ap.atalhos : sugestoes.slice(0, 4)
@@ -182,6 +188,9 @@ export function Aparencia({ temas, ap, setAp, visual, setVisual, respostas }: Pr
         </section>
       )}
 
+      {/* Ícone do app do Claude */}
+      {icones.length > 0 && <EscolhaDeIcone icones={icones} atual={ap.icone ?? "original"} tema={ap.tema} escolher={(icone) => mudar({ icone })} />}
+
       {/* 2. Painel Hoje */}
       <section className="space-y-4">
         <Cabecalho icone={LayoutDashboard} titulo="Tela inicial como dashboard" sub="O painel Hoje fica ao lado do chat: saudação, uso do limite, atalhos de um clique e lembretes." />
@@ -273,6 +282,47 @@ function Cabecalho({ icone: Icone, titulo, sub }: { icone: typeof Palette; titul
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary"><Icone className="size-[18px]" /></span>
       <div><h2 className="text-lg font-medium">{titulo}</h2><p className="text-sm text-muted-foreground">{sub}</p></div>
     </div>
+  )
+}
+
+const urlDoIcone = (id: string) => `dados/icones/${id}.svg`
+
+/** Galeria de ícones do app do Claude, com a prévia na barra de tarefas. */
+function EscolhaDeIcone({ icones, atual, tema, escolher }: { icones: IconeClaude[]; atual: string; tema: string | null; escolher: (id: string) => void }) {
+  const opcoes = [{ id: "original", nome: "Original", descricao: "O ícone que vem com o Claude." }, ...icones]
+  const escolhido = opcoes.find((i) => i.id === atual) ?? opcoes[0]
+  const doTema = icones.find((i) => i.id === tema)
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Cabecalho icone={AppWindow} titulo="Ícone do Claude" sub="O ícone do app na barra de tarefas e na Área de Trabalho. Dá para trocar a qualquer hora com /icone." />
+        {doTema && doTema.id !== atual && (
+          <Button type="button" size="sm" variant="outline" onClick={() => escolher(doTema.id)}><Palette /> Combinar com o tema</Button>
+        )}
+      </div>
+      <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(104px,1fr))]">
+        {opcoes.map((i) => {
+          const on = i.id === escolhido.id
+          return (
+            <button key={i.id} type="button" aria-pressed={on} title={i.descricao} onClick={() => escolher(i.id)}
+              className={cn("group flex flex-col items-center gap-2.5 rounded-2xl border bg-card px-2 py-4 text-center transition-all outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/50", on && "border-primary ring-2 ring-primary/40")}>
+              <img src={urlDoIcone(i.id)} alt="" className="size-16 transition-transform group-hover:scale-105" />
+              <span className="flex items-center gap-1 text-sm font-medium">{on && <Check className="size-3.5 text-primary" />}<span>{i.nome}</span></span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card p-4">
+        <div className="flex items-center gap-1 rounded-lg bg-[#202020] px-2 py-1.5" aria-hidden="true">
+          <span className="grid size-10 place-items-center"><span className="grid size-5 grid-cols-2 gap-px">{[0, 1, 2, 3].map((k) => <span key={k} className="bg-[#4cc2ff]" />)}</span></span>
+          <span className="relative grid size-10 place-items-center rounded-md bg-white/10"><img src={urlDoIcone(escolhido.id)} alt="" className="size-6" /><span className="absolute bottom-0.5 h-0.5 w-3.5 rounded-full bg-[#4cc2ff]" /></span>
+        </div>
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="text-sm font-medium">Assim fica na barra de tarefas</p>
+          <p className="text-sm text-muted-foreground">{escolhido.descricao}</p>
+        </div>
+      </div>
+    </section>
   )
 }
 

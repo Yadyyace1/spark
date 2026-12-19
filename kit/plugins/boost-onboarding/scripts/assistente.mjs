@@ -1,5 +1,5 @@
 // Abre o assistente de onboarding no navegador e espera a confirmação.
-// Uso: node scripts/assistente.mjs --saida <pasta> [--ambiente <ambiente.json>] [--respostas <perfil.json>] [--porta 0] [--sem-abrir] [--instalar]
+// Uso: node scripts/assistente.mjs --saida <pasta> [--ambiente <ambiente.json>] [--respostas <perfil.json>] [--porta 47391 (0 = qualquer livre)] [--sem-abrir] [--instalar]
 //
 // Sem --instalar: grava <pasta>/selecao.json quando a pessoa confirma e encerra (o Claude instala depois, pela skill).
 // Com --instalar: depois da confirmação, gera o plano e a própria página instala tudo, item por item,
@@ -22,11 +22,17 @@ const saida = opt("--saida");
 if (!saida) { console.error("uso: node scripts/assistente.mjs --saida <pasta>"); process.exit(1); }
 const ambienteArq = opt("--ambiente");
 const respostasArq = opt("--respostas"); // respostas pré-preenchidas pelo consultor (perfil pronto)
-const porta = Number(opt("--porta", 0));
+// Porta fixa por padrão: o progresso, o idioma e o tutorial ficam guardados no navegador por endereço (com a porta),
+// então uma porta nova a cada execução fazia a pessoa perder tudo ao abrir de novo. Se estiver ocupada, usa uma livre.
+const PORTA_PADRAO = 47391;
+const portaPedida = opt("--porta");
+const porta = portaPedida === undefined ? PORTA_PADRAO : Number(portaPedida);
 const modoInstalar = args.includes("--instalar");
 const LIMITE_MIN = modoInstalar ? 180 : 45;
 const TOKEN = randomBytes(18).toString("base64url");
 const win = platform() === "win32";
+// Sistema real desta máquina. É ele que decide o escape dos comandos do plano, nunca o que a página manda.
+const SISTEMA = win ? "win" : platform() === "darwin" ? "mac" : "linux";
 
 const TIPOS = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 const PERMITIDOS = ["assistente", "dados"];
@@ -97,6 +103,20 @@ const SEGURANCA = {
   "X-Frame-Options": "DENY",
   "Content-Security-Policy": `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'${API_CONTAS ? " " + API_CONTAS : ""}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
 };
+// Fundo com foto: só aceita o mosaico que o próprio assistente monta (app/src/lib/mosaico.ts). O <svg> e cada <rect>
+// têm exatamente estes atributos, nesta ordem; qualquer outro (onload, href, style...) é recusado.
+const NUM = String.raw`\d{1,5}(?:\.\d{1,20})?`;
+const SVG_TOPO = /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[\d. ]{1,40}"(?: preserveAspectRatio="[A-Za-z ]{1,30}")?>/;
+const SVG_RET = new RegExp(String.raw`\s*<rect x="${NUM}" y="${NUM}" width="${NUM}" height="${NUM}" fill="#[0-9a-fA-F]{6}"\/>`, "y");
+function mosaicoValido(svg) {
+  if (typeof svg !== "string" || svg.length > 131000) return false;
+  const topo = SVG_TOPO.exec(svg);
+  if (!topo) return false;
+  let i = topo[0].length, n = 0;
+  for (;;) { SVG_RET.lastIndex = i; if (!SVG_RET.exec(svg)) break; i = SVG_RET.lastIndex; n++; }
+  return n > 0 && /^\s*<\/svg>\s*$/.test(svg.slice(i));
+}
+
 function servir(res, arquivo) {
   res.writeHead(200, { "Content-Type": TIPOS[extname(arquivo)] || "application/octet-stream", "Cache-Control": "no-store", ...SEGURANCA });
   res.end(readFileSync(arquivo));
@@ -203,7 +223,8 @@ async function executarItem(id) {
     if (p.tipo !== "cmd" || !p.comando) continue;
     const r = await rodar(p.comando);
     resultados.push({ comando: p.comando, ...r });
-    try { appendFileSync(join(saida, "execucao.log"), `[${new Date().toISOString()}] ${id} · código ${r.codigo}\n$ ${p.comando}\n${r.saida}\n\n`); } catch { /* log é só ajuda */ }
+    const comChave = item.passos.some((q) => q.tipo === "segredo");
+    try { appendFileSync(join(saida, "execucao.log"), `[${new Date().toISOString()}] ${id} · código ${r.codigo}\n$ ${p.comando}\n${comChave ? "(saída omitida: este item usa uma chave)" : r.saida}\n\n`); } catch { /* log é só ajuda */ }
     // "já instalado / já existe" não é erro para a pessoa
     if (r.codigo !== 0 && !/already|exists|já (está|existe)|já instalad|pacote existente|nenhuma atualiza|no (available|applicable) upgrade/i.test(r.saida)) return { ok: false, resultados };
   }
@@ -213,8 +234,7 @@ async function executarItem(id) {
 
 function salvarSegredo(nome, valor) {
   return new Promise((ok) => {
-    if (!NOME_VALIDO.test(nome)) return ok({ ok: false });
-    process.env[nome] = valor;
+    if (!NOME_VALIDO.test(nome) || /[\r\n\0]/.test(valor)) return ok({ ok: false });
     if (!win) {
       try {
         mkdirSync(join(homedir(), ".config", "spark"), { recursive: true });
@@ -222,6 +242,7 @@ function salvarSegredo(nome, valor) {
         atual.push(`export ${nome}='${valor.replace(/'/g, "'\\''")}'`);
         writeFileSync(ARQ_SEGREDOS, atual.join("\n") + "\n", { mode: 0o600 });
         chmodSync(ARQ_SEGREDOS, 0o600);
+        process.env[nome] = valor; // só depois de gravar: a instalação desta sessão e a próxima abertura veem o mesmo
         const linha = '[ -f "$HOME/.config/spark/segredos.sh" ] && . "$HOME/.config/spark/segredos.sh"';
         for (const rc of [".zshrc", ".bash_profile"]) {
           const arq = join(homedir(), rc);
@@ -239,7 +260,8 @@ function salvarSegredo(nome, valor) {
     const p = spawn("powershell.exe", ["-NoProfile", "-Command", "[Environment]::SetEnvironmentVariable($env:BOOST_NOME, $env:BOOST_VALOR, 'User')"], {
       env: { ...process.env, BOOST_NOME: nome, BOOST_VALOR: valor }, windowsHide: true,
     });
-    p.on("close", (c) => ok({ ok: c === 0 }));
+    p.on("close", (c) => { if (c === 0) process.env[nome] = valor; ok({ ok: c === 0 }); });
+    p.on("error", () => ok({ ok: false }));
   });
 }
 
@@ -286,7 +308,7 @@ ${extra}` : ""}`;
 function perguntarAoClaude(pergunta, historico, extra) {
   return new Promise((ok) => {
     const sistema = join(saida, "suporte-sistema.md");
-    if (!existsSync(saida)) mkdirSync(saida, { recursive: true });
+    if (!existsSync(saida)) mkdirSync(saida, { recursive: true, mode: 0o700 });
     writeFileSync(sistema, SUPORTE + contextoDoPlano(extra));
     const conversa = historico.map((m) => `${m.quem === "eu" ? "Pessoa" : "Suporte"}: ${m.texto}`).join("\n");
     const entrada = `${conversa ? `Conversa até aqui:
@@ -308,7 +330,7 @@ ${conversa}
 
 // Observações que a pessoa escreve nos cartões: ficam num arquivo da sessão (para o consultor ler depois).
 function salvarObservacoes(obs) {
-  if (!existsSync(saida)) mkdirSync(saida, { recursive: true });
+  if (!existsSync(saida)) mkdirSync(saida, { recursive: true, mode: 0o700 });
   const nomes = Object.fromEntries((plano?.itens ?? []).map((i) => [i.id, i.nome]));
   const linhas = Object.entries(obs).filter(([, t]) => String(t).trim()).map(([id, t]) => `## ${nomes[id] ?? id}
 
@@ -326,13 +348,28 @@ function autorizado(req) {
   return t.length === certo.length && timingSafeEqual(t, certo);
 }
 // Só aceita pedidos endereçados a este computador: bloqueia sites que tentam se passar por "localhost" (DNS rebinding).
+// Um POST de outro site traz o Origin dele; e só JSON (um formulário ou um text/plain de outra página não passa).
+function origemValida(req) {
+  const o = req.headers.origin;
+  if (o === undefined) return true; // curl e o próprio Node não mandam Origin
+  const p = servidor.address()?.port;
+  return o === `http://127.0.0.1:${p}` || o === `http://localhost:${p}`;
+}
+const ehJson = (req) => String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json");
 function hostValido(req) {
   const h = String(req.headers.host ?? "").toLowerCase();
   const p = servidor.address()?.port;
   return h === `127.0.0.1:${p}` || h === `localhost:${p}`;
 }
 
-const servidor = createServer(async (req, res) => {
+// Um pedido malformado (%E0 no caminho, corpo que não é objeto) responde erro em vez de derrubar o assistente.
+const servidor = createServer((req, res) => {
+  atender(req, res).catch(() => {
+    try { if (!res.headersSent) json(res, 400, { erro: "pedido inválido" }); else res.end(); } catch { /* conexão já fechou */ }
+  });
+});
+
+async function atender(req, res) {
   if (!hostValido(req)) { res.writeHead(421); return res.end(); }
   const url = new URL(req.url, "http://127.0.0.1");
   // Dados pessoais (respostas, ambiente, plano) só com o código secreto desta execução.
@@ -340,16 +377,21 @@ const servidor = createServer(async (req, res) => {
   if (req.method === "GET" && PROTEGIDOS.includes(url.pathname) && !autorizado(req)) return json(res, 403, { erro: "código inválido" });
 
   if (req.method === "POST") {
-    if (!autorizado(req) && (modoInstalar || url.pathname !== "/confirmar")) return json(res, 403, { erro: "código inválido" });
-    // /ajuda e /observacoes também exigem o código, em qualquer modo (a regra acima já cobre: só /confirmar escapa fora do modo instalação).
+    // Todo POST exige o código desta execução, vem da própria página e é JSON (as duas páginas mandam o código).
+    if (!autorizado(req) || !origemValida(req)) return json(res, 403, { erro: "código inválido" });
+    if (!ehJson(req)) return json(res, 415, { erro: "só JSON" });
     let corpo;
     try { corpo = await lerCorpo(req); } catch { return json(res, 400, { erro: "json inválido" }); }
+    if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return json(res, 400, { erro: "json inválido" });
 
     if (url.pathname === "/confirmar") {
-      if (!existsSync(saida)) mkdirSync(saida, { recursive: true });
+      if (!existsSync(saida)) mkdirSync(saida, { recursive: true, mode: 0o700 });
       // O acesso da conta só serve para conferir o plano: não vai para o arquivo.
-      const acesso = corpo?.acesso;
-      if (corpo && typeof corpo === "object") delete corpo.acesso;
+      const acesso = corpo.acesso;
+      delete corpo.acesso;
+      corpo.sistema = SISTEMA;
+      if (!Array.isArray(corpo.selecao)) corpo.selecao = [];
+      if (!corpo.respostas || typeof corpo.respostas !== "object" || Array.isArray(corpo.respostas)) corpo.respostas = {};
       corpo.plano = await planoDaConta(acesso);
       if (corpo.plano === "gratis") soGratis(corpo);
       // Fundo com foto: o navegador manda o mosaico; só aceita SVG feito de retângulos, e grava fora da seleção.
@@ -357,7 +399,7 @@ const servidor = createServer(async (req, res) => {
       if (apr && typeof apr.fotoSvg === "string") {
         const svg = apr.fotoSvg;
         delete apr.fotoSvg;
-        if (svg.length < 131000 && /^<svg [^>]*>(\s*<rect [^<>]*\/>)+\s*<\/svg>\s*$/.test(svg)) {
+        if (mosaicoValido(svg)) {
           const pastaSpark = join(homedir(), "Spark");
           if (!existsSync(pastaSpark)) mkdirSync(pastaSpark, { recursive: true });
           writeFileSync(join(pastaSpark, "fundo.svg"), svg);
@@ -388,6 +430,7 @@ const servidor = createServer(async (req, res) => {
       const nome = String(corpo.nome ?? ""), valor = String(corpo.valor ?? "");
       if (!variavelPermitida(nome)) return json(res, 400, { erro: "variável fora do catálogo" });
       if (!valor.trim() || valor.length > 4096) return json(res, 400, { erro: "valor vazio" });
+      if (/[\r\n\0]/.test(valor.trim())) return json(res, 400, { erro: "a chave tem uma quebra de linha: copie só ela" });
       return json(res, 200, await salvarSegredo(nome, valor.trim()));
     }
     if (!modoInstalar || !plano) return json(res, 404, {});
@@ -428,7 +471,7 @@ const servidor = createServer(async (req, res) => {
   if (url.pathname === "/segredos") return json(res, 200, segredosSalvos(VARIAVEIS_CATALOGO));
   if (url.pathname === "/config.json") return json(res, 200, CONTAS.config);
   if (url.pathname === "/plano") {
-    if (!plano) return json(res, 404, {});
+    if (!plano) return json(res, 200, { itens: null }); // ainda não confirmou (a página pergunta ao abrir: sem erro no console)
     const segredos = Object.fromEntries([...variaveisDoPlano()].map((v) => [v, segredoSalvo(v)]));
     return json(res, 200, { ...plano, claudeMd, segredos });
   }
@@ -437,9 +480,19 @@ const servidor = createServer(async (req, res) => {
   const arq = join(raiz, rel);
   if (!PERMITIDOS.includes(pasta) || !arq.startsWith(raiz) || !existsSync(arq)) { res.writeHead(404); return res.end(); }
   servir(res, arq);
-});
+}
 
-servidor.listen(porta, "127.0.0.1", () => {
+// Porta padrão ocupada (outro assistente aberto, outro programa): usa uma livre.
+servidor.on("error", (e) => {
+  if (e.code === "EADDRINUSE" && portaPedida === undefined && servidor.tentouPadrao !== true) {
+    servidor.tentouPadrao = true;
+    return servidor.listen(0, "127.0.0.1");
+  }
+  console.error(`ERRO ${e.message}`);
+  process.exit(1);
+});
+servidor.listen(porta, "127.0.0.1");
+servidor.on("listening", () => {
   const endereco = `http://127.0.0.1:${servidor.address().port}/?t=${TOKEN}`;
   console.log(`ASSISTENTE ${endereco}`);
   if (!args.includes("--sem-abrir")) {

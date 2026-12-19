@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Info, Lock, Package, Search, SlidersHorizontal, ThumbsDown, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Info, Lock, Package, RefreshCw, Search, SlidersHorizontal, ThumbsDown, X } from "lucide-react"
 import { usePlano } from "@/lib/planos"
 import { SeloPro } from "./Pro"
 import { Badge } from "@/components/ui/badge"
@@ -45,6 +45,7 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
   const [nivelMax, setNivelMax] = useState(3)
   const [esconderSelecionados, setEsconderSelecionados] = useState(false)
   const [atual, setAtual] = useState(0)
+  const [rodada, setRodada] = useState(0)
 
   const naoCurti = useMemo(() => new Set(escolhas.filter((e) => !e.quer).map((e) => e.id)), [escolhas])
   const af = useMemo(() => afinidades(itens, escolhas), [itens, escolhas])
@@ -52,7 +53,12 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
   const melhor = useMemo(() => Math.max(1, ...Object.values(notas)), [notas])
   const categorias = useMemo(() => [...new Set(itens.map((a) => a.item.categoria))].sort(), [itens])
 
-  const filtrados = useMemo(() => {
+  // O baralho: a ordem dos cartões fica parada enquanto a pessoa escolhe. Antes, cada Spark ou "não curti" fazia o
+  // vibed reordenar tudo, e o carrossel caía num cartão que já tinha passado (ou trazia de volta o que acabou de escolher).
+  // A ordem só muda quando um filtro ou a ordenação muda, ou quando a pessoa pede para reordenar.
+  const chaveDoBaralho = JSON.stringify([busca.trim().toLowerCase(), [...cats].sort(), [...tipos].sort(), origem, soGratis, nivelMax, ordem, esconderSelecionados, itens.length, rodada])
+  const [baralho, setBaralho] = useState<{ chave: string; ids: string[]; aprendidas: number } | null>(null)
+  const montar = () => {
     const q = busca.trim().toLowerCase()
     const lista = itens.filter((a) => {
       const it = a.item
@@ -73,19 +79,33 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
       leves: (a) => a.item.tokens_fixos ?? 0,
       gratis: (a) => (a.item.custo?.mensal_brl ?? 0) * 100 - notas[a.item.id],
     }
-    return lista.sort((a, b) => chave[ordem](a) - chave[ordem](b))
-  }, [itens, busca, cats, tipos, origem, soGratis, nivelMax, esconderSelecionados, selecao, naoCurti, ordem, notas])
+    return lista.sort((a, b) => chave[ordem](a) - chave[ordem](b)).map((a) => a.item.id)
+  }
+  // Estado derivado, acertado durante a renderização (o jeito que o React recomenda, sem um efeito a mais).
+  const ids = baralho?.chave === chaveDoBaralho ? baralho.ids : montar()
+  if (baralho?.chave !== chaveDoBaralho) {
+    setBaralho({ chave: chaveDoBaralho, ids, aprendidas: escolhas.length })
+    setAtual(0)
+  }
+  const porId = useMemo(() => new Map(itens.map((a) => [a.item.id, a])), [itens])
+  // O que sai do baralho sai na hora (não curti, ou escolhido com "esconder" ligado) e o próximo toma o lugar dele.
+  const filtrados = ids
+    .filter((id) => !naoCurti.has(id) && !(esconderSelecionados && selecao.has(id)))
+    .map((id) => porId.get(id))
+    .filter((a): a is Avaliado => !!a)
+  const vibedAprendeu = ordem === "vibed" && !!baralho && escolhas.length !== baralho.aprendidas
 
   const total = filtrados.length
   const idx = total ? Math.min(atual, total - 1) : 0
   const ir = (n: number) => { if (total) setAtual(((n % total) + total) % total) }
-  useEffect(() => setAtual(0), [busca, cats, tipos, origem, soGratis, nivelMax, ordem, esconderSelecionados])
 
   // Setas do teclado giram o carrossel (fora de campos de texto).
   const irRef = useRef(ir)
-  irRef.current = ir
   const idxRef = useRef(idx)
-  idxRef.current = idx
+  useEffect(() => {
+    irRef.current = ir
+    idxRef.current = idx
+  })
   useEffect(() => {
     const tecla = (ev: KeyboardEvent) => {
       if ((ev.target as HTMLElement)?.tagName === "INPUT") return
@@ -96,20 +116,22 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
     return () => window.removeEventListener("keydown", tecla)
   }, [])
 
-  const extras = escolhas.filter((e) => e.quer && selecao.has(e.id)).map((e) => itens.find((a) => a.item.id === e.id)).filter(Boolean) as Avaliado[]
+  const extras = escolhas.filter((e) => e.quer && selecao.has(e.id)).map((e) => porId.get(e.id)).filter((a): a is Avaliado => !!a)
   const daRecomendacao = selecao.size - extras.length
 
-  function adicionar(id: string) {
+  /** Põe ou tira da seleção. Devolve true quando o item entrou. */
+  function adicionar(id: string): boolean {
     if (selecao.has(id)) {
       alternar(id)
       setEscolhas((l) => l.filter((e) => e.id !== id))
-    } else {
-      alternar(id)
-      // Item do Pro no plano grátis: o App avisa e não marca; o vibed não conta como escolha.
-      const a = itens.find((x) => x.item.id === id)
-      if (a && plano.bloqueadoItem(a.item)) return
-      setEscolhas((l) => [...l.filter((e) => e.id !== id), { id, quer: true }])
+      return false
     }
+    alternar(id)
+    // Item do Pro no plano grátis: o App avisa e não marca; o vibed não conta como escolha.
+    const a = porId.get(id)
+    if (a && plano.bloqueadoItem(a.item)) return false
+    setEscolhas((l) => [...l.filter((e) => e.id !== id), { id, quer: true }])
+    return true
   }
   const dispensar = (id: string) => setEscolhas((l) => [...l.filter((e) => e.id !== id), { id, quer: false }])
   const alternarEm = (s: Set<string>, set: (x: Set<string>) => void, v: string) => { const n = new Set(s); if (n.has(v)) n.delete(v); else n.add(v); set(n) }
@@ -154,7 +176,14 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
       {/* carrossel: o do meio em destaque, os dos lados menores e apagados */}
       <section className="flex min-h-0 flex-col gap-3">
         <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-          <span>{total} itens{filtrosAtivos ? " com estes filtros" : " no catálogo"}</span>
+          <span className="flex items-center gap-2">
+            {total} itens{filtrosAtivos ? " com estes filtros" : " no catálogo"}
+            {vibedAprendeu && (
+              <button type="button" onClick={() => setRodada((r) => r + 1)} className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-2 py-0.5 text-xs text-primary transition-colors hover:bg-primary/10" title="O vibed aprendeu com as suas escolhas: põe primeiro o que mais combina com você agora">
+                <RefreshCw className="size-3" /> Reordenar pelo vibed
+              </button>
+            )}
+          </span>
           <Ajuda titulo="Vibed e Spark score">
             <b>Vibed</b> é o quanto o item combina com você: começa pelas suas respostas e aprende com cada item que você adiciona ou dispensa. O <b>Spark score</b> é a nota geral do item, igual para todo mundo: oficial, grátis, fácil de instalar e leve no seu limite sobem a nota.
           </Ajuda>
@@ -185,7 +214,7 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
                     aria-hidden={lado !== 0}>
                     <div className={cn(lado !== 0 && "pointer-events-none cursor-pointer select-none")}>
                       <Cartao a={a} destaque={lado === 0} vibe={vibed(notas[a.item.id], melhor)} on={selecao.has(a.item.id)}
-                        adicionar={() => { const entra = !selecao.has(a.item.id); adicionar(a.item.id); if (entra) window.setTimeout(() => ir(idxRef.current + 1), 650) }}
+                        adicionar={() => { if (adicionar(a.item.id) && !esconderSelecionados) window.setTimeout(() => irRef.current(idxRef.current + 1), 650) }}
                         dispensar={() => dispensar(a.item.id)} detalhes={() => detalhes(a)} />
                     </div>
                   </motion.div>
@@ -219,7 +248,7 @@ export function Personalizacao({ itens, selecao, alternar, escolhas, setEscolhas
           <span className="flex items-center gap-2 font-medium"><Package className="size-4 text-primary" /> Seu inventário</span>
           <Badge variant="secondary" className="tabular-nums">{selecao.size}</Badge>
         </div>
-        <p className="text-xs text-muted-foreground">{daRecomendacao} da sua recomendação{extras.length ? ` + ${extras.length} extras que você escolheu` : ""}.</p>
+        <p className="text-xs text-muted-foreground">{daRecomendacao} da sua recomendação{extras.length ? ` + ${extras.length} ${extras.length === 1 ? "extra que você escolheu" : "extras que você escolheu"}` : ""}.</p>
         <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
           <AnimatePresence initial={false}>
             {extras.map((a) => {

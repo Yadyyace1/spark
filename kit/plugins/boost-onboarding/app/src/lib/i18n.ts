@@ -44,6 +44,18 @@ export async function carregarTraducao(id: Idioma): Promise<Traducao | null> {
 }
 
 /** Troca os textos dos dados pela tradução (mantém o original quando falta uma chave). */
+/** Nome traduzido → nome original da categoria: os ícones e os grupos continuam achando a categoria em outro idioma. */
+export const categoriaOriginal: Record<string, string> = {}
+
+// Uma tradução só por categoria (a de cada item podia variar: "Sales & support" e "Sales and support"),
+// senão a mesma categoria virava dois grupos e dois filtros.
+function rotulosDeCategoria(pares: [string, string | undefined][]) {
+  const rotulo: Record<string, string> = {}
+  for (const [orig, trad] of pares) if (trad && !rotulo[orig]) rotulo[orig] = trad
+  for (const [orig, trad] of Object.entries(rotulo)) categoriaOriginal[trad] = orig
+  return rotulo
+}
+
 export function traduzirDados(t: Traducao | null, d: { perguntas: Perguntas; catalogo: Catalogo; skills: Skill[]; temas: TemaPreview[]; marca: Marca }) {
   if (!t) return d
   const x = (k: string, v?: string) => t.dados[k] ?? v
@@ -57,15 +69,17 @@ export function traduzirDados(t: Traducao | null, d: { perguntas: Perguntas; cat
       })),
     })),
   }
+  const catItem = rotulosDeCategoria(d.catalogo.itens.map((it) => [it.categoria, x(`item.${it.id}.categoria`)]))
+  const catSkill = rotulosDeCategoria(d.skills.map((s) => [s.categoria, x(`skill.${s.id}.categoria`)]))
   const catalogo: Catalogo = {
     ...d.catalogo,
     itens: d.catalogo.itens.map((it) => ({
-      ...it, resumo: x(`item.${it.id}.resumo`, it.resumo)!, aviso: x(`item.${it.id}.aviso`, it.aviso), categoria: x(`item.${it.id}.categoria`, it.categoria)!,
+      ...it, resumo: x(`item.${it.id}.resumo`, it.resumo)!, aviso: x(`item.${it.id}.aviso`, it.aviso), categoria: catItem[it.categoria] ?? it.categoria,
       custo: it.custo ? { ...it.custo, nota: x(`item.${it.id}.custo`, it.custo.nota) } : it.custo,
       passos: it.passos?.map((p, i) => ({ ...p, texto: x(`item.${it.id}.passo.${i}`, p.texto) })),
     })),
   }
-  const skills = d.skills.map((s) => ({ ...s, nome: x(`skill.${s.id}.nome`, s.nome)!, resumo: x(`skill.${s.id}.resumo`, s.resumo)!, categoria: x(`skill.${s.id}.categoria`, s.categoria)! }))
+  const skills = d.skills.map((s) => ({ ...s, nome: x(`skill.${s.id}.nome`, s.nome)!, resumo: x(`skill.${s.id}.resumo`, s.resumo)!, categoria: catSkill[s.categoria] ?? s.categoria }))
   const temas = d.temas.map((tm) => ({ ...tm, nome: x(`tema.${tm.id}.nome`, tm.nome)!, descricao: x(`tema.${tm.id}.descricao`, tm.descricao)! }))
   const marca = { ...d.marca, subtitulo: x("marca.subtitulo", d.marca.subtitulo)!, rodape: x("marca.rodape", d.marca.rodape) }
   return { perguntas, catalogo, skills, temas, marca }

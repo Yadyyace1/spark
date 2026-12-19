@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { calcular } from "../assistente/recomendar.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pasta = process.argv[2];
@@ -13,13 +14,21 @@ const catalogo = ler(join(raiz, "dados", "catalogo.json"));
 const perguntas = ler(join(raiz, "dados", "perguntas.json"));
 const sel = ler(join(pasta, "selecao.json"));
 const amb = existsSync(join(pasta, "ambiente.json")) ? ler(join(pasta, "ambiente.json")) : {};
-const so = sel.sistema || amb.sistema || "win";
+// O sistema decide o escape de cada comando: só aceita um dos três (o servidor já troca pelo sistema real).
+const SISTEMAS = ["win", "mac", "linux"];
+const so = [sel.sistema, amb.sistema].find((s) => SISTEMAS.includes(s)) || "win";
+// Comando do passo para este sistema. Linux usa o do Mac (o catálogo só tem win e mac); nunca um do Windows fora dele.
+const comandoDoSistema = (p) => (so === "win" ? p.win : p[so] || p.mac) || null;
 const porId = Object.fromEntries(catalogo.itens.map((i) => [i.id, i]));
 
 // Ordem: requisitos → instaláveis por comando → itens com segredo/login → passos manuais/conectores.
 const ORDEM = { requisito: 0, plugin: 1, mcp: 1, cli: 1, app: 1, conector: 3, nativo: 4 };
 const peso = (it) => (ORDEM[it.tipo] ?? 2) + ((it.passos || []).some((p) => p.tipo === "segredo") ? 1.5 : 0);
-const ids = [...new Set([...(sel.requisitos || []), ...sel.selecao])].filter((id) => porId[id]);
+// Requisitos recalculados aqui a partir da seleção (e não os que a página mandou): no plano grátis a seleção
+// perde itens do Pro, e os programas base deles não podem ficar no plano.
+const selecao = (Array.isArray(sel.selecao) ? sel.selecao : []).map(String);
+const requisitos = calcular(selecao, catalogo, amb).requisitos;
+const ids = [...new Set([...requisitos, ...selecao])].filter((id) => porId[id]);
 const itens = ids.map((id) => porId[id]).sort((a, b) => peso(a) - peso(b));
 const desligados = new Set(sel.desligados || []);
 
@@ -42,8 +51,12 @@ const VAR_REF = /\$\{[A-Z][A-Z0-9_]*\}/;
 const expandirNaHora = (cmd) => cmd.replace(/'([^']*)'/g, (inteiro, dentro) => (!VAR_REF.test(dentro) ? inteiro
   : `"${dentro.replace(/[\\"`]/g, "\\$&").replace(/\$(?!\{[A-Z][A-Z0-9_]*\})/g, "\\$")}"`));
 
+// Um comando que usa uma chave carrega antes o arquivo de chaves: no fluxo da skill, o shell do Claude
+// pode ter aberto antes de o assistente salvar a chave, e o MCP ficaria gravado com ela vazia.
+const comChaves = (cmd) => (VAR_REF.test(cmd) ? `[ -f "$HOME/.config/spark/segredos.sh" ] && . "$HOME/.config/spark/segredos.sh"; ${cmd}` : cmd);
+
 const OFICIAL = "claude plugin marketplace add anthropics/claude-plugins-official";
-const usaOficial = (it) => (it.passos || []).some((p) => (p[so] || p.win || "").includes("@claude-plugins-official"));
+const usaOficial = (it) => (it.passos || []).some((p) => (comandoDoSistema(p) || "").includes("@claude-plugins-official"));
 const precisaOficial = !jaRegistrados.has("claude-plugins-official");
 let oficialGarantido = false;
 
@@ -52,8 +65,8 @@ const plano = itens.map((it, n) => ({
   desligar_depois: desligados.has(it.id) && it.tipo === "plugin" ? `claude plugin disable ${it.detectar?.plugin || it.id}` : null,
   aviso: it.aviso || null, conferir: !!it.verificar,
   passos: (it.passos || [])
-    .map((p) => ({ tipo: p.tipo, comando: p[so] || p.win || null, texto: p.texto || null, variavel: p.var || null, nota: p.nota || null }))
-    .map((p) => (so !== "win" && p.comando ? { ...p, comando: expandirNaHora(p.comando) } : p))
+    .map((p) => ({ tipo: p.tipo, comando: comandoDoSistema(p), texto: p.texto || null, variavel: p.var || null, nota: p.nota || null }))
+    .map((p) => (so !== "win" && p.comando ? { ...p, comando: comChaves(expandirNaHora(p.comando)) } : p))
     .filter((p) => !(p.tipo === "cmd" && pularPasso(p.comando))),
 }));
 for (const p of plano) {
@@ -63,7 +76,10 @@ for (const p of plano) {
 }
 
 // Aparência escolhida no assistente: configura o tema e o painel logo depois de instalar.
-const r = sel.respostas || {};
+const r = sel.respostas && typeof sel.respostas === "object" ? sel.respostas : {};
+// Texto livre que entra no CLAUDE.md: uma linha só, sem marcação, com tamanho limitado.
+const linha = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/[#<>`]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
+const nome = linha(r.nome, 60), objetivo = linha(r.objetivo, 300);
 const ap = r.aparencia || {};
 function configurar(plugin, valores) {
   const json = JSON.stringify(valores);
@@ -72,12 +88,15 @@ function configurar(plugin, valores) {
     : `printf '%s' '${json.replace(/'/g, "'\\''")}' | claude plugin configure ${plugin} --values-stdin`;
   return { tipo: "cmd", comando, texto: null, variavel: null, nota: "grava as escolhas da etapa Aparência" };
 }
+// Ícone do app (só no Windows): precisa ser um dos que o Spark tem; "original" não mexe em nada.
+const icones = existsSync(join(raiz, "dados", "icones.json")) ? ler(join(raiz, "dados", "icones.json")).icones : [];
+const icone = so === "win" ? icones.find((i) => i.id === ap.icone) : undefined;
 for (const p of plano) {
-  if (p.id === "boost-temas" && ap.tema) {
+  if (p.id === "boost-temas" && (ap.tema || icone)) {
     const fundo = ["tema", "cor", "degrade", "foto", "nenhum"].includes(ap.fundo) ? ap.fundo : "tema";
     const hex = (c) => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : null);
     p.passos.push(configurar("boost-temas@claude-boost", {
-      tema: ap.tema, cenario: ap.cenario !== false,
+      tema: ap.tema || "nenhum", icone: icone?.id ?? "original", cenario: ap.cenario !== false,
       fundo: fundo === "foto" && !ap.fotoArquivo ? "tema" : fundo,
       cor: hex(ap.cor) ?? "#141210",
       degrade: (ap.degrade || []).map(hex).filter(Boolean).join(",") || "#1b1036,#0b1f3a",
@@ -87,12 +106,23 @@ for (const p of plano) {
   }
   if (p.id === "boost-painel") {
     p.passos.push(configurar("boost-painel@claude-boost", {
-      nome: typeof r.nome === "string" ? r.nome : "",
+      nome,
       abrir: ap.abrirPainel === true,
       inicio: ap.inicio !== false,
       atalhos: (ap.atalhos || []).join("|") || undefined,
     }));
   }
+}
+// O ícone já aparece durante a instalação. Se o script não estiver ao lado (kit instalado de outro jeito),
+// o boost-temas troca sozinho quando a primeira conversa começar, porque a opção ficou gravada acima.
+const scriptIcone = join(raiz, "..", "boost-temas", "icones", "icone.ps1");
+if (icone && existsSync(scriptIcone) && plano.some((p) => p.id === "boost-temas")) {
+  plano.push({
+    ordem: plano.length + 1, id: "icone-claude", nome: `Ícone do Claude: ${icone.nome}`, tipo: "aparencia",
+    resumo: "Troca o ícone do Claude na barra de tarefas e cria um atalho com ele na Área de Trabalho. O app em si não é modificado.",
+    desligar_depois: null, aviso: null, conferir: false,
+    passos: [{ tipo: "cmd", comando: `powershell -NoProfile -ExecutionPolicy Bypass -File '${scriptIcone.replace(/'/g, "''")}' ${icone.id}`, texto: null, variavel: null, nota: "para desfazer: /icone original" }],
+  });
 }
 // Skills escolhidas na etapa Skills: copiadas do plugin boost-criacao para ~/.claude/skills.
 const indiceSkills = existsSync(join(raiz, "dados", "skills.json")) ? ler(join(raiz, "dados", "skills.json")).skills.map((s) => s.id) : [];
@@ -122,8 +152,8 @@ const rotulos = (qid) => {
   return [];
 };
 
-let md = `# Plano de instalação${r.nome ? ` de ${r.nome}` : ""}\n\nSistema: **${so === "win" ? "Windows" : so === "mac" ? "macOS" : "Linux"}** · ${plano.length} itens · custo extra estimado **R$ ${sel.totais?.mensal_brl ?? 0}/mês** · peso **${sel.totais?.tokens_fixos ?? 0}** tokens por sessão (limite escolhido: ${sel.teto_tokens}).\n\n`;
-md += `Regras: confirmar com a pessoa antes de cada item; **segredo nunca passa pelo chat** (a pessoa cola a chave no próprio terminal); no Windows, comandos \`claude mcp add\` sempre pelo PowerShell.\n\n`;
+let md = `# Plano de instalação${nome ? ` de ${nome}` : ""}\n\nSistema: **${so === "win" ? "Windows" : so === "mac" ? "macOS" : "Linux"}** · ${plano.length} itens · custo extra estimado **R$ ${sel.totais?.mensal_brl ?? 0}/mês** · peso **${sel.totais?.tokens_fixos ?? 0}** tokens por sessão (limite escolhido: ${sel.teto_tokens}).\n\n`;
+md += `Regras: confirmar com a pessoa antes de cada item; **segredo nunca passa pelo chat** (a pessoa cola a chave no próprio terminal); no Windows, rodar **todos** os comandos pelo PowerShell (eles usam a sintaxe dele), nunca pelo Git Bash.\n\n`;
 for (const p of plano) {
   md += `## ${p.ordem}. ${p.nome}\n${p.resumo}\n\n`;
   for (const s of p.passos) {
@@ -140,12 +170,14 @@ for (const p of plano) {
 writeFileSync(join(pasta, "plano.md"), md);
 
 const areas = rotulos("area"), tarefas = rotulos("tarefas"), ferramentas = rotulos("ferramentas");
-const instalados = plano.filter((p) => p.tipo !== "requisito").map((p) => p.nome);
+const instalados = plano.filter((p) => p.tipo !== "requisito" && p.tipo !== "aparencia").map((p) => p.nome);
 let cm = `# Sobre mim\n\n`;
-const IDIOMA = { pt: "português do Brasil", en: "inglês", es: "espanhol" };
-if (r.nome) cm += `- Me chame de **${r.nome}**.\n`;
-cm += `- Responda em ${IDIOMA[r.idioma] || IDIOMA.pt}.\n`;
-if (r.objetivo) cm += `- Meu objetivo para os próximos 30 dias: ${r.objetivo}. Quando fizer sentido, sugira passos que me aproximem dele.\n`;
+const IDIOMA = { pt: "português do Brasil", en: "inglês", es: "espanhol", fr: "francês", de: "alemão", it: "italiano", ja: "japonês", zh: "chinês", ko: "coreano", ru: "russo" };
+// Sem a pergunta de idioma (duração Rápida), vale o idioma em que a pessoa usou o assistente.
+const idioma = IDIOMA[r.idioma] ? r.idioma : IDIOMA[sel.idioma_tela] ? sel.idioma_tela : "pt";
+if (nome) cm += `- Me chame de **${nome}**.\n`;
+cm += `- Responda em ${IDIOMA[idioma]}.\n`;
+if (objetivo) cm += `- Meu objetivo para os próximos 30 dias: ${objetivo}. Quando fizer sentido, sugira passos que me aproximem dele.\n`;
 const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join("; ")}; e ${l.at(-1)}` : l[0]);
 if (areas.length) cm += `- Trabalho com: ${juntar(areas).toLowerCase()}.\n`;
 if (tarefas.length) cm += `- O que mais peço: ${tarefas.join(", ").toLowerCase()}.\n`;

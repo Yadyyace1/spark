@@ -7,6 +7,7 @@ import {
   Triangle, Tv, User, UserRound, Users, Video, Wallet, Workflow, Wrench, Zap, Briefcase, HardDriveDownload,
   Store, Headset, HeartPulse, Presentation, Music, Cpu, Leaf, Home, Dumbbell, Sparkle, UtensilsCrossed, Ruler, Calculator, Plane, type LucideIcon,
 } from "lucide-react"
+import { categoriaOriginal } from "./i18n"
 
 // Ícone de cada opção: primeiro "pergunta:valor" (quando o mesmo valor aparece em perguntas diferentes), depois só o valor.
 const ICONES: Record<string, LucideIcon> = {
@@ -53,4 +54,4 @@ export const ICONE_CATEGORIA: Record<string, LucideIcon> = {
   "Música e áudio": Music, "Arquitetura e 3D": Ruler,
 }
 
-export const iconeCategoria = (c: string): LucideIcon => ICONE_CATEGORIA[c] ?? BookOpen
+export const iconeCategoria = (c: string): LucideIcon => ICONE_CATEGORIA[c] ?? ICONE_CATEGORIA[categoriaOriginal[c]] ?? BookOpen

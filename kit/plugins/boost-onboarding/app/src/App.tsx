@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, ClipboardCheck, Loader2, Clock, Moon, Palette, Rocket, RotateCcw, SlidersHorizontal, Sparkles, Sun, Wand2 } from "lucide-react"
 import { Tabs as AbasPrimitivas } from "radix-ui"
 import { toast } from "sonner"
@@ -18,7 +18,7 @@ import { Resumo } from "@/components/Resumo"
 import { Revisao } from "@/components/Revisao"
 import { Personalizacao } from "@/components/Personalizacao"
 import { Skills, skillsRecomendadas } from "@/components/Skills"
-import { Aparencia, APARENCIA_PADRAO, sugestoesDeAtalho, type EscolhaAparencia, type TemaPreview } from "@/components/Aparencia"
+import { Aparencia, APARENCIA_PADRAO, sugestoesDeAtalho, type EscolhaAparencia, type IconeClaude, type TemaPreview } from "@/components/Aparencia"
 import { GanhosPorCategoria, PerfilResumo } from "@/components/Visuais"
 import { Instalacao } from "@/components/Instalacao"
 import { postar } from "@/lib/api"
@@ -37,11 +37,12 @@ import { PlanoContexto, criarEstado, lerPlano, type EstadoPlano, type RegrasPlan
 import { SeloPlano, avisarPro } from "@/components/Pro"
 import { Comeco } from "@/components/Comeco"
 import { DURACOES, OBRIGATORIAS, ehDuracao, etapasDa, type Duracao } from "@/lib/duracao"
+import { idiomaAtual } from "@/lib/i18n"
 
 const MEMORIA = "boost-onboarding-v2"
 const vazia = (r: Respostas[string]) => r == null || r === "" || (Array.isArray(r) && !r.length)
 
-type Dados = { catalogo: Catalogo; perguntas: Perguntas; marca: Marca; ambiente: Ambiente; temas: TemaPreview[]; skills: Skill[] }
+type Dados = { catalogo: Catalogo; perguntas: Perguntas; marca: Marca; ambiente: Ambiente; temas: TemaPreview[]; icones: IconeClaude[]; skills: Skill[] }
 
 export default function App() {
   const [dados, setDados] = useState<Dados | null>(null)
@@ -56,6 +57,8 @@ export default function App() {
   const [rec, setRec] = useState<Rec | null>(null)
   const [selecao, setSelecao] = useState<Set<string>>(new Set())
   const [escolhas, setEscolhas] = useState<Escolha[]>([])
+  // Respostas e aparência da última recomendação: voltar e avançar sem mudar nada não refaz (nem apaga) a seleção.
+  const assinaturaRec = useRef<string | null>(null)
   const [aberto, setAberto] = useState<Avaliado | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [pronto, setPronto] = useState(false)
@@ -95,7 +98,7 @@ export default function App() {
 
   // Carrega catálogo, perguntas, marca, temas, ambiente e o perfil pré-preenchido (se o consultor mandou).
   useEffect(() => {
-    carregar().then(({ catalogo, perguntas, marca, ambiente, preenchidas, temas, skills }) => {
+    carregar().then(({ catalogo, perguntas, marca, ambiente, preenchidas, temas, icones, skills }) => {
       const { _nota, ...pre } = preenchidas as Respostas & { _nota?: string }
       void _nota
       const salvo = JSON.parse(localStorage.getItem(MEMORIA) || "null")
@@ -108,7 +111,9 @@ export default function App() {
       const v = lerVisual(marca?.cor ?? "#E0A33B")
       setVisualEstado(v)
       document.title = `${marca?.nome ?? "Claude"} · Onboarding`
-      setDados({ catalogo, perguntas, marca, ambiente, temas, skills })
+      setDados({ catalogo, perguntas, marca, ambiente, temas, icones, skills })
+      // Já confirmou e está instalando (recarregou a página ou trocou o idioma): volta direto para a instalação.
+      pegarLocal<{ itens?: unknown[] | null }>("plano").then((p) => { if (p?.itens) setInstalando(true) })
     })
   }, [])
 
@@ -194,19 +199,22 @@ export default function App() {
 
   // Os itens de aparência entram como "essenciais" escolhidos pela pessoa, com o motivo dito.
   function itensAparencia(): Avaliado[] {
-    const ids = [ap.tema ? "boost-temas" : null, ap.painel ? "boost-painel" : null].filter(Boolean) as string[]
+    const ids = [ap.tema || (dados!.icones.length && ap.icone && ap.icone !== "original") ? "boost-temas" : null, ap.painel ? "boost-painel" : null].filter(Boolean) as string[]
     return ids.map((id) => porId[id]).filter(Boolean).map((item) => ({ item, nota: 0, motivos: ["você escolheu na etapa Aparência"], avisos: [], instalado: false }))
   }
 
   function irPara(i: number) {
-    if (i === IDX_REC && etapa < IDX_REC) {
+    const assinatura = JSON.stringify([respostas, ap.tema, ap.icone, ap.painel])
+    if (i === IDX_REC && etapa < IDX_REC && (!rec || assinaturaRec.current !== assinatura)) {
+      assinaturaRec.current = assinatura
       const r = recomendar({ ...respostas, aparencia: undefined }, dados!.catalogo, dados!.perguntas, dados!.ambiente)
       const extras = itensAparencia()
       r.grupos.essenciais = [...r.grupos.essenciais, ...extras]
       setRec(r)
-      // No grátis, o que é do Pro aparece com cadeado, mas não vem marcado.
-      setSelecao(new Set([...r.selecao, ...extras.map((e) => e.item.id)].filter((id) => !porId[id] || !estadoPlano.bloqueadoItem(porId[id]))))
-      setEscolhas([])
+      // No grátis, o que é do Pro aparece com cadeado, mas não vem marcado. O que a pessoa pegou na
+      // Personalização continua marcado: as respostas mudaram, mas aquelas escolhas foram dela.
+      const pegos = escolhas.filter((e) => e.quer).map((e) => e.id)
+      setSelecao(new Set([...r.selecao, ...extras.map((e) => e.item.id), ...pegos].filter((id) => !porId[id] || !estadoPlano.bloqueadoItem(porId[id]))))
     }
     if (i === IDX_SKILLS && skills === null) setSkills(new Set(skillsRecomendadas(dados!.skills, respostas).filter((id) => !estadoPlano.bloqueadaSkill(id))))
     setEtapa(i)
@@ -239,6 +247,15 @@ export default function App() {
     })
   }
 
+  // "Adicionar à seleção" nos Detalhes, durante a Personalização: conta como escolha (entra no inventário e o vibed aprende).
+  function alternarDetalhe(id: string) {
+    const tinha = selecao.has(id)
+    alternar(id)
+    if (etapa !== IDX_DESC) return
+    if (tinha) setEscolhas((l) => l.filter((e) => e.id !== id))
+    else if (!(porId[id] && estadoPlano.bloqueadoItem(porId[id]))) setEscolhas((l) => [...l.filter((e) => e.id !== id), { id, quer: true }])
+  }
+
   async function confirmar() {
     if (!rec || !totais) return
     setEnviando(true)
@@ -254,6 +271,7 @@ export default function App() {
       totais: totais.totais,
       teto_tokens: rec.teto,
       sistema: dados!.ambiente.sistema || "win",
+      idioma_tela: idiomaAtual(), // o CLAUDE.md responde no idioma em que a pessoa usou o assistente
       // O servidor confere o plano com o Supabase por este acesso e tira o que for do Pro, se a conta não tiver.
       acesso: contas?.sb ? (await contas.sb.auth.getSession()).data.session?.access_token ?? "" : undefined,
     }
@@ -425,7 +443,7 @@ export default function App() {
           )}
           </AbasPrimitivas.Root>
 
-          {tela === IDX_AP && <Aparencia temas={dados.temas} ap={ap} setAp={setAp} visual={visual} setVisual={setVisual} respostas={respostas} />}
+          {tela === IDX_AP && <Aparencia temas={dados.temas} icones={dados.icones} ap={ap} setAp={setAp} visual={visual} setVisual={setVisual} respostas={respostas} />}
 
           {emDesc && rec && totais && (
             <Personalizacao itens={todosAvaliados} selecao={selecao} alternar={alternar} escolhas={escolhas} setEscolhas={setEscolhas}
@@ -489,7 +507,7 @@ export default function App() {
         aberto={!!aberto}
         fechar={() => setAberto(null)}
         marcado={aberto ? selecao.has(aberto.item.id) : false}
-        alternar={() => aberto && alternar(aberto.item.id)}
+        alternar={() => aberto && alternarDetalhe(aberto.item.id)}
         porId={porId}
         sistema={dados.ambiente.sistema || "win"}
       />

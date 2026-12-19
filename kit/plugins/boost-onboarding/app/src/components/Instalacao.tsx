@@ -16,6 +16,8 @@ import { LINKS } from "@/lib/links"
 import { definirContextoSuporte } from "./Suporte"
 
 const OBS = "spark-observacoes-v1"
+// Andamento da instalação nesta aba: recarregar a página ou trocar o idioma não perde o que já rodou.
+const ANDAMENTO = "spark-instalacao-v1"
 
 type Status = "pendente" | "rodando" | "ok" | "erro" | "feito"
 
@@ -51,16 +53,25 @@ export function Instalacao({ nome }: { nome: string }) {
 
   useEffect(() => {
     pegar<Plano>("plano").then((p) => {
-      if (!p) return
+      if (!p?.itens) return
       setPlano(p)
       setSegredos(p.segredos)
-      setStatus(Object.fromEntries(p.itens.map((i) => [i.id, "pendente" as Status])))
+      const salvo = JSON.parse(sessionStorage.getItem(ANDAMENTO) || "null") as { status?: Record<string, Status>; saidas?: Record<string, ResultadoItem> } | null
+      setStatus(Object.fromEntries(p.itens.map((i) => {
+        const st = salvo?.status?.[i.id]
+        return [i.id, st && st !== "rodando" ? st : ("pendente" as Status)]
+      })))
+      if (salvo?.saidas) setSaidas(salvo.saidas)
     })
   }, [])
 
+  useEffect(() => {
+    if (plano) sessionStorage.setItem(ANDAMENTO, JSON.stringify({ status, saidas }))
+  }, [plano, status, saidas])
+
   const automaticos = useMemo(
-    () => (plano?.itens ?? []).filter((i) => temCmd(i) && segredosDe(i).every((v) => segredos[v]) && (status[i.id] === "pendente" || status[i.id] === "erro")),
-    [plano, segredos, status],
+    () => (plano?.itens ?? []).filter((i) => temCmd(i) && segredosDe(i).every((v) => segredos[v]) && (status[i.id] === "pendente" || status[i.id] === "erro") && !saidas[i.id]?.ok),
+    [plano, segredos, status, saidas],
   )
 
   if (!plano) return <div className="grid place-items-center py-20 text-muted-foreground"><Loader2 className="size-6 animate-spin" /></div>
@@ -95,7 +106,8 @@ export function Instalacao({ nome }: { nome: string }) {
     const valor = valores[variavel]?.trim()
     if (!valor) return toast.error("Cole a chave antes de salvar.")
     try {
-      await postar("segredo", { nome: variavel, valor })
+      const r = await postar<{ ok?: boolean }>("segredo", { nome: variavel, valor })
+      if (!r.ok) throw new Error("O computador não aceitou a chave. Tente de novo.")
       setSegredos((s) => ({ ...s, [variavel]: true }))
       setValores((v) => ({ ...v, [variavel]: "" }))
       toast.success(`${variavel} salva no seu computador`)

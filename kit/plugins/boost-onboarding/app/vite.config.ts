@@ -14,12 +14,12 @@ export default defineConfig({
     },
   },
   server: {
-    proxy: {
-      '/dados': 'http://127.0.0.1:47330',
-      '/ambiente.json': 'http://127.0.0.1:47330',
-      '/respostas.json': 'http://127.0.0.1:47330',
-      '/confirmar': 'http://127.0.0.1:47330',
-    },
+    // Tudo que o servidor responde vai para ele. Abra o Vite com ?t=<código> que o servidor mostra ao iniciar.
+    // O repasse tira o Origin do Vite: o servidor só aceita pedidos com a origem dele ou sem nenhuma.
+    proxy: Object.fromEntries(
+      ['/dados', '/ambiente.json', '/respostas.json', '/config.json', '/modo', '/plano', '/segredo', '/segredos', '/confirmar', '/executar', '/claude-md', '/ajuda', '/observacoes', '/fim']
+        .map((p) => [p, { target: 'http://127.0.0.1:47330', configure: (px: { on: (e: 'proxyReq', f: (r: { removeHeader: (h: string) => void }) => void) => void }) => px.on('proxyReq', (r) => r.removeHeader('origin')) }]),
+    ),
   },
   build: { outDir: 'dist', emptyOutDir: true },
 })
