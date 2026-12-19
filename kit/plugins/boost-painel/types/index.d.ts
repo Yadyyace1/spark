@@ -5,6 +5,9 @@ export type Arquivo = { nome: string; tamanho: number; quando: number }
 export type Caixa = { pasta: string; arquivos: Arquivo[] }
 export type Contagem = { dia: string; conversas: number }
 export type Inicio = { mensagens: number; oculto: boolean }
+export type TarefaSpark = { id: number; texto: string; para?: string; feita?: string }
+/** O que o Spark Agente guarda em ~/.spark: a lista de tarefas e o quanto da memória do negócio está preenchido. */
+export type Agente = { ativo: boolean; memoria: 'falta' | 'curta' | 'completa'; preenchidas: number; partes: number; faltam: string[]; arquivo: string; tarefas: TarefaSpark[] }
 export type Aba = 'hoje' | 'comandos' | 'arquivos' | 'visual'
 
 declare module 'claude-code' {
@@ -17,6 +20,7 @@ declare module 'claude-code' {
       contagem: Shaped<Contagem>
       inicio: Shaped<Inicio>
       aba: Shaped<Aba>
+      agente: Shaped<Agente>
     }
   }
 }

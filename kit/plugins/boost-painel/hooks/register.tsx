@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderChildren, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
 import { ICONES } from './icones'
-import type { Aba, Arquivo, Caixa, Contagem, Inicio, Lembrete, Projeto, Uso } from '../types'
+import type { Aba, Agente, Arquivo, Caixa, Contagem, Inicio, Lembrete, Projeto, TarefaSpark, Uso } from '../types'
 
 // O painel "Hoje" do Spark: na página de criar (a faixa acima da caixa de mensagem, enquanto a conversa
 // está vazia) e, completo, ao lado do chat (/painel).
@@ -14,6 +14,8 @@ const caixa = atom({ plugin: 'boost-painel', key: 'caixa' } as const, { pasta: '
 const contagem = atom({ plugin: 'boost-painel', key: 'contagem' } as const, { dia: '', conversas: 0 } as Contagem, { shape: 'contagem-1' })
 const inicio = atom({ plugin: 'boost-painel', key: 'inicio' } as const, { mensagens: 0, oculto: false } as Inicio, { shape: 'inicio-1' })
 const aba = atom({ plugin: 'boost-painel', key: 'aba' } as const, 'hoje' as Aba, { shape: 'aba-1' })
+const SEM_AGENTE: Agente = { ativo: false, memoria: 'falta', preenchidas: 0, partes: 0, faltam: [], arquivo: '', tarefas: [] }
+const agente = atom({ plugin: 'boost-painel', key: 'agente' } as const, SEM_AGENTE, { shape: 'agente-1' })
 const ABAS: [Aba, string][] = [['hoje', 'Hoje'], ['comandos', 'Comandos'], ['arquivos', 'Arquivos'], ['visual', 'Visual']]
 
 const TEMAS: [string, string][] = [['ambar', 'Âmbar'], ['synthwave', 'Synthwave'], ['floresta', 'Floresta'], ['oceano', 'Oceano'], ['caderno', 'Caderno'], ['grafite', 'Grafite'], ['royal', 'Royal']]
@@ -33,7 +35,7 @@ const DICAS = [
 const GUIA: [string, [string, string][]][] = [
   ['Conversa', [['/clear', 'começa do zero (assunto novo)'], ['/compact', 'resume uma conversa longa'], ['/resume', 'volta numa conversa anterior'], ['/model', 'troca o modelo']]],
   ['Ajustes', [['/config', 'configurações e opções dos plugins'], ['/mcp', 'conectores ligados'], ['/memory', 'edita o seu CLAUDE.md']]],
-  ['Spark', [['/painel', 'abre este painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/icone', 'troca o ícone do Claude (Windows)'], ['/lembrete', 'anota um lembrete'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
+  ['Spark', [['/painel', 'abre este painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/icone', 'troca o ícone do Claude (Windows)'], ['/lembrete', 'anota um lembrete'], ['/bom-dia', 'o resumo do seu dia'], ['/tarefas', 'a lista de tarefas do Spark'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
 ]
 
 function saudacao(hora: number) {
@@ -81,6 +83,59 @@ async function lerCaixa($: EngineInterface) {
     .map(i => ({ nome: i.name, tamanho: i.size ?? 0, quando: i.mtimeMs ?? 0 }))
     .sort((a, b) => b.quando - a.quando)
   await update($, caixa, () => ({ pasta, arquivos }))
+}
+
+// ---------- Spark Agente: ~/.spark/tarefas.json e ~/.spark/negocio.md (os mesmos arquivos do spark.mjs) ----------
+async function pastaDoSpark($: EngineInterface) {
+  const propria = await $.env.get('SPARK_HOME')
+  if (propria) return propria
+  const casa = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME')) || ''
+  return `${casa}${casa.includes('\\') ? '\\' : '/'}.spark`
+}
+
+const ehTarefa = (t: unknown): t is TarefaSpark => typeof t === 'object' && t !== null && typeof (t as TarefaSpark).id === 'number' && typeof (t as TarefaSpark).texto === 'string'
+
+// As partes da memória (títulos "## ") que ainda estão vazias. As anotações não contam.
+function partesDaMemoria(texto: string) {
+  const partes = texto.replace(/\r\n/g, '\n').split(/^## +/m).slice(1).map(p => {
+    const [titulo = '', ...resto] = p.split('\n')
+    return { titulo: titulo.replace(/\s*\(.*\)\s*$/, '').trim(), cheia: resto.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0 }
+  }).filter(p => p.titulo && !/^anota/i.test(p.titulo))
+  return { partes: partes.length, faltam: partes.filter(p => !p.cheia).map(p => p.titulo.toLowerCase()) }
+}
+
+async function lerAgente($: EngineInterface) {
+  const pasta = await pastaDoSpark($)
+  const sep = pasta.includes('\\') ? '\\' : '/'
+  const arquivo = `${pasta}${sep}negocio.md`
+  const memoria = await $.fs.read(arquivo).catch(() => null)
+  const bruto = await $.fs.read(`${pasta}${sep}tarefas.json`).catch(() => null)
+  let tarefas: TarefaSpark[] = []
+  try { tarefas = (JSON.parse(bruto ?? '{}').tarefas ?? []).filter(ehTarefa) } catch { /* arquivo pela metade: fica vazio até a próxima leitura */ }
+  const { partes, faltam } = partesDaMemoria(memoria ?? '')
+  await update($, agente, () => ({
+    ativo: memoria !== null || bruto !== null,
+    memoria: memoria === null ? 'falta' as const : faltam.length ? 'curta' as const : 'completa' as const,
+    preenchidas: partes - faltam.length, partes, faltam, arquivo,
+    tarefas: tarefas.filter(t => !t.feita),
+  }))
+}
+
+// Marca como feita no próprio arquivo, lendo de novo antes: o Spark pode ter mexido nele durante a conversa.
+async function concluirTarefa($: EngineInterface, id: number) {
+  const pasta = await pastaDoSpark($)
+  const arquivo = `${pasta}${pasta.includes('\\') ? '\\' : '/'}tarefas.json`
+  try {
+    const dados = JSON.parse(await $.fs.read(arquivo)) as { tarefas?: unknown[] }
+    const t = (dados.tarefas ?? []).filter(ehTarefa).find(x => x.id === id)
+    if (t && !t.feita) {
+      t.feita = new Date(await $.clock.now()).toISOString().slice(0, 10)
+      await $.fs.write(arquivo, JSON.stringify(dados, null, 2))
+    }
+  } catch {
+    $.ui.toast('Não consegui marcar a tarefa agora. Tente de novo.')
+  }
+  await lerAgente($)
 }
 
 async function lembrarProjeto($: EngineInterface, caminho: string, agora: number) {
@@ -147,6 +202,7 @@ export const register: Register = (on, options) => {
     await lembrarProjeto($, e.cwd, agora)
     await contarConversa($, agora)
     await lerCaixa($).catch(() => undefined)
+    await lerAgente($).catch(() => undefined)
     const atual = await $.session.usage()
     await update($, uso, () => deUso(atual.context, atual.rateLimits))
     if (options.abrir === true) void abrir($)
@@ -204,6 +260,7 @@ export const register: Register = (on, options) => {
 
   on('turn.complete', async ($, e, next) => {
     await lerCaixa($).catch(() => undefined)
+    await lerAgente($).catch(() => undefined)
     return next(e)
   })
 
@@ -240,6 +297,8 @@ export const register: Register = (on, options) => {
     const projs = await read($, projetos)
     const cx = await read($, caixa)
     const cont = await read($, contagem)
+    const ag = await read($, agente)
+    const diaHoje = agora.toISOString().slice(0, 10)
     const atual = await read($, aba)
     const pendentes = lista.filter(l => !l.feito)
     const dica = DICAS[Math.floor(agoraMs / 86_400_000) % DICAS.length]
@@ -265,6 +324,34 @@ export const register: Register = (on, options) => {
     const hoje = (
       <Box flexDirection="column" gap={1}>
         {cartao('c-pedir', 'O que vamos criar?', <Input key="pedido" label="Pedido" placeholder="Escreva e aperte Enter" submitLabel="enviar" onSubmit={(v: string) => void enviar($, v)} />)}
+        {ag.ativo && cartao('c-agente', `Tarefas do Spark${ag.tarefas.length ? ` (${ag.tarefas.length})` : ''}`, (
+          <Box flexDirection="column" gap={1}>
+            {ag.tarefas.length === 0 && <Text dimColor>Nada na lista. Peça "anota: ..." que o Spark guarda aqui.</Text>}
+            {ag.tarefas.slice(0, 6).map(t => (
+              <Box key={`tarefa-${t.id}`} flexDirection="row" gap={1} alignItems="center">
+                <Button key={`tarefa-feita-${t.id}`} plain onPress={() => void concluirTarefa($, t.id)}>○</Button>
+                <Box flexGrow={1} flexDirection="column">
+                  <Text>{t.texto}</Text>
+                  {t.para && <Text size="caption" dimColor={t.para >= diaHoje} color={t.para < diaHoje ? 'warning' : undefined}>{t.para < diaHoje ? 'atrasada, era' : 'até'} {t.para.split('-').reverse().join('/')}</Text>}
+                </Box>
+                <Button key={`tarefa-fazer-${t.id}`} label="Fazer" variant="secondary" onPress={() => void enviar($, `Vamos fazer a tarefa ${t.id} da lista do Spark: ${t.texto}`)} />
+              </Box>
+            ))}
+            {ag.tarefas.length > 6 && <Text size="caption" dimColor>e mais {String(ag.tarefas.length - 6)}</Text>}
+            <Box flexDirection="row" gap={1} flexWrap="wrap">
+              <Button key="pedir-atendimento" label="Atendimento" variant="secondary" onPress={() => void preencher($, 'Peça ao especialista de atendimento: ')} />
+              <Button key="pedir-marketing" label="Marketing" variant="secondary" onPress={() => void preencher($, 'Peça ao especialista de marketing: ')} />
+              <Button key="pedir-financeiro" label="Financeiro" variant="secondary" onPress={() => void preencher($, 'Peça ao especialista financeiro: ')} />
+            </Box>
+          </Box>
+        ))}
+        {ag.ativo && ag.memoria !== 'completa' && cartao('c-memoria', 'O que o Spark sabe do seu negócio', (
+          <Box flexDirection="column" gap={1}>
+            {ag.partes > 0 && <Progress label="Memória" value={ag.preenchidas / ag.partes} valueText={`${ag.preenchidas} de ${ag.partes}`} />}
+            <Text size="caption" dimColor>{ag.memoria === 'falta' ? 'Ainda não há nada guardado.' : `Falta: ${ag.faltam.join(', ')}.`}</Text>
+            <Button key="completar-memoria" label="Completar (5 min)" variant="primary" onPress={() => void enviar($, 'Quero completar a memória do meu negócio. Pergunte só o que falta.')} />
+          </Box>
+        ))}
         {cartao('c-uso', 'Seu limite', (
           <Box flexDirection="column" gap={1}>
             {u.contexto !== null && <Progress label="Esta conversa" value={u.contexto / 100} valueText={`${Math.round(u.contexto)}%`} />}

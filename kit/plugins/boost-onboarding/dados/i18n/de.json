@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "Ganz der Spark: warmes Bernstein mit langsam aufsteigenden Funken.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "Neon der 80er: lila Sonnenuntergang und ein sich bewegendes Gitter.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "Was ist dein Geschäft, in einem Satz?",
+  "q.negocio.placeholder": "Z. B.: Bergblume, Blumenladen mit Strauß-Lieferung am selben Tag"
  }
 }

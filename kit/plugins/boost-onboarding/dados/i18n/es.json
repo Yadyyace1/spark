@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "La cara del Spark: ámbar cálido con chispas subiendo despacio.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "Neón de los 80: atardecer morado y una cuadrícula en movimiento.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "¿Cuál es tu negocio, en una frase?",
+  "q.negocio.placeholder": "Ej.: Flor de la Sierra, floristería que entrega ramos el mismo día"
  }
 }

@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "Это Spark: тёплый янтарь с медленно поднимающимися искрами.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "Неон 80-х: фиолетовый закат и движущаяся сетка.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "Чем занимается ваш бизнес, одним предложением?",
+  "q.negocio.placeholder": "Напр.: «Горный цвет», цветочный магазин с доставкой букетов в тот же день"
  }
 }

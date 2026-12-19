@@ -386,7 +386,7 @@ export default function App() {
           {emPerguntas && (
             <div className="sticky top-16 z-20 -mx-4 mb-6 border-b bg-background/85 px-4 backdrop-blur lg:mx-0 lg:px-0">
               <div className="flex items-end justify-between gap-4">
-                <AbasPrimitivas.List aria-label="Etapas das perguntas" className="-mb-px flex gap-1 overflow-x-auto">
+                <AbasPrimitivas.List aria-label="Etapas das perguntas" className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none]">
                   {etapas.map((e, i) => {
                     const feitas = e.perguntas.filter(respondida).length
                     const completa = feitas === e.perguntas.length

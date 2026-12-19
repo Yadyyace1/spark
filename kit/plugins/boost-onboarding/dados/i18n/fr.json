@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "L'esprit du Spark : ambre chaud avec des étincelles qui montent doucement.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "Néon des années 80 : coucher de soleil violet et grille en mouvement.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "Quelle est votre activité, en une phrase ?",
+  "q.negocio.placeholder": "Ex. : Fleurs des Cimes, fleuriste qui livre des bouquets le jour même"
  }
 }

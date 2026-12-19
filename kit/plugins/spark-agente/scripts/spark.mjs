@@ -4,6 +4,8 @@
 // Uso:
 //   node spark.mjs contexto                 → saída do hook SessionStart (JSON com additionalContext)
 //   node spark.mjs caminhos                 → onde ficam a memória e as tarefas
+//   node spark.mjs memoria iniciar <arquivo>→ grava a primeira versão da memória (nunca por cima de uma que já existe)
+//   node spark.mjs memoria estado           → o que já está preenchido e o que falta (JSON)
 //   node spark.mjs tarefas                  → lista as tarefas abertas
 //   node spark.mjs tarefa nova "<texto>" [--para AAAA-MM-DD]
 //   node spark.mjs tarefa nova --stdin [--para AAAA-MM-DD]   → o texto vem pela entrada (sem passar pelo shell)
@@ -21,6 +23,8 @@ const MEMORIA = join(PASTA, "negocio.md");
 const TAREFAS = join(PASTA, "tarefas.json");
 const LIMITE_MEMORIA = 6000; // caracteres levados para a conversa (o resto fica no arquivo)
 const LIMITE_TAREFAS = 15;
+// Marca da memória que veio da instalação: curta, só com as respostas do assistente. A skill "conhecer" tira a marca.
+const MARCA_INICIAL = "<!-- spark:memoria-inicial -->";
 
 function lerTarefas() {
   try {
@@ -53,9 +57,13 @@ function contexto() {
   partes.push(`[Spark] Hoje é ${data}.`);
 
   if (existsSync(MEMORIA)) {
-    let m = readFileSync(MEMORIA, "utf8").trim();
+    const bruta = readFileSync(MEMORIA, "utf8").replace(/^\uFEFF/, "");
+    const inicial = bruta.includes(MARCA_INICIAL);
+    let m = bruta.replace(MARCA_INICIAL, "").replace(/\n{3,}/g, "\n\n").trim();
     if (m.length > LIMITE_MEMORIA) m = `${m.slice(0, LIMITE_MEMORIA)}\n[... a memória continua no arquivo ${MEMORIA}]`;
     partes.push(`Memória do negócio (arquivo ${MEMORIA}; atualize quando aprender algo duradouro):\n${m}`);
+    const { faltam } = estadoMemoria(bruta);
+    if (inicial && faltam.length) partes.push(`Esta memória veio da instalação e ainda está curta. Falta: ${faltam.join(", ")}. Na primeira oportunidade natural, ofereça completar com a skill "conhecer" (só o que falta). Não insista se a pessoa só quer uma resposta rápida.`);
   } else {
     partes.push(`Ainda não existe memória do negócio (${MEMORIA}). Na primeira oportunidade natural, ofereça montá-la com a skill "conhecer" (5 minutos de perguntas). Não insista se a pessoa só quer uma resposta rápida.`);
   }
@@ -70,6 +78,36 @@ function contexto() {
 
   const texto = partes.join("\n\n");
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: texto } }));
+}
+
+// As partes da memória (títulos "## ") e quais ainda estão vazias. As anotações não contam.
+function estadoMemoria(texto) {
+  const partes = texto.replace(/\r\n/g, "\n").split(/^## +/m).slice(1).map((p) => {
+    const [titulo, ...resto] = p.split("\n");
+    return { titulo: titulo.replace(/\s*\(.*\)\s*$/, "").trim(), cheia: resto.join("\n").replace(/<!--[\s\S]*?-->/g, "").trim().length > 0 };
+  }).filter((p) => p.titulo && !/^anota/i.test(p.titulo));
+  return { partes: partes.length, preenchidas: partes.filter((p) => p.cheia).length, faltam: partes.filter((p) => !p.cheia).map((p) => p.titulo.toLowerCase()) };
+}
+
+function memoria(acao, arquivo) {
+  if (acao === "estado") {
+    if (!existsSync(MEMORIA)) return console.log(JSON.stringify({ existe: false }));
+    const texto = readFileSync(MEMORIA, "utf8");
+    return console.log(JSON.stringify({ existe: true, inicial: texto.includes(MARCA_INICIAL), ...estadoMemoria(texto) }));
+  }
+  if (acao === "iniciar") {
+    if (!arquivo || !existsSync(arquivo)) return falha("Falta o arquivo com a memória inicial.");
+    const texto = readFileSync(arquivo, "utf8").replace(/^\uFEFF/, "").slice(0, 20000);
+    mkdirSync(PASTA, { recursive: true });
+    try {
+      writeFileSync(MEMORIA, texto, { flag: "wx" }); // "wx" recusa se o arquivo já existe: a memória da pessoa nunca é trocada
+      return console.log("Memória do negócio criada com as respostas da instalação.");
+    } catch (e) {
+      if (e.code === "EEXIST") return console.log("A memória do negócio já existe: nada foi mudado.");
+      return falha(`Não consegui gravar a memória: ${e.message}`);
+    }
+  }
+  falha("Ações: memoria iniciar <arquivo>, memoria estado.");
 }
 
 // Texto de tarefa: uma linha, sem caracteres de controle, até 300 caracteres (ela entra em toda conversa).
@@ -129,8 +167,9 @@ function falha(msg) {
 const [cmd, ...resto] = process.argv.slice(2);
 if (cmd === "contexto") contexto();
 else if (cmd === "caminhos") console.log(JSON.stringify({ pasta: PASTA, memoria: MEMORIA, tarefas: TAREFAS }, null, 2));
+else if (cmd === "memoria") memoria(resto[0], resto[1]);
 else if (cmd === "tarefas") {
   const ab = abertas(lerTarefas());
   console.log(ab.length ? ab.map(linhaTarefa).join("\n") : "Nenhuma tarefa aberta.");
 } else if (cmd === "tarefa") tarefa(resto[0], resto.slice(1));
-else falha("Comandos: contexto, caminhos, tarefas, tarefa <nova|feita|apagar|limpar>.");
+else falha("Comandos: contexto, caminhos, memoria <iniciar|estado>, tarefas, tarefa <nova|feita|apagar|limpar>.");

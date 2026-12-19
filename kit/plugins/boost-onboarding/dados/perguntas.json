@@ -315,6 +315,13 @@
               }
             }
           ]
+        },
+        {
+          "id": "negocio",
+          "duracao": "normal",
+          "tipo": "texto",
+          "titulo": "Qual é o seu negócio, em uma frase?",
+          "placeholder": "Ex.: Flor da Serra, floricultura que entrega buquês no mesmo dia"
         }
       ],
       "icone": "user",

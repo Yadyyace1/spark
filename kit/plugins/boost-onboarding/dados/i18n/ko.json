@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "Spark의 얼굴: 따뜻한 앰버 바탕에 불꽃이 천천히 떠오릅니다.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "80년대 네온: 보라색 석양과 움직이는 격자 무늬.",
-  "tema.synthwave.nome": "신스웨이브"
+  "tema.synthwave.nome": "신스웨이브",
+  "q.negocio.titulo": "어떤 사업을 하시나요? 한 문장으로 알려 주세요",
+  "q.negocio.placeholder": "예: 산꽃 꽃집, 꽃다발 당일 배송"
  }
 }

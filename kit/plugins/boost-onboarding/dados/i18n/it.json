@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "Il volto dello Spark: ambra calda con scintille che salgono lentamente.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "Neon anni '80: tramonto viola e griglia in movimento.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "Qual è la tua attività, in una frase?",
+  "q.negocio.placeholder": "Es.: Fiori della Valle, fioraio che consegna mazzi in giornata"
  }
 }

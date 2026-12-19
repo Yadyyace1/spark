@@ -1166,6 +1166,8 @@
   "tema.spark.descricao": "The face of Spark: warm amber with sparks slowly rising.",
   "tema.spark.nome": "Spark",
   "tema.synthwave.descricao": "80s neon: a purple sunset and a moving grid.",
-  "tema.synthwave.nome": "Synthwave"
+  "tema.synthwave.nome": "Synthwave",
+  "q.negocio.titulo": "What's your business, in one sentence?",
+  "q.negocio.placeholder": "E.g.: Mountain Blooms, a flower shop with same-day bouquet delivery"
  }
 }

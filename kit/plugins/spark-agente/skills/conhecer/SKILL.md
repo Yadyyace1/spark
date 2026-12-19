@@ -7,6 +7,14 @@ description: Monta ou atualiza a memória do negócio do Spark (empresa, cliente
 
 A memória do negócio é o que faz o Spark trabalhar como alguém da equipe, e não como um chat genérico. Ela fica só no computador da pessoa, em `~/.spark/negocio.md` (o caminho exato aparece com `node "${CLAUDE_PLUGIN_ROOT}/scripts/spark.mjs" caminhos`).
 
+## Se a memória veio da instalação
+
+O assistente do Spark já grava uma primeira versão com as respostas da instalação. Ela tem a linha `<!-- spark:memoria-inicial -->` logo abaixo do título. Nesse caso:
+
+1. Leia o arquivo e veja as partes vazias (`node "${CLAUDE_PLUGIN_ROOT}/scripts/spark.mjs" memoria estado` lista o que falta).
+2. Pergunte **só o que falta**, em no máximo 2 rodadas de 4 perguntas. Não repita o que já está lá.
+3. Preencha as partes, tire a linha `<!-- spark:memoria-inicial -->` e feche como está no fim desta página.
+
 ## Se a memória ainda não existe: entrevista
 
 Faça as perguntas **em 3 rodadas**, no máximo 4 perguntas por rodada, numa mensagem só. Aceite respostas curtas, "não sei" e "pula". Se a pessoa colar um site, um Instagram ou um documento, leia e tire de lá o que der antes de perguntar.

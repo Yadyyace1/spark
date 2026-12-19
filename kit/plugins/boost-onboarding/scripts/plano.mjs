@@ -1,6 +1,7 @@
 // Transforma a seleção confirmada no assistente num plano de instalação passo a passo
 // e num CLAUDE.md pessoal sugerido.
-// Uso: node scripts/plano.mjs <pasta-da-sessao>   (lê selecao.json e ambiente.json; grava plano.md, plano.json e claude-md-sugerido.md)
+// Uso: node scripts/plano.mjs <pasta-da-sessao>   (lê selecao.json e ambiente.json; grava plano.md, plano.json, claude-md-sugerido.md
+//      e, com o Spark Agente na seleção, negocio-sugerido.md: a primeira versão da memória do negócio)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,7 +80,7 @@ for (const p of plano) {
 const r = sel.respostas && typeof sel.respostas === "object" ? sel.respostas : {};
 // Texto livre que entra no CLAUDE.md: uma linha só, sem marcação, com tamanho limitado.
 const linha = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/[#<>`]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
-const nome = linha(r.nome, 60), objetivo = linha(r.objetivo, 300);
+const nome = linha(r.nome, 60), objetivo = linha(r.objetivo, 300), negocio = linha(r.negocio, 200);
 const ap = r.aparencia || {};
 function configurar(plugin, valores) {
   const json = JSON.stringify(valores);
@@ -144,13 +145,38 @@ if (skillsEscolhidas.length) {
     passo.comando = passo.comando.replace('"abrir":', `"skills":"${skillsEscolhidas.join("|")}","abrir":`);
   }
 }
-writeFileSync(join(pasta, "plano.json"), JSON.stringify({ sistema: so, itens: plano }, null, 2) + "\n");
-
 const rotulos = (qid) => {
   for (const e of perguntas.etapas) for (const q of e.perguntas) if (q.id === qid && q.opcoes)
     return [].concat(r[qid] ?? []).map((v) => q.opcoes.find((o) => o.valor === v)?.rotulo).filter(Boolean);
   return [];
 };
+const areas = rotulos("area"), tarefas = rotulos("tarefas"), ferramentas = rotulos("ferramentas");
+
+// Memória do negócio: o Spark Agente já começa sabendo o que a pessoa respondeu aqui. Só entra o que ela disse;
+// o resto (clientes, preços, tom de voz) fica para a skill "conhecer". Quem já tem uma memória não perde nada:
+// o "memoria iniciar" só grava quando o arquivo ainda não existe.
+const scriptAgente = join(raiz, "..", "spark-agente", "scripts", "spark.mjs");
+const agente = plano.find((p) => p.id === "spark-agente");
+if (agente && existsSync(scriptAgente) && (negocio || areas.length || objetivo || tarefas.length)) {
+  const secoes = [
+    ["O negócio", [negocio, areas.length && `Área: ${areas.join(", ")}`, r.equipe === "solo" ? "Trabalha sozinho(a)" : r.equipe === "pequena" ? "Equipe pequena" : r.equipe === "empresa" ? "Empresa com equipe" : ""]],
+    ["Clientes", []], ["Produtos, serviços e preços", []], ["Tom de voz", []],
+    ["Ferramentas", ferramentas],
+    ["Metas", [objetivo && `Próximos 30 dias: ${objetivo}`]],
+    ["O que tomar da pessoa (o que o Spark deve assumir)", tarefas],
+    ["Anotações (o Spark acrescenta aqui, com a data)", [`${new Date().toLocaleDateString("pt-BR")}: memória criada pelo assistente do Spark, com as respostas da instalação.`]],
+  ];
+  const texto = [`# Memória do negócio${nome ? ` de ${nome}` : ""}`, "<!-- spark:memoria-inicial -->",
+    ...secoes.map(([t, l]) => [`\n## ${t}`, ...l.filter(Boolean).map((x) => `- ${x}`)].join("\n"))].join("\n");
+  const arqMemoria = join(pasta, "negocio-sugerido.md");
+  writeFileSync(arqMemoria, texto + "\n");
+  const partes = [process.execPath, scriptAgente, "memoria", "iniciar", arqMemoria];
+  const comando = so === "win"
+    ? `& ${partes.map((x) => `'${x.replace(/['\u2018\u2019\u201A\u201B]/g, (c) => c + c)}'`).join(" ")}`
+    : partes.map((x) => `'${x.replace(/'/g, "'\\''")}'`).join(" ");
+  agente.passos.push({ tipo: "cmd", comando, texto: null, variavel: null, nota: "guarda as suas respostas na memória do negócio, só neste computador" });
+}
+writeFileSync(join(pasta, "plano.json"), JSON.stringify({ sistema: so, itens: plano }, null, 2) + "\n");
 
 let md = `# Plano de instalação${nome ? ` de ${nome}` : ""}\n\nSistema: **${so === "win" ? "Windows" : so === "mac" ? "macOS" : "Linux"}** · ${plano.length} itens · custo extra estimado **R$ ${sel.totais?.mensal_brl ?? 0}/mês** · peso **${sel.totais?.tokens_fixos ?? 0}** tokens por sessão (limite escolhido: ${sel.teto_tokens}).\n\n`;
 md += `Regras: confirmar com a pessoa antes de cada item; **segredo nunca passa pelo chat** (a pessoa cola a chave no próprio terminal); no Windows, rodar **todos** os comandos pelo PowerShell (eles usam a sintaxe dele), nunca pelo Git Bash.\n\n`;
@@ -169,7 +195,6 @@ for (const p of plano) {
 }
 writeFileSync(join(pasta, "plano.md"), md);
 
-const areas = rotulos("area"), tarefas = rotulos("tarefas"), ferramentas = rotulos("ferramentas");
 const instalados = plano.filter((p) => p.tipo !== "requisito" && p.tipo !== "aparencia").map((p) => p.nome);
 let cm = `# Sobre mim\n\n`;
 const IDIOMA = { pt: "português do Brasil", en: "inglês", es: "espanhol", fr: "francês", de: "alemão", it: "italiano", ja: "japonês", zh: "chinês", ko: "coreano", ru: "russo" };
@@ -177,6 +202,7 @@ const IDIOMA = { pt: "português do Brasil", en: "inglês", es: "espanhol", fr: 
 const idioma = IDIOMA[r.idioma] ? r.idioma : IDIOMA[sel.idioma_tela] ? sel.idioma_tela : "pt";
 if (nome) cm += `- Me chame de **${nome}**.\n`;
 cm += `- Responda em ${IDIOMA[idioma]}.\n`;
+if (negocio) cm += `- Meu negócio: ${negocio}.\n`;
 if (objetivo) cm += `- Meu objetivo para os próximos 30 dias: ${objetivo}. Quando fizer sentido, sugira passos que me aproximem dele.\n`;
 const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join("; ")}; e ${l.at(-1)}` : l[0]);
 if (areas.length) cm += `- Trabalho com: ${juntar(areas).toLowerCase()}.\n`;

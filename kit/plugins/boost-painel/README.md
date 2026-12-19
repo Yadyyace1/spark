@@ -9,6 +9,7 @@ O painel **Hoje** do Spark, em dois lugares:
 /plugin install boost-painel --marketplace Yadyyace1/spark
 ```
 
+- **Com o Spark Agente instalado**: dois cartões mostram as tarefas do Spark (um clique conclui ou pede para ele começar) e o que ele já sabe do seu negócio.
 - **"O que vamos criar hoje?"**: um campo para escrever o pedido. Enter envia para o Claude.
 - **Atalhos**: pedidos de um clique, escolhidos em `/config` (separados por `|`) ou no onboarding.
 - **Métricas**: conversas do dia, projetos, lembretes e barras do contexto e dos limites de 5 horas (com o horário em que zera) e da semana.
