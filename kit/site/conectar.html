@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spark · Conectar ao Claude</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="estilo.css" />
+  <link rel="stylesheet" href="agente.css" />
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <div class="ceu" aria-hidden="true"></div>
+  <main class="wrap">
+    <div class="painel">
+      <div style="text-align:center"><img src="logo.svg" alt="" width="56" height="56" style="margin:0 auto" />
+        <h1 class="titulo-agente" data-en="Connect Spark to Claude">Conectar o Spark ao Claude</h1></div>
+
+      <p class="centro" id="carregando" role="status" data-en="Just a moment…">Um instante…</p>
+      <div id="entrar"></div>
+      <p class="erro centro" id="erro" role="alert"></p>
+
+      <div class="oculto" id="pedido">
+        <p class="centro"><b id="aplicativo"></b> <span data-en="wants to use your Spark account">quer usar a sua conta do Spark</span><br /><span class="nota" id="conta"></span></p>
+        <h2 class="sub" data-en="It will be able to">Ele vai poder</h2>
+        <ul class="lista-simples">
+          <li data-en="See and rewrite what Spark knows about your business">Ver e reescrever o que o Spark sabe do seu negócio</li>
+          <li data-en="See, create and complete tasks">Ver, criar e concluir tarefas</li>
+          <li data-en="See, create and update your customers">Ver, criar e atualizar os seus clientes</li>
+          <li data-en="Read what your cloud agent delivered">Ler o que o agente da nuvem entregou</li>
+        </ul>
+        <h2 class="sub" data-en="It will not be able to">Ele não vai poder</h2>
+        <ul class="lista-simples nao">
+          <li data-en="Delete tasks or customers, send messages or make payments">Apagar tarefas ou clientes, mandar mensagens nem fazer pagamentos</li>
+          <li data-en="See your password, plan or payment details">Ver a sua senha, o seu plano ou os dados de pagamento</li>
+        </ul>
+        <p class="nota centro" id="destino"></p>
+        <div class="acoes" style="margin-top:14px">
+          <button class="bt contorno" type="button" id="negar" data-en="Don't allow">Não permitir</button>
+          <button class="bt ambar" type="button" id="permitir" data-en="Allow">Permitir</button>
+        </div>
+        <p class="nota centro" data-en="Only continue if you started this in Claude.">Só continue se foi você que começou isto no Claude.</p>
+      </div>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="conectar.js"></script>
+</body>
+</html>

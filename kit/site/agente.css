@@ -1,0 +1,67 @@
+/* Páginas do agente (agente.html e conectar.html). As cores vêm de estilo.css. */
+.titulo-agente { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; margin: 14px 0 6px; max-width: none; }
+.centro { text-align: center; }
+.nota { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+.sub { font-size: 15px; margin: 22px 0 8px; }
+.entrar { margin-top: 18px; }
+.entrar .bt { width: 100%; }
+.entrar .nota { text-align: center; margin-top: 14px; }
+.lista-simples { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+.lista-simples li { display: flex; gap: 10px; }
+.lista-simples li::before { content: "✓"; color: var(--verde); font-weight: 700; }
+.lista-simples.nao li::before { content: "✕"; color: var(--suave); }
+
+/* painel do agente */
+.agente { padding: 34px 0 70px; }
+.agente > h1 { font-size: 32px; margin: 0; max-width: none; }
+.agente > .nota { margin: 4px 0 24px; font-size: 16px; }
+.colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.colunas .inteira { grid-column: 1 / -1; }
+@media (max-width: 860px) { .colunas { grid-template-columns: minmax(0, 1fr); } }
+.agente .cartao { overflow: visible; }
+.agente .cartao:hover { transform: none; border-color: var(--borda); }
+.agente .cartao > .nota { margin: 0 0 14px; }
+.agente textarea.campo { min-height: 260px; resize: vertical; line-height: 1.55; }
+.agente .campo { max-width: 100%; }
+.rodape-cartao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.itens { list-style: none; margin: 0; padding: 0; }
+.itens > li { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-top: 1px solid var(--borda); font-size: 15px; }
+.itens > li:first-child { border-top: 0; }
+.itens .miolo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.itens small { display: block; color: var(--suave); font-size: 13px; }
+.itens small.atrasada { color: #ef8a6b; }
+.itens input[type="checkbox"], .marcar input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ambar); flex: none; }
+.itens button.linha { flex: 1; min-width: 0; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.itens button.linha:hover b { text-decoration: underline; }
+.tirar { background: none; border: 0; color: var(--suave); cursor: pointer; font-size: 14px; padding: 2px 6px; }
+.tirar:hover { color: var(--texto); }
+.vazio { color: var(--suave); font-size: 15px; margin: 4px 0 12px; }
+.nova-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.nova-linha .campo { margin: 0; flex: 1 1 180px; }
+.nova-linha .campo[type="date"] { flex: 0 1 160px; }
+.endereco { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 12px; border: 1px solid var(--borda); background: var(--campo); margin: 10px 0 14px; }
+.endereco code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select: all; }
+.agente ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: var(--suave); }
+
+/* rotinas */
+.form-rotina { display: grid; gap: 14px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--borda); }
+.form-rotina .campo { margin: 0; }
+.form-rotina > label, .form-rotina fieldset { display: grid; gap: 6px; font-size: 14px; color: var(--suave); border: 0; margin: 0; padding: 0; }
+.form-rotina textarea.campo { min-height: 74px; }
+.dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.dias label { cursor: pointer; }
+.dias input { position: absolute; opacity: 0; pointer-events: none; }
+.dias span { display: grid; place-items: center; min-width: 46px; height: 38px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--borda); color: var(--texto); font-size: 14px; }
+.dias input:checked + span { background: var(--ambar); border-color: var(--ambar); color: #1a1206; font-weight: 600; }
+.dias input:focus-visible + span { outline: 2px solid #e0a33b88; outline-offset: 2px; }
+.marcar { display: flex !important; align-items: center; gap: 10px; color: var(--texto) !important; }
+.marcar input { margin: 0; }
+
+/* entregas */
+.entrega { border: 1px solid var(--borda); border-radius: 14px; padding: 0; margin: 0 0 10px; max-width: none; }
+.entrega summary { padding: 14px 18px; }
+.entrega summary .miolo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entrega summary small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; }
+.entrega.nova { border-color: var(--ambar); }
+.entrega .texto { margin: 0; padding: 0 18px 14px; color: var(--item); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.entrega .rodape-cartao { padding: 0 18px 16px; }

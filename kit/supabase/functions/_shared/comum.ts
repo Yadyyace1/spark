@@ -82,3 +82,8 @@ export function maisUmAno(ativoAte: string | null | undefined) {
   const base = Math.max(Date.now(), ativoAte ? new Date(ativoAte).getTime() : 0)
   return new Date(base + 366 * 24 * 3600 * 1000).toISOString()
 }
+
+/** O token é de um aplicativo conectado pelo OAuth (o Claude), e não da sessão do site? Use só depois de conferir o token. */
+export function deAplicativo(token: string): boolean {
+  try { return !!JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).client_id } catch { return true }
+}

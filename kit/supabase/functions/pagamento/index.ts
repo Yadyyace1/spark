@@ -3,7 +3,7 @@
 //   - Mercado Pago (Brasil): Pix, boleto e cartão em até 12x. O anual é um pagamento por ano, sem renovação automática.
 //   - Stripe (internacional): cartão de qualquer país. O anual é uma assinatura que renova sozinha.
 // Os dados do cartão nunca passam pelo Spark: a pessoa digita direto nas páginas do Mercado Pago ou do Stripe.
-import { admin, mercadoPago, PARCELAS, PLANOS, type Plano, SITE, stripe, responder, cors } from "../_shared/comum.ts"
+import { admin, deAplicativo, mercadoPago, PARCELAS, PLANOS, type Plano, SITE, stripe, responder, cors } from "../_shared/comum.ts"
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) })
@@ -15,6 +15,8 @@ Deno.serve(async (req) => {
   const db = admin()
   const { data: quem, error: erroUsuario } = await db.auth.getUser(token)
   if (erroUsuario || !quem.user) return responder(req, 401, { erro: "entre de novo" })
+  // O Claude conectado (função "conector") não mexe em pagamento: só a pessoa, na página da conta.
+  if (deAplicativo(token)) return responder(req, 403, { erro: "abra a página da sua conta para isso" })
   const usuario = quem.user
 
   let pedido: { acao?: string; plano?: string; provedor?: string }

@@ -280,3 +280,5 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.crm_lista() from public, anon;
 grant execute on function public.crm_lista() to authenticated;
+
+-- O agente na nuvem e o conector do Claude ficam num arquivo à parte: rode também migracao-0.25-agente.sql (veja AGENTE.md).
