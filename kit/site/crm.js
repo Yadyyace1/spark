@@ -175,7 +175,9 @@ $("apagar").addEventListener("click", async () => {
 // ---------- exportar (abre no Excel e no Google Planilhas) ----------
 $("exportar").addEventListener("click", () => {
   const colunas = ["Nome", "E-mail", "Telefone", "Etapa", "Plano", "Origem", "Etiquetas", "Entrou em", "Último acesso", "Anotações"]
-  const celula = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`
+  // Um nome como "=HYPERLINK(...)" viraria fórmula no Excel: o apóstrofo na frente mantém como texto (telefone "+55..." passa).
+  const texto = (v) => { const s = String(v ?? ""); return /^\s*[=+\-@]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s) ? "'" + s : s }
+  const celula = (v) => `"${texto(v).replace(/"/g, '""')}"`
   const linhas = contatos.map((c) => [c.nome, c.email, c.telefone, ETAPAS[c.etapa]?.curto ?? c.etapa, plano(c), c.origem, (c.etiquetas ?? []).join(", "),
     data(c.criado_em), c.ultimo_acesso ? data(c.ultimo_acesso) : "", c.notas].map(celula).join(";"))
   const csv = "﻿" + [colunas.map(celula).join(";"), ...linhas].join("\r\n")

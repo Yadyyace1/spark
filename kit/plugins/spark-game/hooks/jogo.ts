@@ -10,6 +10,10 @@
 // contra formações de bugs, com chefe), Faísca (pegar ideias e desviar de bugs), Caça-bugs (clicar nos
 // bugs antes que fujam) e Constelação (repetir a ordem das estrelas). Os jogos só correm com o Claude
 // trabalhando. Os personagens do Enxame são artes do PixelLab: cada pixel opaco vira uma gaussiana.
+//
+// Números: uma gaussiana também pode carregar um algarismo (materiais DIGITO + n) ou bits 0/1 (BIT). É
+// assim que são feitos os tiros (o número é o poder da nave), as explosões, a chama do motor, os rastros e
+// o número da onda. Regra do jogo: número nunca machuca; o que machuca é desenhado em x X #.
 
 import type { ClientModule, ClientSurface, JsonValue } from 'claude-code'
 
@@ -45,6 +49,8 @@ const LUA = 4
 const IDEIA = 5
 const FAISCA = 6
 const SPRITE = 7
+const BIT = 8 // 0 e 1 piscando
+const DIGITO = 16 // DIGITO + n: a célula mostra o algarismo n
 
 const RAMPAS: string[] = [
   ' .:-=+*#%@', // luz
@@ -57,6 +63,20 @@ const RAMPAS: string[] = [
   ' .:-=+*%#@', // sprite (os personagens do PixelLab)
 ]
 const GRAMA_N = [".,'`", ",;:'\"", '|/\\;!', '|/\\Il']
+
+// Fonte 3x5 dos números grandes (cada linha são 3 bits)
+const FONTE = [
+  [7, 5, 5, 5, 7],
+  [2, 6, 2, 2, 7],
+  [7, 1, 7, 4, 7],
+  [7, 1, 3, 1, 7],
+  [5, 5, 7, 1, 1],
+  [7, 4, 7, 1, 7],
+  [7, 4, 7, 5, 7],
+  [7, 1, 2, 2, 2],
+  [7, 5, 7, 5, 7],
+  [7, 5, 7, 1, 7],
+]
 
 // paleta da marca Spark + o cenário
 const AMBAR = 0xe0a33b
@@ -119,6 +139,9 @@ type Estrela = { fx: number; fy: number; s: number; a: number; fase: number }
 type Brasa = { X: number; Y: number; Z: number; s: number; cor: number; a: number; sobe: number }
 type Mundo = { tufos: Tufo[]; estrelas: Estrela[]; brasas: Brasa[]; rolagem: number }
 type Brilho = { X: number; Y: number; Z: number; vx: number; vy: number; vz: number; vida: number; cor: number; mat: number }
+
+// um número que sobe e some: dano, pontos, segundos perdidos
+type Numero = { X: number; Y: number; Z: number; s: string; cor: number; vida: number }
 
 type Coisa = { tipo: 'ideia' | 'bug'; X: number; Y: number; Z: number; raio: number; fase: number }
 type Faisca = {
@@ -198,7 +221,7 @@ type Inimigo = {
 type Tiro = { X: number; Y: number; vx: number }
 type Gota = { X: number; Y: number; vx: number; vy: number; fase: number }
 type Item = { tipo: 'ideia' | 'energia'; X: number; Y: number; fase: number }
-type Chefe = { X: number; Y: number; vida: number; max: number; fase: number; flash: number; tiro: number; escolta: number; entra: number }
+type Chefe = { X: number; Y: number; vida: number; max: number; fase: number; flash: number; tiro: number; escolta: number; entra: number; dano: number; danoEm: number }
 type Poeira = { X: number; Y: number; Z: number; s: number; a: number; cor: number }
 type Enxame = {
   t: number
@@ -234,6 +257,7 @@ type App = {
   t: number
   semente: number
   mundo: Mundo
+  numeros: Numero[]
   e: Enxame | null
   f: Faisca | null
   b: Bugs | null
@@ -508,7 +532,41 @@ function estoura(app: App, lista: Brilho[], X: number, Y: number, Z: number, cor
       vz: entre(app, -1.2, 1.6),
       vida: entre(app, 0.6, 1),
       cor: acaso(app) < 0.45 ? BRANCO : cor,
-      mat: acaso(app) < 0.5 ? ESTRELA : LUZ,
+      mat: acaso(app) < 0.25 ? ESTRELA : BIT,
+    })
+  }
+}
+
+// solta um número que sobe a partir de um ponto do mundo
+function numero(app: App, X: number, Y: number, Z: number, s: string, cor: number) {
+  app.numeros.push({ X, Y, Z, s, cor, vida: 1 })
+  if (app.numeros.length > 30) app.numeros.shift()
+}
+
+function passoNumeros(app: App) {
+  for (const n of app.numeros) {
+    n.Y += 0.16 * n.Z * DT // a mesma subida na tela em qualquer profundidade
+    n.vida -= DT * 1.1
+  }
+  app.numeros = app.numeros.filter(n => n.vida > 0)
+}
+
+// Um número grande feito de splats, em que cada gaussiana carrega o próprio algarismo.
+// cx, cy e o tamanho do pixel da fonte (pc colunas, pl linhas) são em células de texto.
+function numeroGrande(out: G2[], n: number, cx: number, cy: number, pc: number, pl: number, cor: number, alfa: number) {
+  if (alfa < 0.02) return
+  const ds = String(n)
+  const largura = (ds.length * 4 - 1) * pc
+  const c00 = (pc * 0.34) ** 2, c11 = (pl * ASP * 0.36) ** 2
+  for (let j = 0; j < ds.length; j++) {
+    const d = Number(ds[j])
+    FONTE[d]!.forEach((bits, y) => {
+      for (let x = 0; x < 3; x++) {
+        if (!(bits & (4 >> x))) continue
+        const u = cx - largura / 2 + (j * 4 + x + 0.5) * pc
+        const w = (cy + (y - 2) * pl) * ASP
+        out.push({ z: 2, u, v: w, c00, c01: 0, c11, cor, a: 0.97 * alfa, mat: DIGITO + d })
+      }
     })
   }
 }
@@ -578,6 +636,7 @@ function passoFaisca(app: App, s: Faisca, avisa: (d: JsonValue) => void) {
         if (c.tipo === 'ideia') {
           s.pontos += s.combo
           s.ideias += 1
+          numero(app, c.X, c.Y + 0.35, PZ, `+${s.combo}`, DOURADO)
           s.combo = Math.min(9, s.combo + 1)
           s.comboMax = Math.max(s.comboMax, s.combo)
           estoura(app, s.brilhos, c.X, c.Y, PZ + 0.1, DOURADO, 10)
@@ -585,6 +644,7 @@ function passoFaisca(app: App, s: Faisca, avisa: (d: JsonValue) => void) {
           s.vidas -= 1
           s.combo = 1
           s.flash = 1
+          numero(app, c.X, c.Y + 0.35, PZ, '-1 vida', VERMELHO)
           estoura(app, s.brilhos, c.X, c.Y, PZ + 0.1, VERMELHO, 12)
           if (s.vidas <= 0) {
             s.fim = true
@@ -617,7 +677,7 @@ function cenaFaisca(out: G2[], v: Vista, app: App, s: Faisca) {
   for (let i = 1; i < s.rastro.length; i++) {
     const r = s.rastro[i]!
     const q = 1 - i / s.rastro.length
-    projeta(out, v, r.x, r.y, PZ + i * 0.12, iso(0.035 + 0.05 * q), i < 4 ? k.b : k.a, 0.55 * q, FAISCA)
+    projeta(out, v, r.x, r.y, PZ + i * 0.12, iso(0.035 + 0.05 * q), i < 4 ? k.b : k.a, 0.7 * q, i < 3 ? FAISCA : BIT)
   }
   const giro = s.t * 1.2 + Math.max(-0.5, Math.min(0.5, -s.vx * 0.08))
   modelo(out, v, MODELOS_FAISCA[app.cor] ?? MODELOS_FAISCA[0]!, s.px, s.py, PZ, giro, 1.35, s.fim ? 0.4 : 1)
@@ -722,6 +782,7 @@ function cliqueBugs(app: App, s: Bugs, cx: number, cy: number) {
   if (melhor.tipo === 'bug') {
     s.pontos += s.combo
     s.bugs += 1
+    numero(app, melhor.X, Y + 0.5, melhor.Z, `+${s.combo}`, DOURADO)
     s.combo = Math.min(5, s.combo + 1)
     s.comboMax = Math.max(s.comboMax, s.combo)
     s.manchas.push({ X: melhor.X, Z: melhor.Z, vida: 1 })
@@ -729,6 +790,7 @@ function cliqueBugs(app: App, s: Bugs, cx: number, cy: number) {
   } else {
     s.errosIdeia += 1
     s.combo = 1
+    numero(app, melhor.X, Y + 0.5, melhor.Z, '-2s', VERMELHO)
     s.flash = 1
     s.duracao = Math.max(s.t, s.duracao - 2)
     estoura(app, s.brilhos, melhor.X, Y, melhor.Z, DOURADO, 10)
@@ -1273,7 +1335,7 @@ function novaOnda(app: App, s: Enxame, m: Med) {
   s.chefe = null
   if (s.onda % 5 === 0) {
     const vida = 40 + s.onda * 8
-    s.chefe = { X: 0, Y: m.hy * 2, vida, max: vida, fase: 0, flash: 0, tiro: 2, escolta: 4, entra: 0 }
+    s.chefe = { X: 0, Y: m.hy * 2, vida, max: vida, fase: 0, flash: 0, tiro: 2, escolta: 4, entra: 0, dano: 0, danoEm: 0 }
 
     return
   }
@@ -1303,6 +1365,7 @@ function atingeNave(app: App, s: Enxame, m: Med, avisa: (d: JsonValue) => void) 
   s.invul = 2.2
   s.flash = 1
   s.gotas = []
+  numero(app, s.px, m.ny + m.nh * 0.7, ZJ, '-1 vida', VERMELHO)
   estoura(app, s.brilhos, s.px, m.ny, ZJ - 0.3, BRASA, 22)
   if (s.vidas <= 0) {
     s.fim = true
@@ -1314,6 +1377,7 @@ function derruba(app: App, s: Enxame, i: Inimigo, comPontos: boolean) {
   estoura(app, s.brilhos, i.X, i.Y, ZJ - 0.3, COR_BUG[i.tipo]!, 14)
   if (!comPontos) return
   s.pontos += PONTOS_BUG[i.tipo]!
+  numero(app, i.X, i.Y, ZJ, `+${PONTOS_BUG[i.tipo]!}`, DOURADO)
   s.abates += 1
   const r = acaso(app)
   if (r < 0.045 && s.poder < 4) s.itens.push({ tipo: 'energia', X: i.X, Y: i.Y, fase: 0 })
@@ -1339,9 +1403,9 @@ function passoEnxame(app: App, s: Enxame, avisa: (d: JsonValue) => void) {
     if (s.pausaOnda <= 0) novaOnda(app, s, m)
   }
 
-  // tiro automático: mais poder, mais tiros
+  // tiro automático: mais poder, mais tiros (para enquanto o número da onda está na tela, sem alvo)
   s.recarga -= DT
-  if (s.recarga <= 0) {
+  if (s.recarga <= 0 && s.pausaOnda <= 0.5) {
     const y = m.ny + m.nh * 0.42
     const d = m.nw * 0.22
     if (s.poder === 1) s.tiros.push({ X: s.px, Y: y, vx: 0 })
@@ -1422,6 +1486,13 @@ function passoEnxame(app: App, s: Enxame, avisa: (d: JsonValue) => void) {
   if (c) {
     c.fase += DT
     c.flash = Math.max(0, c.flash - DT * 4)
+    // o dano no chefe é somado e aparece num número só, umas três vezes por segundo
+    c.danoEm -= DT
+    if (c.dano > 0 && c.danoEm <= 0) {
+      numero(app, c.X + entre(app, -0.3, 0.3) * SPR.rei.w * m.pr, c.Y - SPR.rei.h * m.pr * 0.1, ZJ, `-${c.dano}`, BRANCO_Q)
+      c.dano = 0
+      c.danoEm = 0.32
+    }
     const bw = SPR.rei.w * m.pr, bh = SPR.rei.h * m.pr
     const alvoY = m.hy - m.linha * 3.2 - bh / 2
     c.X = Math.sin(c.fase * 0.45) * Math.max(0, m.hx - bw / 2 - 0.2)
@@ -1463,6 +1534,7 @@ function passoEnxame(app: App, s: Enxame, avisa: (d: JsonValue) => void) {
         i.vida -= 1
         i.flash = 1
         if (i.vida <= 0) derruba(app, s, i, true)
+        else numero(app, i.X + m.ew * 0.45, i.Y + m.eh * 0.3, ZJ, '-1', BRANCO_Q)
         break
       }
     }
@@ -1471,11 +1543,13 @@ function passoEnxame(app: App, s: Enxame, avisa: (d: JsonValue) => void) {
       if (Math.abs(t.X - c.X) < bw * 0.38 && Math.abs(t.Y - c.Y) < bh * 0.4) {
         acertou = true
         c.vida -= 1
+        c.dano += 1
         c.flash = 1
         s.pontos += 2
         if (c.vida <= 0) {
           for (let j = 0; j < 5; j++) estoura(app, s.brilhos, c.X + entre(app, -1, 1) * bw * 0.3, c.Y + entre(app, -1, 1) * bh * 0.3, ZJ - 0.3, j % 2 ? DOURADO : 0x4fb3d9, 16)
           s.pontos += 300 + s.onda * 40
+          numero(app, c.X, c.Y, ZJ, `+${300 + s.onda * 40}`, DOURADO)
           s.abates += 1
           for (let j = 0; j < 5; j++) s.itens.push({ tipo: j < 2 ? 'energia' : 'ideia', X: c.X + (j - 2) * m.ew * 0.7, Y: c.Y, fase: j })
           s.chefe = null
@@ -1513,12 +1587,16 @@ function passoEnxame(app: App, s: Enxame, avisa: (d: JsonValue) => void) {
     it.Y = -99
     if (it.tipo === 'ideia') {
       s.pontos += 25
+      numero(app, s.px, m.ny + m.nh * 0.7, ZJ, '+25', DOURADO)
       estoura(app, s.brilhos, s.px, m.ny, ZJ - 0.3, DOURADO, 10)
     } else if (s.poder < 4) {
       s.poder += 1
       app.aviso = { texto: `poder ${s.poder}!`, ate: app.t + 1.5 }
       estoura(app, s.brilhos, s.px, m.ny, ZJ - 0.3, BRASA, 12)
-    } else s.pontos += 50
+    } else {
+      s.pontos += 50
+      numero(app, s.px, m.ny + m.nh * 0.7, ZJ, '+50', DOURADO)
+    }
   }
   s.itens = s.itens.filter(it => it.Y > -m.hy - 1)
   s.brilhos = passoBrilhos(s.brilhos)
@@ -1580,7 +1658,7 @@ function cenaEnxame(out: G2[], v: Vista, app: App, s: Enxame) {
     desenhaSprite(out, v, SPR_BUG[i.tipo]!, i.X, i.Y, ZJ, m.pe, 1, asas, pula, i.flash * 0.8)
   }
   const c = s.chefe
-  if (c) desenhaSprite(out, v, SPR.rei, c.X, c.Y, ZJ + 0.05, m.pr, 1, 1 + 0.02 * Math.sin(c.fase * 3), 1, c.flash * 0.6)
+  if (c) desenhaSprite(out, v, SPR.rei, c.X, c.Y, ZJ + 0.05, m.pr, 1, 1 + 0.02 * Math.sin(c.fase * 3), 1, c.flash * 0.25)
 
   for (const g of s.gotas) {
     projeta(out, v, g.X, g.Y + m.pe * 4, ZJ - 0.12, cov(m.pe * 1.2, m.pe * 3, m.pe), BUG_ESC, 0.5, BUG)
@@ -1589,24 +1667,38 @@ function cenaEnxame(out: G2[], v: Vista, app: App, s: Enxame) {
   }
   const k = CORES[app.cor] ?? CORES[0]!
   for (const t of s.tiros) {
-    projeta(out, v, t.X, t.Y, ZJ - 0.15, cov(m.pe * 1.1, m.pe * 4.5, m.pe), k.b, 0.95, FAISCA)
+    // o tiro é feito do número do poder da nave
+    projeta(out, v, t.X, t.Y, ZJ - 0.15, cov(m.pe * 1.1, m.pe * 4.5, m.pe), k.b, 0.95, DIGITO + s.poder)
     projeta(out, v, t.X, t.Y - m.pe * 2, ZJ - 0.14, iso(m.pe * 3), k.a, 0.22, LUZ)
   }
   for (const it of s.itens) {
     const y = it.Y + Math.sin(it.fase) * m.pe * 2
     projeta(out, v, it.X, y, ZJ - 0.08, iso(m.pe * 6), it.tipo === 'ideia' ? DOURADO : BRASA, 0.18, LUZ)
     desenhaSprite(out, v, it.tipo === 'ideia' ? SPR.ideia : SPR.energia, it.X, y, ZJ - 0.1, m.pe * 0.9, 1)
+    // em volta da energia gira o número do poder que ela dá
+    if (it.tipo === 'energia') {
+      for (let j = 0; j < 4; j++) {
+        const ang = it.fase * 0.6 + (j * Math.PI) / 2
+        projeta(out, v, it.X + Math.cos(ang) * m.pe * 15, y + Math.sin(ang) * m.pe * 13, ZJ - 0.12, iso(m.pe * 1.5), BRANCO_Q, 0.95, DIGITO + Math.min(4, s.poder + 1))
+      }
+    }
   }
   if (!s.fim) {
     const pisca = s.invul > 0 && Math.sin(s.t * 30) > 0 ? 0.3 : 1
     // a chama do motor, na cor da faísca escolhida
     for (let j = 0; j < 4; j++) {
       const tremor = (hash(j, Math.floor(s.t * 15)) - 0.5) * m.pn * 3
-      projeta(out, v, s.px + tremor, m.ny - m.nh * 0.5 - j * m.pn * 2.5, ZJ - 0.02, iso(m.pn * (2.4 - j * 0.45)), j < 2 ? k.c : k.a, (0.8 - j * 0.17) * pisca, FAISCA)
+      projeta(out, v, s.px + tremor, m.ny - m.nh * 0.5 - j * m.pn * 2.5, ZJ - 0.02, iso(m.pn * (2.4 - j * 0.45)), j < 2 ? k.c : k.a, (0.9 - j * 0.15) * pisca, BIT)
     }
     desenhaSprite(out, v, SPR.nave, s.px, m.ny, ZJ - 0.05, m.pn, pisca)
   }
   desenhaBrilhos(out, v, s.brilhos, m.pe * 1.8)
+  // entre as ondas, o número da onda em tamanho grande
+  if (s.pausaOnda > 0 && !s.fim && v.rows >= 21) {
+    const pl = v.rows >= 34 && v.cols >= 60 ? 2 : 1
+    const alfa = Math.max(0, Math.min(1, (2 - s.pausaOnda) * 4, s.pausaOnda * 3))
+    numeroGrande(out, s.onda, v.cols / 2, Math.floor(v.rows * 0.42) - 2.5 * pl - 1, pl * 2, pl, s.onda % 5 === 0 ? VERMELHO : k.b, alfa)
+  }
 }
 
 // ---------- rasterização em células de texto ----------
@@ -1713,6 +1805,13 @@ function rasteriza(lista: G2[], v: Vista, rolagem: number, t: number, comChao = 
           const faixa = GRAMA_N[Math.min(3, Math.floor(l * 4.2))]!
           c = faixa[Math.floor(h * faixa.length)]!
         }
+      } else if (mat === BIT || mat >= DIGITO) {
+        // pouca luz: pontinhos; o resto: o algarismo da gaussiana, ou 0 e 1 trocando algumas vezes por segundo
+        if (l < 0.1) c = ' '
+        else if (l < 0.24) c = '.'
+        else if (l < 0.36) c = ':'
+        else if (mat === BIT) c = hash(x * 5 + 1, y * 11 + Math.floor(t * 5 + hash(x, y))) < 0.5 ? '0' : '1'
+        else c = String(mat - DIGITO)
       } else {
         const rampa = RAMPAS[mat] || RAMPAS[LUZ]!
         c = rampa[Math.min(rampa.length - 1, Math.floor(l * rampa.length))]!
@@ -1918,7 +2017,19 @@ function pausa(app: App, surface: ClientSurface<Local>): [string, string] | null
   return null
 }
 
+// os números que sobem, em texto; no fim da vida vão apagando
+function desenhaNumeros(app: App, q: Quadro) {
+  const v = app.vista
+  for (const n of app.numeros) {
+    const x = Math.round(v.W / 2 + (v.F * n.X) / n.Z - n.s.length / 2) - 1
+    const y = Math.floor((v.H / 2 - (v.F * n.Y) / n.Z) / ASP)
+    if (y < 1 || y > q.rows - 2) continue
+    escreve(q, x, y, ` ${n.s} `, mistura(n.cor, 0x0b0907, n.vida < 0.4 ? 0.75 * (1 - n.vida / 0.4) : 0))
+  }
+}
+
 function desenhaJogo(app: App, q: Quadro, surface: ClientSurface<Local>) {
+  desenhaNumeros(app, q)
   const p = app.props
   const k = CORES[app.cor] ?? CORES[0]!
   let fim: [string, number][] | null = null
@@ -1929,14 +2040,18 @@ function desenhaJogo(app: App, q: Quadro, surface: ClientSurface<Local>) {
       [`${s.pontos} pts`, DOURADO],
       [`onda ${s.onda}`, TXT],
       [`vidas ${'o'.repeat(Math.max(0, s.vidas))}${'-'.repeat(Math.max(0, 3 - s.vidas))}`, VERMELHO],
-      [`poder ${'#'.repeat(s.poder)}${'.'.repeat(4 - s.poder)}`, AMBAR],
+      [`poder ${s.poder}/4`, AMBAR],
       [`recorde ${Math.max(p.recordes.enxame, s.pontos)}`, DIM],
     ])
     const c = s.chefe
     if (c && c.entra >= 1) {
-      const n = Math.max(10, Math.min(40, q.cols - 30))
-      const cheio = Math.max(0, Math.round((n * c.vida) / c.max))
-      centro(q, 1, `REI BESOURO [${'#'.repeat(cheio)}${'-'.repeat(n - cheio)}]`, VERMELHO)
+      // a vida do chefe em bits: 1 aceso, 0 apagado
+      const n = Math.max(8, Math.min(40, q.cols - 38))
+      const cheio = Math.max(0, Math.min(n, Math.ceil((n * c.vida) / c.max)))
+      const barra = `REI BESOURO [${'1'.repeat(cheio)}${'0'.repeat(n - cheio)}] ${c.vida}/${c.max}`
+      const bx = Math.floor((q.cols - barra.length) / 2)
+      escreve(q, bx, 1, barra, VERMELHO)
+      escreve(q, bx + 13 + cheio, 1, '0'.repeat(n - cheio), BORDA)
     }
     if (s.pausaOnda > 0 && !s.fim) {
       const chefe = s.onda % 5 === 0
@@ -2116,6 +2231,7 @@ function novoApp(p: Props, semente: number): App {
     t: 0,
     semente: semente >>> 0 || 1,
     mundo: { tufos: [], estrelas: [], brasas: [], rolagem: 0 },
+    numeros: [],
     e: null,
     f: null,
     b: null,
@@ -2136,6 +2252,7 @@ function novoApp(p: Props, semente: number): App {
 function comeca(app: App, jogo: JogoId) {
   app.tela = jogo
   app.aviso = null
+  app.numeros = []
   app.e = jogo === 'enxame' ? novoEnxame() : null
   app.f = jogo === 'faisca' ? novaFaisca() : null
   app.b = jogo === 'bugs' ? novosBugs() : null
@@ -2201,6 +2318,7 @@ const Jogo: ClientModule<Props, Local> = (props, surface: ClientSurface<Local>) 
       else if (a.tela === 'bugs' && a.b) passoBugs(a, a.b, post)
       else if (a.tela === 'constelacao' && a.c) passoConst(a, a.c, post)
       else passoMundo(a, 1.2)
+      passoNumeros(a)
       redesenha()
     })
     surface.onPointer(e => {

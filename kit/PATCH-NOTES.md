@@ -4,6 +4,17 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.25.0 · 23/12/2026
+- **O Spark virou um agente:** ele conhece o seu negócio, toca uma lista de tarefas, faz o resumo do dia e prepara rotinas. Tem três especialistas: atendimento, marketing e financeiro. Antes de enviar, publicar, apagar ou gastar, ele sempre pede o seu OK.
+- **Seu agente também na conta do Spark:** a memória, as tarefas e os clientes ficam numa página sua, que você pode conectar ao Claude.
+- **Troque o ícone do Claude no Windows:** 14 ícones para escolher, no assistente, no painel Hoje ou com `/icone`.
+- **Spark Arcade:** quatro joguinhos para passar o tempo enquanto o Claude trabalha, com desafios do dia. Abra com `/jogo`.
+- **Pode apagar a pasta baixada:** o Spark agora mora numa pasta fixa, e instalar de novo só atualiza, sem perder as suas escolhas.
+- **Chaves mais fáceis:** toque nos serviços que você usa e cole uma chave de cada vez. Cada uma salva sozinha.
+- **Mais seguro:** o instalador confere se o arquivo baixado é mesmo o que publicamos.
+- **Assistente melhor:** ele lembra onde você parou, e voltar uma etapa não apaga mais as suas escolhas.
+- **Privacidade atualizada:** a página explica o que o seu agente guarda e quando o Claude pode ler.
+
 ## 0.24.2 · 06/12/2026
 - **Mac sem o aviso "A Apple não pôde verificar":** no site, o botão do Mac agora mostra um comando para colar no Terminal, que baixa e abre o Spark direto. O zip continua disponível, com o passo a passo para liberar na primeira vez.
 

@@ -1,6 +1,6 @@
 {
   "name": "boost-temas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Temas do Spark para o app do Claude: 10 visuais (claro e escuro), cinco com fundo animado; fundo próprio (cor, degradê ou foto em mosaico), estilo das mensagens e, no Windows, 14 ícones para o app. Troque com /tema e /icone.",
   "author": {
     "name": "João Vitor"

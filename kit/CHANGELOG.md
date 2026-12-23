@@ -1,13 +1,35 @@
 # Changelog
 
-## Não lançado
+## 0.25.0 — 2026-12-23
 
-- **Plugin novo `spark-game` (Spark Game, a tela se chama Spark Arcade), opcional:** são três minijogos curtos num painel, para passar o tempo enquanto o Claude trabalha.
-  - **Menu:** fica no estilo das Activities do Discord, em que um clique já começa o jogo (ou as teclas 1, 2 e 3).
+- **Instalação numa pasta fixa:** o kit agora fica em `~/.spark/kit` (no Windows, `%USERPROFILE%\.spark\kit`), e não mais na pasta baixada. A pasta de Downloads pode ser apagada depois da instalação. Rodar o instalador de novo atualiza o kit e os plugins no lugar, mantendo as escolhas. Quem já tinha o kit registrado em outra pasta passa para a pasta fixa (o instalador pergunta antes). Uma versão mais velha não rebaixa o kit.
+- **Instaladores mais seguros:**
+  - Windows: o comando do PowerShell confere o SHA-256 do zip com o que o GitHub publicou e apaga o arquivo se for diferente. O `Spark para Windows.exe` chama os programas do Windows pelo caminho completo e só acha os outros (node, claude, winget) nas pastas do PATH.
+  - Mac: aspas e barras no nome da pasta não quebram mais as janelas (o texto vai como argumento do `osascript`). O `site/mac.sh` confere o zip com o `mac_sha256` do `versao.json`.
+  - `instalador/montar_release.py --site` grava `windows_sha256` e `mac_sha256` no `versao.json`.
+- **Plugin novo `spark-agente` (Spark Agente):** transforma o Claude no Spark, um agente que trabalha pelo negócio da pessoa.
+  - Memória do negócio (`/conhecer`), lista de tarefas (`/tarefas`), resumo do dia (`/bom-dia`) e rotinas (`/rotinas`). Fica tudo em `~/.spark/`, só no computador.
+  - **Já começa sabendo do seu negócio:** o assistente pergunta o que a pessoa faz e grava a primeira versão da memória.
+  - **Três especialistas:** atendimento, marketing e financeiro, que o Spark chama quando o trabalho é grande.
+  - Enviar, publicar, apagar e gastar sempre pedem o OK. As tarefas são anotadas sem risco de um texto de e-mail virar comando.
+- **Seu agente na conta do Spark:** página `agente.html` com a memória, as tarefas e os clientes, e um cartão para ela na página da conta. O conector do Spark (função `conector`, com a autorização em `conectar.html`) deixa o Claude ler e atualizar esses dados quando a pessoa pede, e `/sincronizar` junta com o que está no computador. O agente na nuvem aparece como "Em breve".
+- **Ícone do Claude (Windows):** 14 ícones novos para o app do Claude, um para cada tema e mais Pixel, Neon, Rubro-negro e Brasil. Escolha na etapa Aparência do assistente, na aba Visual do painel Hoje, no `/config` ou com `/icone <nome>` (`/icone original` volta ao de fábrica, e `/icone arquivo.ico` usa um ícone seu). Muda o ícone na barra de tarefas e cria um atalho na Área de Trabalho, sem modificar o app.
+- **Assistente:**
+  - **Chaves de API mais rápidas:** no começo, toque nos serviços que você usa e cole as chaves uma de cada vez. Cada uma salva sozinha ao colar, com um passo a passo curto e um placar.
+  - **Segurança:** só aceita pedidos da própria página e com o código da execução, escolhe os comandos pelo sistema real do computador e recusa chaves com quebra de linha. Dependências atualizadas (`cross-spawn`, `minimatch`).
+  - **Correções:** escolher um item na Personalização não traz mais de volta cartões que já tinham passado (o botão "Reordenar pelo vibed" reorganiza quando a pessoa quiser); voltar uma etapa não apaga mais a recomendação ajustada; recarregar a página durante a instalação volta para a instalação; categorias e ícones certos em todos os idiomas; o progresso é lembrado entre uma abertura e outra; barras de rolagem certas no tema escuro.
+- **Painel Hoje:** mostra as tarefas do Spark e o que ele já sabe, com um clique para concluir.
+- **Site:**
+  - Privacidade: o que o agente guarda, para quê, e quando a Anthropic (Claude) recebe esses dados, em português e em inglês.
+  - CRM: na planilha exportada, um nome ou uma anotação que começa como fórmula sai como texto.
+  - Celular: campos e botões num tamanho melhor para o toque.
+- **Plugin novo `spark-game` (Spark Game, a tela se chama Spark Arcade), opcional:** são quatro minijogos curtos num painel, para passar o tempo enquanto o Claude trabalha.
+  - **Menu:** fica no estilo das Activities do Discord, em que um clique já começa o jogo (ou as teclas de 1 a 4).
+    - **Enxame:** a nave-faísca atira sozinha nos bugs que descem em formação. Você move com o mouse ou as setas, pega a energia para aumentar o tiro (até 4 níveis) e enfrenta o Rei Besouro a cada 5 ondas. São 3 vidas. Os personagens são artes do PixelLab, em que cada pixel vira uma gaussiana.
     - **Faísca:** você é a faísca do Spark, pega as ideias (combo até x9) e desvia dos bugs. São 3 vidas, e a velocidade sobe a cada 15 s.
     - **Caça-bugs:** você clica nos bugs que saem do chão antes que fujam. Clicar numa ideia custa 2 s. Cada rodada dura 30 s.
     - **Constelação:** você repete a ordem em que as estrelas acendem, clicando nelas ou usando as teclas 1 a 7. A cada acerto, a sequência cresce uma estrela.
-  - **Desafios do dia:** são três por dia, um de cada jogo, sorteados pela data (por exemplo, "esmague 18 bugs numa rodada"). Cada desafio dá de 10 a 30 faíscas, e cumprir os três dá mais 20.
+  - **Desafios do dia:** são quatro por dia, um de cada jogo, sorteados pela data (por exemplo, "esmague 18 bugs numa rodada"). Cada desafio dá de 10 a 30 faíscas, e cumprir todos dá mais 20.
     - As faíscas são pontos do jogo, sem cripto e sem prêmio.
     - Elas destravam cores novas para a faísca: Violeta, Gelo, Esmeralda e Rubi.
   - **Reage ao Claude:** o jogo corre só enquanto o Claude trabalha (`session.state` = busy). Ele pausa quando o Claude espera uma resposta, quando a resposta chega ou quando a janela sai de foco.
@@ -15,9 +37,11 @@
   - **Visual:** tudo continua feito de Gaussian splats montados por código (projeção EWA, como no 3DGS). A diferença é que o "pixel" agora é uma célula de texto. A luz de cada célula escolhe um caractere ASCII colorido, num cenário noturno com lua, estrelas, brasas e grama que se mexe, no estilo dos jogos em ASCII.
     - O desenho fica num `Box` `mono`, então a grade é a mesma no app e no terminal, e o clique cai na célula certa.
     - Quem desenha é o processador, sem placa de vídeo: uns 4 ms por quadro a 15 fps na janela inteira.
+  - **Números:** no Enxame, os tiros são feitos do número do poder da nave, o próximo poder gira em volta da energia e a vida do Rei Besouro é uma barra de 1 e 0. O dano e os pontos sobem na tela, e as explosões voam em 0 e 1.
   - **Dados:** os recordes de cada jogo, as partidas, as faíscas, a cor escolhida e o progresso dos desafios ficam só no computador (`$.store`). O recorde da versão anterior do jogo é aproveitado.
   - **Onde está registrado:** nos dois `marketplace.json`, no catálogo do assistente (`Arte e jogos`) e nas traduções dos 9 idiomas.
   - **Para saber mais:** o conceito está em `plugins/spark-game/CONCEITO.md`.
+- boost-onboarding 0.11.0, boost-painel 0.6.0, boost-temas 0.3.0, spark-agente 0.1.0, spark-game 0.1.0.
 
 ## 0.24.2 — 2026-12-06
 

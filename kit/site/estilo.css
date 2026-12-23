@@ -455,3 +455,11 @@ dialog.ficha::backdrop { background: #0009; backdrop-filter: blur(3px); }
 .mac-zip { margin: 12px 0 0; font-size: 12.5px; color: var(--suave); }
 .mac-zip a { color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); transition: border-color .2s; }
 .mac-zip a:hover { border-color: var(--ambar); }
+
+/* ---------- celular: campos de 16px (menos que isso o iPhone dá zoom) e alvos de toque maiores ---------- */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+  .link, .links-rodape a, .cookies a { display: inline-block; padding-block: 8px; margin-block: -8px; }
+  .perguntas summary, .faq summary, details summary { padding-block: 4px; }
+}
+@media (max-width: 480px) { .social .rede { flex: 0 1 calc(33.333% - 6px); } }

@@ -68,9 +68,10 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | Módulo | Para quem | O que traz |
 |---|---|---|
 | **boost-onboarding** | quem está começando | o assistente no navegador (`/onboarding`), que recomenda e instala tudo |
+| **spark-agente** | donos de negócio e autônomos | o Claude vira o **Spark**: conhece o seu negócio, toca a lista de tarefas, faz o resumo do dia e tem especialistas de atendimento, marketing e financeiro |
 | **boost-base** | todo mundo | economia de tokens, setup no Windows, `/diagnostico` (monta o seu perfil), `/boost-setup`, guia de conectores, checagem de segurança antes de lançar um app, barra de status |
 | **boost-painel** | todo mundo | o painel **Hoje** ao lado do chat: pedido rápido, métricas, projetos, arquivos, visual e lembretes |
-| **boost-temas** | todo mundo | temas para o app do Claude, claros e escuros, alguns com fundo animado |
+| **boost-temas** | todo mundo | temas para o app do Claude, claros e escuros, alguns com fundo animado, e 14 ícones para o app no Windows |
 | **boost-backup** | todo mundo | as suas configurações num arquivo só, para trocar de conta ou de computador |
 | **boost-criacao** | todo mundo | 29 skills em português: vídeo, roteiros, redes sociais, textos, atendimento e WhatsApp, vendas, estudo, rotina |
 | **boost-design** | arte, posts, pixel art, jogos | Photopea (grátis), PixelLab (chave própria), 3D opcional, *game juice* |
@@ -78,6 +79,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | **boost-web** | quem tem site | testar e depurar sites, publicar na Vercel, referências de interface |
 | **boost-dados** | planilhas e mercado | planilhas, relatórios, dados de mercado (não é recomendação de investimento) |
 | **boost-ads** | tráfego pago | Meta Ads: diagnóstico, metas, estrutura, criativos, textos, políticas (Meta e OAB) e relatório |
+| **spark-game** | quem quer passar o tempo | o **Spark Arcade**: quatro minijogos ao lado do chat, enquanto o Claude trabalha |
 
 ## Comandos para usar no Claude
 
@@ -86,7 +88,12 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | `/guia` | mostra todos os comandos e as suas skills |
 | `/painel` | abre o painel Hoje |
 | `/tema` | troca o visual do app (`/tema` sozinho lista os temas) |
+| `/icone` | troca o ícone do app do Claude (só no Windows) |
 | `/lembrete` | cria um lembrete |
+| `/conhecer` | ensina o seu negócio para o Spark, em 5 minutos |
+| `/tarefas` e `/bom-dia` | a lista de tarefas do Spark e o resumo do dia |
+| `/rotinas` | agenda o Spark para preparar coisas sozinho |
+| `/jogo` | abre o Spark Arcade |
 | `/backup` e `/restaurar` | salvam e trazem de volta as suas configurações |
 | `/onboarding` | abre o assistente de novo, para instalar ou trocar alguma coisa |
 

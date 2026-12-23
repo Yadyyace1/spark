@@ -93,7 +93,7 @@ test('uma partida de Caça-bugs vira recorde, progresso nos desafios e fica guar
   await ui.unmount()
 })
 
-test('três desafios por dia, um de cada jogo, e o bônus quando cumpre os três', () => {
+test('quatro desafios por dia, um de cada jogo, e o bônus quando cumpre todos', () => {
   const dia = '2026-12-15'
   const lista = desafiosDoDia(dia)
   expect(lista.map(x => x.id[0]).sort().join('')).toBe('bcef')

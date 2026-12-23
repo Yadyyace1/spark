@@ -165,8 +165,39 @@ class Instalador : Form
         Environment.SetEnvironmentVariable("Path", maquina + ";" + usuario + ";" + binLocal, EnvironmentVariableTarget.Process);
     }
 
+    // Nenhum programa é chamado só pelo nome: o Windows procura primeiro na pasta do próprio instalador (quase sempre
+    // Downloads), e um powershell.exe ou node.exe largado lá rodaria no lugar do verdadeiro.
+    static string DoWindows(string exe) { return Path.Combine(Environment.SystemDirectory, exe); }
+
+    // Caminho completo de um programa que está no PATH (só em pastas com caminho completo), ou null.
+    static string Achar(string comando)
+    {
+        string[] finais = (Environment.GetEnvironmentVariable("PATHEXT") ?? ".COM;.EXE;.BAT;.CMD").Split(';');
+        foreach (var p in (Environment.GetEnvironmentVariable("Path") ?? "").Split(';'))
+        {
+            try
+            {
+                string pasta = p.Trim().Trim('"');
+                if (pasta.Length < 3 || pasta[1] != ':' && !pasta.StartsWith(@"\\")) continue;
+                foreach (var f in finais)
+                {
+                    string caminho = Path.Combine(pasta, comando + f.Trim());
+                    if (f.Trim().Length > 0 && File.Exists(caminho)) return caminho;
+                }
+            }
+            catch (ArgumentException) { }  // entrada do PATH com caractere inválido
+        }
+        return null;
+    }
+
     int Rodar(string exe, string argumentos, out string saida, bool mostrarLinhas)
     {
+        if (!Path.IsPathRooted(exe))
+        {
+            string achado = Achar(exe);
+            if (achado == null) { saida = "Não achei o programa " + exe + "."; return -1; }
+            exe = achado;
+        }
         var info = new ProcessStartInfo(exe, argumentos)
         {
             UseShellExecute = false, CreateNoWindow = true,
@@ -203,15 +234,15 @@ class Instalador : Form
     int PowerShell(string script)
     {
         string codificado = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-        return Rodar("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + codificado);
+        return Rodar(DoWindows(@"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + codificado);
     }
 
-    bool Tem(string comando) { string s; return Rodar("where.exe", comando, out s, false) == 0; }
+    static bool Tem(string comando) { return Achar(comando) != null; }
 
     string Claude()
     {
         string local = Path.Combine(binLocal, "claude.exe");
-        return File.Exists(local) ? local : "claude";
+        return File.Exists(local) ? local : Achar("claude") ?? "claude";
     }
 
     // Acrescenta uma pasta ao PATH do usuário, se faltar (sem mexer no resto).
@@ -301,7 +332,7 @@ class Instalador : Form
                 throw new Exception("Sem o " + nome + " não dá para continuar.");
             Escrever("Instalando " + nome + " " + origem + "…");
             if (local == null) Rodar("winget", "install --id " + id + " -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity");
-            else if (local.EndsWith(".msi")) Rodar("msiexec.exe", "/i \"" + local + "\" /passive /norestart");
+            else if (local.EndsWith(".msi")) Rodar(DoWindows("msiexec.exe"), "/i \"" + local + "\" /passive /norestart");
             else if (local.EndsWith(".zip"))
             {
                 // uv: só copia uv.exe e uvx.exe para ~\.local\bin
@@ -343,7 +374,7 @@ class Instalador : Form
     {
         if (Logado()) { Escrever("Você já está logado no Claude Code."); return; }
         Avisar("Agora você entra na sua conta do Claude.\n\nVai abrir uma janela preta e, em seguida, o navegador. Entre com a sua conta (a mesma da assinatura) e, quando o navegador disser que deu certo, volte e aperte uma tecla na janela preta.");
-        var info = new ProcessStartInfo("cmd.exe", "/c \"\"" + Claude() + "\" auth login --claudeai & pause\"") { UseShellExecute = true };
+        var info = new ProcessStartInfo(DoWindows("cmd.exe"), "/c \"\"" + Claude() + "\" auth login --claudeai & pause\"") { UseShellExecute = true };
         using (var p = Process.Start(info)) { p.WaitForExit(); }
         if (!Logado()) throw new Exception("O login não foi concluído.");
         Escrever("Login feito.");

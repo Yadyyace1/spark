@@ -12,6 +12,7 @@ Uso (na raiz do repositório):
   uv run kit/instalador/montar_release.py 0.15.0 --site <pasta>  Spark-Windows.zip, Spark-Mac.zip e versao.json,
                                                                   para o botão Baixar do site
 """
+import hashlib
 import json
 import subprocess
 import sys
@@ -72,8 +73,11 @@ def main() -> None:
         montar(win, pasta, {SO_MAC})
         montar(mac, pasta, {SO_WIN})
         mb = lambda p: round(p.stat().st_size / 1048576, 1)
+        # O mac.sh do site confere a impressão digital do zip antes de abrir.
+        sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
         (destino / "versao.json").write_text(json.dumps(
-            {"versao": versao, "data": date.today().isoformat(), "windows_mb": mb(win), "mac_mb": mb(mac)}) + "\n")
+            {"versao": versao, "data": date.today().isoformat(), "windows_mb": mb(win), "mac_mb": mb(mac),
+             "windows_sha256": sha(win), "mac_sha256": sha(mac)}) + "\n")
         return
     saida = Path(args[1]) if len(args) > 1 else RAIZ.parent / f"Spark-Instalador-v{versao}.zip"
     montar(saida, pasta, set())

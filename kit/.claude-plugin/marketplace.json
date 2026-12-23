@@ -56,7 +56,7 @@
     },
     {
       "name": "boost-temas",
-      "description": "Temas para o app do Claude: 7 visuais (claro e escuro), dois com cenário animado. Troque com /tema.",
+      "description": "Temas para o app do Claude: 10 visuais (claro e escuro), cinco com fundo animado, e 14 ícones para o app no Windows. Troque com /tema e /icone.",
       "category": "design",
       "source": "./plugins/boost-temas"
     },
@@ -80,7 +80,7 @@
     },
     {
       "name": "spark-game",
-      "description": "Spark Game: minijogo de Gaussian splats num painel ao lado do chat, que roda enquanto o Claude trabalha e pausa quando ele termina. Abra com /jogo.",
+      "description": "Spark Arcade: quatro minijogos curtos num painel ao lado do chat, que rodam enquanto o Claude trabalha e pausam quando ele termina. Abra com /jogo.",
       "category": "entertainment",
       "source": "./plugins/spark-game"
     }

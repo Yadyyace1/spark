@@ -1,7 +1,7 @@
 {
   "name": "spark-game",
   "version": "0.1.0",
-  "description": "Spark Game (Spark Arcade): três minijogos de Gaussian splats em ASCII, com desafios do dia, que rodam enquanto o Claude trabalha e pausam quando ele termina. Abra com /jogo.",
+  "description": "Spark Game (Spark Arcade): quatro minijogos de Gaussian splats em ASCII, com desafios do dia, que rodam enquanto o Claude trabalha e pausam quando ele termina. Abra com /jogo.",
   "author": {
     "name": "João Vitor"
   },

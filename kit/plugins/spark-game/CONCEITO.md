@@ -16,9 +16,16 @@ Esperar o Claude terminar uma tarefa longa é tempo parado. O **Spark Game** ocu
 
 ## O menu
 
-São três cartões, um por jogo, cada um com o recorde. Embaixo ficam os **desafios do dia**, as **faíscas** e a **cor da faísca**. Um clique no cartão (ou as teclas 1, 2 e 3) começa a partida. Durante o jogo, `< menu` (ou M) volta ao menu.
+São quatro cartões, um por jogo, cada um com o recorde. Embaixo ficam os **desafios do dia**, as **faíscas** e a **cor da faísca**. Um clique no cartão (ou as teclas de 1 a 4) começa a partida. Durante o jogo, `< menu` (ou M) volta ao menu.
 
 ## Os jogos
+
+### Enxame
+- **Você é a nave-faísca**, embaixo da tela. O tiro é automático.
+- Os bugs entram em formação (besouros, mariposas e aranhas), mergulham na sua direção e soltam erros.
+- A cada 5 ondas chega o **Rei Besouro**, com barra de vida, erros em leque e escolta.
+- **Itens:** a lâmpada dá pontos, e a energia aumenta o poder do tiro, até 4 níveis. São 3 vidas.
+- **Controles:** mouse, setas ou A e D.
 
 ### Faísca
 - **Você é a faísca do Spark**, uma estrela de luz com rastro, voando sobre um campo à noite.
@@ -40,11 +47,11 @@ São três cartões, um por jogo, cada um com o recorde. Embaixo ficam os **desa
 
 ## Desafios do dia e faíscas
 
-- **Três desafios por dia, um de cada jogo,** sorteados pela data. Todo mundo tem os mesmos no mesmo dia. Exemplos:
+- **Quatro desafios por dia, um de cada jogo,** sorteados pela data. Todo mundo tem os mesmos no mesmo dia. Exemplos:
   - "Faça 25 pontos numa partida da Faísca";
   - "Esmague 18 bugs numa rodada";
   - "Repita uma sequência de 7 estrelas".
-- **Prêmio:** cada desafio dá 10, 20 ou 30 **faíscas**, conforme a dificuldade, e cumprir os três dá mais 20.
+- **Prêmio:** cada desafio dá 10, 20 ou 30 **faíscas**, conforme a dificuldade, e cumprir todos dá mais 20.
 - **Para que servem as faíscas:** elas **destravam cores da faísca**: Violeta (30), Gelo (80), Esmeralda (150) e Rubi (250). As faíscas não se gastam.
 - **Sem dinheiro:** as faíscas são só pontos do jogo. Não tem cripto, nem prêmio em dinheiro, nem loja.
 
@@ -73,13 +80,22 @@ A cada quadro, a câmera projeta as gaussianas com a mesma conta do Gaussian Spl
 - Cada material tem sua família de caracteres:
   - a grama usa `, ; | / \`;
   - os bugs usam `x X #`;
-  - a lua usa `o O 0 @`.
+  - a lua usa `o O 0 @`;
+  - os números usam o próprio algarismo.
 - A textura da grama é sorteada pela posição no chão, então anda junto com o mundo.
+
+**Os números fazem parte do desenho.** Uma gaussiana também pode carregar um algarismo, e aí a luz dela acende esse número:
+- **Tiros:** são feitos do número do poder da nave. No poder 1 são colunas de 1; no poder 4, de 4.
+- **Energia:** o número do próximo poder gira em volta dela.
+- **Explosões, chama do motor e rastro da faísca:** são feitos de 0 e 1, que trocam algumas vezes por segundo.
+- **Onda:** entre uma onda e outra, o número dela aparece grande, montado com ele mesmo. A nave não atira nessa hora.
+- **Dano e pontos:** sobem do lugar do acerto (`-1`, `+20`). A barra do Rei Besouro é feita de 1 (vida) e 0 (dano).
+- **Regra:** número nunca machuca. O que machuca é desenhado em `x X #`.
 
 **Como fica na tela:**
 - O desenho fica num `Box` `mono`, na grade de caracteres monoespaçados. Por isso é igual no app e no terminal, e o clique cai na célula certa.
 - **Paleta da marca Spark:** âmbar `#e0a33b`, dourado `#f6c66a`, brasa `#ff7a1a` e vermelho `#d9534a`, sobre fundo quase preto. A grama é oliva.
-- **Leve:** de 200 a 300 splats por quadro, a 15 fps, desenhados pelo processador, com uns 4 ms por quadro na janela inteira. A placa de vídeo fica livre.
+- **Leve:** de 200 a 300 splats por quadro (no Enxame, com o Rei Besouro ou muitos bugs, até uns 3.600), a 15 fps, desenhados pelo processador, com uns 4 ms por quadro na janela inteira. A placa de vídeo fica livre.
 - **Tamanho:** se o texto passa do limite do app, os tons de cor diminuem até caber.
 
 ## O que fica guardado

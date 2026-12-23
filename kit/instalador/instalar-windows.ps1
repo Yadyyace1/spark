@@ -22,6 +22,17 @@ $downloads = Join-Path $env:USERPROFILE "Downloads"
 $arquivo = Join-Path $env:TEMP $zip.name
 Invoke-WebRequest $zip.browser_download_url -OutFile $arquivo -UseBasicParsing
 
+# O GitHub publica a impressao digital (SHA-256) de cada arquivo da versao: se o download nao bater, nada e aberto.
+if ($zip.digest -like "sha256:*") {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $fluxo = [IO.File]::OpenRead($arquivo)
+  try { $obtido = [BitConverter]::ToString($sha.ComputeHash($fluxo)).Replace("-", "") } finally { $fluxo.Dispose() }
+  if ($obtido -ne $zip.digest.Substring(7)) {
+    Remove-Item $arquivo -Force
+    throw "O download do Spark veio diferente do publicado. Rode o comando de novo."
+  }
+}
+
 # O zip tem uma pasta "Spark Instalador vX.Y.Z". Se ela já existir, é trocada pela nova.
 $pasta = Join-Path $downloads ($zip.name -replace "^Spark-Instalador-v", "Spark Instalador v" -replace "\.zip$", "")
 if (Test-Path $pasta) { Remove-Item $pasta -Recurse -Force }

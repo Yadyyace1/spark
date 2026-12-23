@@ -17,15 +17,18 @@ SUAVE=$'\033[38;2;168;158;142m'; NEG=$'\033[1m'; FIM=$'\033[0m'
 clear
 printf '\n  %s✦ Spark%s\n  %sVamos deixar o seu Claude pronto. Você só confirma e entra nas suas contas.%s\n\n' "$AMBAR$NEG" "$FIM" "$SUAVE" "$FIM"
 
-# Janelas do próprio macOS para confirmar e avisar (o texto nunca leva aspas duplas).
+# Janelas do próprio macOS para confirmar e avisar. O texto vai como argumento, e não dentro do comando:
+# assim, aspas num nome de pasta não quebram a janela nem viram comando. O \n do texto vira quebra de linha.
 # Sem o "cancel button", o "Agora não" devolvia sucesso igual ao "Continuar" e a recusa era ignorada.
+NL=$'\n'
+com_quebras() { local t=$1; t=${t//\\n/$NL}; printf '%s' "$t"; }
 confirmar() {
   local resposta
-  resposta="$(osascript -e "display dialog \"$1\" with title \"Spark\" buttons {\"Agora não\", \"Continuar\"} default button \"Continuar\" cancel button \"Agora não\" with icon note" 2>/dev/null)" || return 1
+  resposta="$(osascript -e 'on run argv' -e 'display dialog (item 1 of argv) with title "Spark" buttons {"Agora não", "Continuar"} default button "Continuar" cancel button "Agora não" with icon note' -e 'end run' "$(com_quebras "$1")" 2>/dev/null)" || return 1
   case "$resposta" in *Continuar*) return 0 ;; *) return 1 ;; esac
 }
 avisar() {
-  osascript -e "display dialog \"$1\" with title \"Spark\" buttons {\"OK\"} default button \"OK\" with icon note" >/dev/null 2>&1
+  osascript -e 'on run argv' -e 'display dialog (item 1 of argv) with title "Spark" buttons {"OK"} default button "OK" with icon note' -e 'end run' "$(com_quebras "$1")" >/dev/null 2>&1
 }
 etapa() { printf '\n%s●%s %s%s%s\n' "$AMBAR" "$FIM" "$NEG" "$1" "$FIM"; }
 ok() { printf '  %s✓%s %s\n' "$VERDE" "$FIM" "$1"; }

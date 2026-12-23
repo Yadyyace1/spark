@@ -23,6 +23,11 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$SITE/baixar/Spark-Mac.zip" -o "$TMP/spark.zip" \
   || falhar "não consegui baixar o Spark. Confira a internet e rode o comando de novo."
+# Confere se o arquivo chegou igual ao publicado (versao.json traz a impressão digital do zip).
+CERTO="$(curl -fsSL "$SITE/baixar/versao.json" 2>/dev/null | sed -n 's/.*"mac_sha256": *"\([0-9a-f]\{64\}\)".*/\1/p' || true)"
+if [ -n "$CERTO" ] && [ "$(shasum -a 256 "$TMP/spark.zip" | cut -d ' ' -f 1)" != "$CERTO" ]; then
+  falhar "o download veio diferente do publicado. Rode o comando de novo."
+fi
 ditto -x -k "$TMP/spark.zip" "$TMP/x" || falhar "o arquivo veio corrompido. Rode o comando de novo."
 
 ORIGEM="$(find "$TMP/x" -mindepth 1 -maxdepth 1 -type d -name 'Spark Instalador v*' | head -1)"
