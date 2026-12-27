@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.26.0 — 2026-12-27
+
+- **Plugin novo `spark-processos` (Spark Processos), opcional:** consultoria de processos, engenharia de produção e automação industrial.
+  - **6 skills:** `consultoria` (conduz o caso, da primeira conversa à proposta), `mapear-processo`, `indicadores-producao`, `priorizar-automacao`, `projeto-automacao` e `criar-agentes` (desenha, escreve, confere e testa agentes e subagentes).
+  - **4 especialistas (subagentes):** `analista-processos`, `engenheiro-producao`, `arquiteto-automacao` e `revisor-automacao` (este só lê).
+  - **`scripts/mapa.mjs`:** um JSON do processo vira uma página com o mapa em raias (tempos, esperas, voltas e problemas) e um arquivo BPMN 2.0. Não sobrescreve versões.
+  - **`scripts/indicadores.mjs`:** OEE (de um ou de vários turnos), takt, gargalo, capacidade, balanceamento, tempo de travessia e a fila de automação com o cenário conservador.
+  - **`scripts/conferir-agentes.mjs`:** confere arquivos de agente (campos, ferramentas demais, limites, proteção contra ordem escondida em texto).
+  - **Regra do plugin:** a IA lê e recomenda, nunca comanda máquina. Segurança de máquina (NR-12) é de profissional habilitado.
+  - Testes: `node --test kit/plugins/spark-processos/tests/`.
+- **Assistente:** opção "Indústria e engenharia" na pergunta sobre a área de trabalho, que recomenda o Spark Processos. Traduzida nos 9 idiomas.
+- **Versões:** boost-onboarding 0.12.0, boost-base 0.3.2 (o `/diagnostico` também sugere o Spark Processos), spark-processos 0.1.0.
+
 ## 0.25.0 — 2026-12-23
 
 - **Instalação numa pasta fixa:** o kit agora fica em `~/.spark/kit` (no Windows, `%USERPROFILE%\.spark\kit`), e não mais na pasta baixada. A pasta de Downloads pode ser apagada depois da instalação. Rodar o instalador de novo atualiza o kit e os plugins no lugar, mantendo as escolhas. Quem já tinha o kit registrado em outra pasta passa para a pasta fixa (o instalador pergunta antes). Uma versão mais velha não rebaixa o kit.

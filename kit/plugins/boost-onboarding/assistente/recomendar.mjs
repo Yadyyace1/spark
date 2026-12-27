@@ -19,6 +19,7 @@ const FRASES = {
   ecommerce: "você vende online", atendimento: "você atende clientes", musica: "você trabalha com música",
   ia: "você gosta de IA e automação", gestao: "você gerencia projetos",
   fitness: "você trabalha com esporte e saúde", arquitetura: "você projeta espaços",
+  processos: "você cuida de processos e produção",
 };
 
 const PESO = { impulso: 6, essencial: 8 };

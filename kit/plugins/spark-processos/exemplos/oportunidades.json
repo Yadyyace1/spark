@@ -1,0 +1,8 @@
+{
+  "oportunidades": [
+    { "nome": "Ler pedido do e-mail e preparar o lançamento", "vezes_mes": 440, "minutos_por_vez": 12, "custo_hora": 28, "parte_automatizavel_pct": 70, "erros_mes": 44, "custo_por_erro": 60, "erros_evitados_pct": 50, "esforco": 2, "risco": 2, "custo_implantacao": 6000, "custo_mensal": 300 },
+    { "nome": "Estoque atualizado na hora", "vezes_mes": 440, "minutos_por_vez": 20, "custo_hora": 32, "parte_automatizavel_pct": 80, "esforco": 3, "risco": 2, "custo_implantacao": 9000, "custo_mensal": 200 },
+    { "nome": "Tela da ordem no setor", "vezes_mes": 440, "minutos_por_vez": 10, "custo_hora": 25, "parte_automatizavel_pct": 90, "esforco": 2, "risco": 1, "custo_implantacao": 3500, "custo_mensal": 80 },
+    { "nome": "Partida automática da impressora", "vezes_mes": 44, "minutos_por_vez": 15, "custo_hora": 30, "parte_automatizavel_pct": 100, "esforco": 5, "risco": 5, "custo_implantacao": 25000, "custo_mensal": 100 }
+  ]
+}

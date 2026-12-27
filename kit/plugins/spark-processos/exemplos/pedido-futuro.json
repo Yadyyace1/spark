@@ -1,0 +1,33 @@
+{
+  "nome": "Do pedido à produção",
+  "versao": "futuro",
+  "data": "caso fictício",
+  "raias": [
+    { "id": "vendas", "nome": "Vendas" },
+    { "id": "auto", "nome": "Automação" },
+    { "id": "pcp", "nome": "Planejamento" },
+    { "id": "fabrica", "nome": "Fábrica" }
+  ],
+  "passos": [
+    { "id": "ini", "tipo": "inicio", "nome": "Pedido chega por e-mail", "raia": "auto" },
+    { "id": "ler", "tipo": "tarefa", "nome": "Ler o pedido e preparar o lançamento", "raia": "auto", "quem": "agente", "nota": "Confirmar: tempo, só depois do piloto" },
+    { "id": "completo", "tipo": "decisao", "nome": "Completo e dentro do normal?", "raia": "auto" },
+    { "id": "resolver", "tipo": "tarefa", "nome": "Resolver a dúvida com o cliente", "raia": "vendas", "quem": "pessoa" },
+    { "id": "ok", "tipo": "tarefa", "nome": "Conferir e aprovar o lançamento", "raia": "vendas", "quem": "aprovacao" },
+    { "id": "estoque", "tipo": "tarefa", "nome": "Consultar estoque e sugerir data", "raia": "auto", "quem": "sistema", "sistema": "ERP, só leitura" },
+    { "id": "programar", "tipo": "tarefa", "nome": "Aprovar a programação", "raia": "pcp", "quem": "aprovacao" },
+    { "id": "ordem", "tipo": "tarefa", "nome": "Ver a ordem na tela do setor", "raia": "fabrica", "quem": "pessoa" },
+    { "id": "fim", "tipo": "fim", "nome": "Produção começa", "raia": "fabrica" }
+  ],
+  "ligacoes": [
+    { "de": "ini", "para": "ler" },
+    { "de": "ler", "para": "completo" },
+    { "de": "completo", "para": "ok", "rotulo": "Sim" },
+    { "de": "completo", "para": "resolver", "rotulo": "Não" },
+    { "de": "resolver", "para": "ok" },
+    { "de": "ok", "para": "estoque" },
+    { "de": "estoque", "para": "programar" },
+    { "de": "programar", "para": "ordem" },
+    { "de": "ordem", "para": "fim" }
+  ]
+}

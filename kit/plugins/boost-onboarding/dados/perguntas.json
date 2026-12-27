@@ -313,6 +313,18 @@
                 "atendimento": 2,
                 "vendas": 1
               }
+            },
+            {
+              "valor": "industria",
+              "rotulo": "Indústria e engenharia",
+              "descricao": "produção, processos, consultoria",
+              "icone": "factory",
+              "sinais": {
+                "processos": 3,
+                "dados": 2,
+                "automacao": 2,
+                "docs": 1
+              }
             }
           ]
         },

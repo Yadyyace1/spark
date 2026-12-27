@@ -5,7 +5,7 @@ import {
   MessageSquare, Monitor, NotebookPen, Palette, PenLine, PenTool, Radio, Receipt, Rocket, Scale, Scissors, Search, Send,
   Shapes, Share2, Sheet, Shield, ShieldCheck, Shuffle, SlidersHorizontal, Smartphone, Smile, Sprout, Star, StickyNote, Terminal,
   Triangle, Tv, User, UserRound, Users, Video, Wallet, Workflow, Wrench, Zap, Briefcase, HardDriveDownload,
-  Store, Headset, HeartPulse, Presentation, Music, Cpu, Leaf, Home, Dumbbell, Sparkle, UtensilsCrossed, Ruler, Calculator, Plane, type LucideIcon,
+  Store, Headset, HeartPulse, Presentation, Music, Cpu, Leaf, Home, Dumbbell, Sparkle, UtensilsCrossed, Ruler, Calculator, Plane, Factory, type LucideIcon,
 } from "lucide-react"
 import { categoriaOriginal } from "./i18n"
 
@@ -15,7 +15,7 @@ const ICONES: Record<string, LucideIcon> = {
   dev: Code2, design: Palette, marketing: Megaphone, conteudo: Clapperboard, juridico: Scale, jogos: Gamepad2,
   financas: Coins, estudos: GraduationCap, gestao: Briefcase, stream: Radio,
   ecommerce: Store, atendimento: Headset, saude: HeartPulse, educacao: Presentation, musica: Music, ia: Cpu,
-  imobiliario: Home, fitness: Dumbbell, beleza: Sparkle, restaurante: UtensilsCrossed, arquitetura: Ruler, contabilidade: Calculator, rh: Users, eventos: Plane,
+  imobiliario: Home, fitness: Dumbbell, beleza: Sparkle, restaurante: UtensilsCrossed, arquitetura: Ruler, contabilidade: Calculator, rh: Users, eventos: Plane, industria: Factory,
   // tarefas
   escrever: PenLine, planilhas: Sheet, imagens: Image, video: Clapperboard, redes: Share2, anuncios: Megaphone,
   programar: Code2, pesquisar: Search, agenda: CalendarClock, automatizar: Workflow, cobrar: Receipt, estudar: BookOpen,

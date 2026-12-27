@@ -1,0 +1,11 @@
+{
+  "tempo_disponivel_min": 440,
+  "demanda": 400,
+  "pecas_em_processo": 900,
+  "postos": [
+    { "nome": "Corte", "ciclo_s": 45, "recursos": 1, "eficiencia_pct": 85 },
+    { "nome": "Impressão", "ciclo_s": 110, "recursos": 2, "eficiencia_pct": 70 },
+    { "nome": "Colagem", "ciclo_s": 58, "recursos": 1, "eficiencia_pct": 90 },
+    { "nome": "Embalagem", "ciclo_s": 50, "recursos": 1, "eficiencia_pct": 95 }
+  ]
+}

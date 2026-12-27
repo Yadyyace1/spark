@@ -49,6 +49,12 @@
       "source": "./kit/plugins/boost-ads"
     },
     {
+      "name": "spark-processos",
+      "description": "Spark Processos: consultoria de processos e automação industrial em português. Mapa do processo (página e BPMN), OEE, takt e gargalo, prioridades com retorno, agentes e subagentes, projeto e proposta, com 4 especialistas.",
+      "category": "productivity",
+      "source": "./kit/plugins/spark-processos"
+    },
+    {
       "name": "boost-onboarding",
       "description": "Onboarding guiado: assistente no navegador pergunta como a pessoa trabalha, recomenda conectores, plugins e instaladores (custo e peso em tokens) e o Claude instala tudo item por item.",
       "category": "productivity",

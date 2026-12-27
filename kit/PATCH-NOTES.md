@@ -4,6 +4,13 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.26.0 · 27/12/2026
+- **Spark Processos, para quem cuida de processos, produção ou consultoria:** conte como o trabalho funciona e receba o mapa do processo, com os tempos, as esperas e o que falta confirmar. Comece com `/consultoria`.
+- **Contas de produção prontas:** eficiência das máquinas (OEE), ritmo, gargalo e o que vale automatizar primeiro, com o tempo para se pagar.
+- **Agentes sob medida:** o Spark ajuda a decidir se você precisa de um agente de IA, escreve, confere e monta os testes.
+- **Quatro especialistas novos:** analista de processos, engenheiro de produção, arquiteto de automação e revisor. Eles recomendam, mas nunca comandam máquina.
+- **Assistente:** nova opção "Indústria e engenharia" na pergunta sobre o seu trabalho.
+
 ## 0.25.0 · 23/12/2026
 - **O Spark virou um agente:** ele conhece o seu negócio, toca uma lista de tarefas, faz o resumo do dia e prepara rotinas. Tem três especialistas: atendimento, marketing e financeiro. Antes de enviar, publicar, apagar ou gastar, ele sempre pede o seu OK.
 - **Seu agente também na conta do Spark:** a memória, as tarefas e os clientes ficam numa página sua, que você pode conectar ao Claude.

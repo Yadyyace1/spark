@@ -79,6 +79,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | **boost-web** | quem tem site | testar e depurar sites, publicar na Vercel, referências de interface |
 | **boost-dados** | planilhas e mercado | planilhas, relatórios, dados de mercado (não é recomendação de investimento) |
 | **boost-ads** | tráfego pago | Meta Ads: diagnóstico, metas, estrutura, criativos, textos, políticas (Meta e OAB) e relatório |
+| **spark-processos** | consultores, indústria, engenharia de produção | mapa do processo, OEE, takt e gargalo, o que automatizar primeiro e o retorno, agentes e subagentes, projeto e proposta, com 4 especialistas |
 | **spark-game** | quem quer passar o tempo | o **Spark Arcade**: quatro minijogos ao lado do chat, enquanto o Claude trabalha |
 
 ## Comandos para usar no Claude
@@ -93,6 +94,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | `/conhecer` | ensina o seu negócio para o Spark, em 5 minutos |
 | `/tarefas` e `/bom-dia` | a lista de tarefas do Spark e o resumo do dia |
 | `/rotinas` | agenda o Spark para preparar coisas sozinho |
+| `/consultoria` | conduz um caso de processos e automação, da primeira conversa à proposta (precisa do spark-processos) |
 | `/jogo` | abre o Spark Arcade |
 | `/backup` e `/restaurar` | salvam e trazem de volta as suas configurações |
 | `/onboarding` | abre o assistente de novo, para instalar ou trocar alguma coisa |

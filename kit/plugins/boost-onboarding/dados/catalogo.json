@@ -985,6 +985,38 @@
       "kit": true
     },
     {
+      "id": "spark-processos",
+      "nome": "Spark Processos",
+      "categoria": "Automação",
+      "tipo": "plugin",
+      "resumo": "Consultoria de processos e automação industrial: mapa do processo, OEE e gargalo, o que automatizar primeiro, agentes e subagentes, projeto e proposta. Com 4 especialistas.",
+      "oficial": false,
+      "local": true,
+      "terceiros": false,
+      "dificuldade": 1,
+      "custo": {
+        "tipo": "gratis",
+        "mensal_brl": 0
+      },
+      "tokens_fixos": 780,
+      "estimado": true,
+      "sinais": {
+        "processos": 3,
+        "automacao": 1
+      },
+      "detectar": {
+        "plugin": "spark-processos@claude-boost"
+      },
+      "passos": [
+        {
+          "tipo": "cmd",
+          "win": "claude plugin install spark-processos@claude-boost",
+          "mac": "claude plugin install spark-processos@claude-boost"
+        }
+      ],
+      "kit": true
+    },
+    {
       "id": "postiz",
       "nome": "Postiz (redes sociais)",
       "categoria": "Marketing",

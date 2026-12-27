@@ -1,0 +1,38 @@
+{
+  "nome": "Do pedido à produção",
+  "versao": "hoje",
+  "data": "caso fictício",
+  "raias": [
+    { "id": "vendas", "nome": "Vendas" },
+    { "id": "pcp", "nome": "Planejamento" },
+    { "id": "compras", "nome": "Compras" },
+    { "id": "fabrica", "nome": "Fábrica" }
+  ],
+  "passos": [
+    { "id": "ini", "tipo": "inicio", "nome": "Pedido chega por e-mail", "raia": "vendas" },
+    { "id": "ler", "tipo": "tarefa", "nome": "Ler o e-mail e digitar no sistema", "raia": "vendas", "quem": "pessoa", "tempo_min": 12, "espera_min": 180, "origem": "medido", "sistema": "E-mail e ERP", "problema": "1 em cada 10 pedidos entra com quantidade ou código errado" },
+    { "id": "completo", "tipo": "decisao", "nome": "Pedido completo?", "raia": "vendas" },
+    { "id": "ligar", "tipo": "tarefa", "nome": "Ligar para o cliente e completar", "raia": "vendas", "quem": "pessoa", "tempo_min": 15, "espera_min": 240, "origem": "informado" },
+    { "id": "estoque", "tipo": "tarefa", "nome": "Conferir estoque na planilha", "raia": "pcp", "quem": "pessoa", "tempo_min": 20, "espera_min": 480, "origem": "medido", "sistema": "Planilha", "problema": "A planilha é atualizada só no fim do dia" },
+    { "id": "tem", "tipo": "decisao", "nome": "Tem material?", "raia": "pcp" },
+    { "id": "comprar", "tipo": "tarefa", "nome": "Comprar material", "raia": "compras", "quem": "pessoa", "tempo_min": 30, "espera_min": 240, "origem": "informado" },
+    { "id": "chega", "tipo": "espera", "nome": "Esperar a entrega", "raia": "compras", "espera_min": 4320, "origem": "informado" },
+    { "id": "programar", "tipo": "tarefa", "nome": "Programar a produção", "raia": "pcp", "quem": "pessoa", "tempo_min": 25, "espera_min": 120, "origem": "medido", "sistema": "Quadro na parede", "problema": "Só uma pessoa sabe a sequência certa" },
+    { "id": "ordem", "tipo": "tarefa", "nome": "Imprimir e levar a ordem", "raia": "fabrica", "quem": "pessoa", "tempo_min": 10, "espera_min": 60, "origem": "informado" },
+    { "id": "fim", "tipo": "fim", "nome": "Produção começa", "raia": "fabrica" }
+  ],
+  "ligacoes": [
+    { "de": "ini", "para": "ler" },
+    { "de": "ler", "para": "completo" },
+    { "de": "completo", "para": "estoque", "rotulo": "Sim" },
+    { "de": "completo", "para": "ligar", "rotulo": "Não" },
+    { "de": "ligar", "para": "ler" },
+    { "de": "estoque", "para": "tem" },
+    { "de": "tem", "para": "programar", "rotulo": "Sim" },
+    { "de": "tem", "para": "comprar", "rotulo": "Não" },
+    { "de": "comprar", "para": "chega" },
+    { "de": "chega", "para": "programar" },
+    { "de": "programar", "para": "ordem" },
+    { "de": "ordem", "para": "fim" }
+  ]
+}

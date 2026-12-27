@@ -1,0 +1,12 @@
+{
+  "name": "spark-processos",
+  "displayName": "Spark Processos",
+  "version": "0.1.0",
+  "description": "Consultoria de processos e automação industrial em português: mapeia o processo, calcula OEE, takt e gargalo, prioriza o que automatizar com o retorno à mostra, desenha agentes e subagentes e monta o projeto de automação. Vem com 4 especialistas.",
+  "author": {
+    "name": "João Vitor"
+  },
+  "homepage": "https://spark-claude.vercel.app",
+  "repository": "https://github.com/Yadyyace1/spark",
+  "keywords": ["processos", "automacao", "industria", "engenharia-de-producao", "bpmn", "oee", "agentes", "consultoria", "pt-br"]
+}
