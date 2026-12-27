@@ -4,6 +4,13 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.27.0 · 27/12/2026
+- **Engrenagem no painel Hoje:** um botão ⚙ na parte de cima do chat e na barra da direita abre os ajustes ali mesmo.
+- **Tire o que não usa:** esconda de vez a parte de cima do chat e deixe a barra da direita abrir só quando você pedir. Cada parte também some ou volta com um clique.
+- **Edite sem sair do painel:** o seu nome, os atalhos e as skills.
+- **Tirou tudo e quer de volta?** Digite `/painel ajustes`.
+- **Lembretes mais discretos:** anotar com `/lembrete` não abre mais a barra sozinho, a não ser que você escolha "Abrir sozinha".
+
 ## 0.26.0 · 27/12/2026
 - **Spark Processos, para quem cuida de processos, produção ou consultoria:** conte como o trabalho funciona e receba o mapa do processo, com os tempos, as esperas e o que falta confirmar. Comece com `/consultoria`.
 - **Contas de produção prontas:** eficiência das máquinas (OEE), ritmo, gargalo e o que vale automatizar primeiro, com o tempo para se pagar.

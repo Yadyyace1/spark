@@ -1,7 +1,7 @@
 {
   "name": "boost-painel",
-  "version": "0.6.0",
-  "description": "Painel Hoje: na página de criar (acima da caixa de mensagem) com o pedido, atalhos, skills e uso; e ao lado do chat com métricas, projetos, caixa de arquivos, personalização e lembretes.",
+  "version": "0.7.0",
+  "description": "Painel Hoje: na página de criar (acima da caixa de mensagem) com o pedido, atalhos, skills e uso; e ao lado do chat com métricas, projetos, caixa de arquivos, personalização e lembretes. A engrenagem mostra, esconde e edita cada parte.",
   "author": {
     "name": "João Vitor"
   },
@@ -37,6 +37,12 @@
       "title": "Painel na página de criar",
       "description": "Mostra o painel Hoje acima da caixa de mensagem numa conversa nova.",
       "default": true
+    },
+    "ocultar": {
+      "type": "string",
+      "title": "Partes escondidas",
+      "description": "Quem cuida disto é a engrenagem do painel (/painel ajustes). Apague tudo para mostrar todas as partes.",
+      "default": ""
     }
   }
 }

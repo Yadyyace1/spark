@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.27.0 — 2026-12-27
+
+- **Engrenagem no painel Hoje (boost-painel 0.7.0):** um botão ⚙ na parte de cima do chat e na barra da direita, que abre os ajustes ali mesmo. Também abre com `/painel ajustes`.
+  - **Tirar a parte de cima do chat** (o painel acima da caixa de mensagem) e **deixar a barra da direita só para quando a pessoa pedir**. As escolhas valem na hora e ficam gravadas.
+  - **Mostrar ou esconder cada parte:** 5 na de cima e 8 na barra (opção nova `ocultar`).
+  - **Editar** o nome, os atalhos (até 6) e as skills (até 12), sem passar pelo `/config`.
+  - "Esconder" virou "Esconder por agora": vale só para a conversa aberta.
+  - O `/lembrete` não abre mais a barra de quem escolheu deixá-la fechada (o padrão).
+
 ## 0.26.0 — 2026-12-27
 
 - **Plugin novo `spark-processos` (Spark Processos), opcional:** consultoria de processos, engenharia de produção e automação industrial.

@@ -8,6 +8,10 @@ export type Inicio = { mensagens: number; oculto: boolean }
 export type TarefaSpark = { id: number; texto: string; para?: string; feita?: string }
 /** O que o Spark Agente guarda em ~/.spark: a lista de tarefas e o quanto da memória do negócio está preenchido. */
 export type Agente = { ativo: boolean; memoria: 'falta' | 'curta' | 'completa'; preenchidas: number; partes: number; faltam: string[]; arquivo: string; tarefas: TarefaSpark[] }
+/** As escolhas da engrenagem. `ocultos` são os ids das partes escondidas (PARTES, em hooks/ajustes.tsx). */
+export type Ajustes = { nome: string; atalhos: string[]; skills: string[]; barra: boolean; topo: boolean; ocultos: string[] }
+/** Onde a área de edição está aberta. */
+export type Editando = 'nao' | 'topo' | 'barra'
 export type Aba = 'hoje' | 'comandos' | 'arquivos' | 'visual'
 
 declare module 'claude-code' {
@@ -21,6 +25,9 @@ declare module 'claude-code' {
       inicio: Shaped<Inicio>
       aba: Shaped<Aba>
       agente: Shaped<Agente>
+      ajustes: Shaped<Ajustes | null>
+      editando: Shaped<Editando>
+      iniciado: Shaped<boolean>
     }
   }
 }

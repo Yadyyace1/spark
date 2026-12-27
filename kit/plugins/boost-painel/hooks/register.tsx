@@ -1,21 +1,22 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderChildren, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
+import { abrir, deOpcoes, editar, editor, iniciarAjustes, lerAjustes, lerEdicao, lerInicio, mudarInicio, PAINEL, PARTES } from './ajustes'
 import { ICONES } from './icones'
-import type { Aba, Agente, Arquivo, Caixa, Contagem, Inicio, Lembrete, Projeto, TarefaSpark, Uso } from '../types'
+import type { Aba, Agente, Arquivo, Caixa, Contagem, Lembrete, Projeto, TarefaSpark, Uso } from '../types'
 
 // O painel "Hoje" do Spark: na página de criar (a faixa acima da caixa de mensagem, enquanto a conversa
 // está vazia) e, completo, ao lado do chat (/painel).
-const PAINEL = 'boost-hoje'
 const uso = atom({ plugin: 'boost-painel', key: 'uso' } as const, { contexto: null, cincoHoras: null, semana: null, reset5h: null } as Uso, { shape: 'uso-1' })
 const lembretes = atom({ plugin: 'boost-painel', key: 'lembretes' } as const, [] as Lembrete[], { shape: 'lembretes-1' })
 const projetos = atom({ plugin: 'boost-painel', key: 'projetos' } as const, [] as Projeto[], { shape: 'projetos-1' })
 const caixa = atom({ plugin: 'boost-painel', key: 'caixa' } as const, { pasta: '', arquivos: [] } as Caixa, { shape: 'caixa-1' })
 const contagem = atom({ plugin: 'boost-painel', key: 'contagem' } as const, { dia: '', conversas: 0 } as Contagem, { shape: 'contagem-1' })
-const inicio = atom({ plugin: 'boost-painel', key: 'inicio' } as const, { mensagens: 0, oculto: false } as Inicio, { shape: 'inicio-1' })
 const aba = atom({ plugin: 'boost-painel', key: 'aba' } as const, 'hoje' as Aba, { shape: 'aba-1' })
 const SEM_AGENTE: Agente = { ativo: false, memoria: 'falta', preenchidas: 0, partes: 0, faltam: [], arquivo: '', tarefas: [] }
 const agente = atom({ plugin: 'boost-painel', key: 'agente' } as const, SEM_AGENTE, { shape: 'agente-1' })
+// Mudar uma opção recarrega o plugin e repete o session.start: sem isto, cada ajuste contaria uma conversa nova.
+const iniciado = atom({ plugin: 'boost-painel', key: 'iniciado' } as const, false, { shape: 'iniciado-1' })
 const ABAS: [Aba, string][] = [['hoje', 'Hoje'], ['comandos', 'Comandos'], ['arquivos', 'Arquivos'], ['visual', 'Visual']]
 
 const TEMAS: [string, string][] = [['ambar', 'Âmbar'], ['synthwave', 'Synthwave'], ['floresta', 'Floresta'], ['oceano', 'Oceano'], ['caderno', 'Caderno'], ['grafite', 'Grafite'], ['royal', 'Royal']]
@@ -35,7 +36,7 @@ const DICAS = [
 const GUIA: [string, [string, string][]][] = [
   ['Conversa', [['/clear', 'começa do zero (assunto novo)'], ['/compact', 'resume uma conversa longa'], ['/resume', 'volta numa conversa anterior'], ['/model', 'troca o modelo']]],
   ['Ajustes', [['/config', 'configurações e opções dos plugins'], ['/mcp', 'conectores ligados'], ['/memory', 'edita o seu CLAUDE.md']]],
-  ['Spark', [['/painel', 'abre este painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/icone', 'troca o ícone do Claude (Windows)'], ['/lembrete', 'anota um lembrete'], ['/bom-dia', 'o resumo do seu dia'], ['/tarefas', 'a lista de tarefas do Spark'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
+  ['Spark', [['/painel', 'abre este painel'], ['/painel ajustes', 'mostra, esconde e edita as partes do painel'], ['/tema', 'troca o visual (aurora, noite, spark...)'], ['/icone', 'troca o ícone do Claude (Windows)'], ['/lembrete', 'anota um lembrete'], ['/bom-dia', 'o resumo do seu dia'], ['/tarefas', 'a lista de tarefas do Spark'], ['/backup', 'guarda as suas configurações'], ['/restaurar', 'traz um backup de volta'], ['/onboarding', 'refaz o assistente do Spark']]],
 ]
 
 function saudacao(hora: number) {
@@ -165,10 +166,6 @@ async function salvarLembretes($: EngineInterface, mudar: (l: Lembrete[]) => Lem
   await $.store.set('lembretes', await read($, lembretes))
 }
 
-async function abrir($: EngineInterface) {
-  return $.ui.open({ id: PAINEL, title: 'Hoje' })
-}
-
 async function enviar($: EngineInterface, texto: string) {
   if (texto.trim()) await $.prompt.submit({ text: texto.trim() })
 }
@@ -189,37 +186,45 @@ async function trocarIcone($: EngineInterface, id: string, nome: string) {
 }
 
 export const register: Register = (on, options) => {
-  const nome = String(options.nome ?? '').trim()
-  const atalhos = String(options.atalhos ?? '').split('|').map(s => s.trim()).filter(Boolean).slice(0, 6)
-  const skills = String(options.skills ?? '').split('|').map(s => s.trim()).filter(s => /^[a-z0-9-]+$/.test(s)).slice(0, 12)
+  const gravados = deOpcoes(options as Record<string, unknown>)
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'painel', description: 'Abre o painel Hoje do Spark' })
+    await $.command.register({ name: 'painel', description: 'Abre o painel Hoje do Spark (/painel ajustes abre a engrenagem)' })
     await $.command.register({ name: 'guia', description: 'Abre o guia de comandos do Spark na barra lateral' })
     await $.command.register({ name: 'lembrete', description: 'Anota um lembrete no painel Hoje (ex.: /lembrete ligar para o Renan)' })
+    const primeira = !(await read($, iniciado))
+    await update($, iniciado, () => true)
+    await iniciarAjustes($, gravados)
     const agora = await $.clock.now()
     await carregarLembretes($)
-    await lembrarProjeto($, e.cwd, agora)
-    await contarConversa($, agora)
+    if (primeira) {
+      await lembrarProjeto($, e.cwd, agora)
+      await contarConversa($, agora)
+    }
     await lerCaixa($).catch(() => undefined)
     await lerAgente($).catch(() => undefined)
     const atual = await $.session.usage()
     await update($, uso, () => deUso(atual.context, atual.rateLimits))
-    if (options.abrir === true) void abrir($)
+    if (primeira && gravados.barra) void abrir($)
     return next(e)
   })
 
   // A conversa começou: a página de criar sai da frente.
   on('prompt.submit', async ($, e, next) => {
-    await update($, inicio, i => ({ ...i, mensagens: i.mensagens + 1 }))
+    await mudarInicio($, i => ({ ...i, mensagens: i.mensagens + 1 }))
     return next(e)
   })
 
   // Página de criar: o painel compacto acima da caixa de mensagem, só enquanto a conversa está vazia.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const ini = await read($, inicio)
-    if (options.inicio === false || e.props.hasSurvey || e.props.isWorking || ini.mensagens > 0 || ini.oculto) return next(e)
-    const { Box, Text, Button, Input } = $.ui.resolve(e)
+    const ini = await lerInicio($)
+    const aj = await lerAjustes($, gravados)
+    if (!aj.topo || e.props.hasSurvey || e.props.isWorking || ini.mensagens > 0 || ini.oculto) return next(e)
+    const ui = $.ui.resolve(e)
+    const { Box, Text, Button, Input } = ui
+    if ((await lerEdicao($)) === 'topo') return editor($, ui, gravados, aj, 'topo')
+    const { nome, atalhos, skills } = aj
+    const mostra = (id: string) => !aj.ocultos.includes(id)
     const agora = new Date(await $.clock.now())
     const u = await read($, uso)
     const medidas = [
@@ -228,27 +233,30 @@ export const register: Register = (on, options) => {
     ].filter(Boolean).join(' · ')
     return (
       <Box flexDirection="column" gap={1}>
-        <Box flexDirection="row" gap={1} flexWrap="wrap">
-          <Text weight="semibold">✦ {saudacao(agora.getHours())}{nome ? `, ${nome}` : ''}!</Text>
-          {medidas && <Text dimColor>uso {medidas}</Text>}
+        <Box flexDirection="row" gap={1} alignItems="center">
+          <Box flexGrow={1} flexDirection="row" gap={1} flexWrap="wrap">
+            {mostra('topo-saudacao') && <Text weight="semibold">✦ {saudacao(agora.getHours())}{nome ? `, ${nome}` : ''}!</Text>}
+            {mostra('topo-saudacao') && medidas && <Text dimColor>uso {medidas}</Text>}
+          </Box>
+          <Button key="ini-engrenagem" label="Ajustes" onPress={() => void editar($, 'topo')}>⚙</Button>
         </Box>
-        <Input key="pedido-inicio" label="O que vamos criar hoje?" placeholder="Descreva e aperte Enter" submitLabel="criar" onSubmit={(v: string) => void enviar($, v)} />
-        {atalhos.length > 0 && (
+        {mostra('topo-pedido') && <Input key="pedido-inicio" label="O que vamos criar hoje?" placeholder="Descreva e aperte Enter" submitLabel="criar" onSubmit={(v: string) => void enviar($, v)} />}
+        {mostra('topo-atalhos') && atalhos.length > 0 && (
           <Box flexDirection="row" gap={1} flexWrap="wrap">
             {atalhos.map((a, i) => <Button key={`ini-atalho-${i}`} label={a} onPress={() => void enviar($, a)} />)}
           </Box>
         )}
-        {skills.length > 0 && (
+        {mostra('topo-skills') && skills.length > 0 && (
           <Box flexDirection="row" gap={1} flexWrap="wrap">
             <Text dimColor>Skills:</Text>
             {skills.map(s => <Button key={`ini-skill-${s}`} label={`/${s}`} onPress={() => void preencher($, `/${s} `)} />)}
           </Box>
         )}
-        <Box flexDirection="row" gap={1} flexWrap="wrap">
+        {mostra('topo-botoes') && <Box flexDirection="row" gap={1} flexWrap="wrap">
           <Button key="ini-painel" label="Painel completo" onPress={() => void abrir($)} />
           <Button key="ini-guia" label="Guia de comandos" onPress={() => void update($, aba, () => 'comandos' as Aba).then(() => abrir($))} />
-          <Button key="ini-esconder" label="Esconder" onPress={() => void update($, inicio, i => ({ ...i, oculto: true }))} />
-        </Box>
+          <Button key="ini-esconder" label="Esconder por agora" onPress={() => void mudarInicio($, i => ({ ...i, oculto: true }))} />
+        </Box>}
       </Box>
     )
   })
@@ -265,14 +273,17 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'guia' }, async $ => {
+    await editar($, 'nao')
     await update($, aba, () => 'comandos' as Aba)
     await abrir($)
     return { text: 'O guia de comandos está no painel Hoje, ao lado. Um clique num comando escreve ele na caixa de mensagem.' }
   })
 
-  on('command.run', { command: 'painel' }, async $ => {
+  on('command.run', { command: 'painel' }, async ($, e) => {
+    const ajustar = /^(ajustes?|editar|configurar)$/i.test(e.args.trim())
+    await editar($, ajustar ? 'barra' : 'nao')
     await abrir($)
-    return { text: 'Painel Hoje aberto.' }
+    return { text: ajustar ? 'Os ajustes estão abertos na barra da direita.' : 'Painel Hoje aberto.' }
   })
 
   on('command.run', { command: 'lembrete' }, async ($, e) => {
@@ -280,15 +291,18 @@ export const register: Register = (on, options) => {
     if (!texto) return { text: 'Escreva o lembrete depois do comando: /lembrete pagar a conta de luz' }
     const id = String(await $.clock.now())
     await salvarLembretes($, l => [...l, { id, texto, feito: false }].slice(-30))
-    void abrir($)
-    return { text: `Anotado no painel: ${texto}` }
+    if ((await lerAjustes($, gravados)).barra) void abrir($)
+    return { text: `Anotado: ${texto}. O /painel mostra a lista.` }
   })
 
   on('ui.render', { component: 'Pane', requestId: PAINEL }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button, Progress, Input, Link } = ui
     const Svg = e.surface !== 'terminal' && 'Svg' in ui ? ui.Svg : null // o terminal não desenha SVG
-    void atalhos
+    const aj = await lerAjustes($, gravados)
+    const { nome, skills } = aj
+    const mostra = (id: string) => !aj.ocultos.includes(id)
+    const editandoAqui = (await lerEdicao($)) === 'barra'
     const windows = (await $.env.get('OS')) === 'Windows_NT'
     const agoraMs = await $.clock.now()
     const agora = new Date(agoraMs)
@@ -323,8 +337,9 @@ export const register: Register = (on, options) => {
 
     const hoje = (
       <Box flexDirection="column" gap={1}>
-        {cartao('c-pedir', 'O que vamos criar?', <Input key="pedido" label="Pedido" placeholder="Escreva e aperte Enter" submitLabel="enviar" onSubmit={(v: string) => void enviar($, v)} />)}
-        {ag.ativo && cartao('c-agente', `Tarefas do Spark${ag.tarefas.length ? ` (${ag.tarefas.length})` : ''}`, (
+        {PARTES.barra.every(([id]) => id === 'barra-numeros' || !mostra(id)) && <Text dimColor>Tudo escondido por aqui. A engrenagem traz de volta.</Text>}
+        {mostra('barra-pedido') && cartao('c-pedir', 'O que vamos criar?', <Input key="pedido" label="Pedido" placeholder="Escreva e aperte Enter" submitLabel="enviar" onSubmit={(v: string) => void enviar($, v)} />)}
+        {mostra('barra-tarefas') && ag.ativo && cartao('c-agente', `Tarefas do Spark${ag.tarefas.length ? ` (${ag.tarefas.length})` : ''}`, (
           <Box flexDirection="column" gap={1}>
             {ag.tarefas.length === 0 && <Text dimColor>Nada na lista. Peça "anota: ..." que o Spark guarda aqui.</Text>}
             {ag.tarefas.slice(0, 6).map(t => (
@@ -345,14 +360,14 @@ export const register: Register = (on, options) => {
             </Box>
           </Box>
         ))}
-        {ag.ativo && ag.memoria !== 'completa' && cartao('c-memoria', 'O que o Spark sabe do seu negócio', (
+        {mostra('barra-memoria') && ag.ativo && ag.memoria !== 'completa' && cartao('c-memoria', 'O que o Spark sabe do seu negócio', (
           <Box flexDirection="column" gap={1}>
             {ag.partes > 0 && <Progress label="Memória" value={ag.preenchidas / ag.partes} valueText={`${ag.preenchidas} de ${ag.partes}`} />}
             <Text size="caption" dimColor>{ag.memoria === 'falta' ? 'Ainda não há nada guardado.' : `Falta: ${ag.faltam.join(', ')}.`}</Text>
             <Button key="completar-memoria" label="Completar (5 min)" variant="primary" onPress={() => void enviar($, 'Quero completar a memória do meu negócio. Pergunte só o que falta.')} />
           </Box>
         ))}
-        {cartao('c-uso', 'Seu limite', (
+        {mostra('barra-uso') && cartao('c-uso', 'Seu limite', (
           <Box flexDirection="column" gap={1}>
             {u.contexto !== null && <Progress label="Esta conversa" value={u.contexto / 100} valueText={`${Math.round(u.contexto)}%`} />}
             {u.cincoHoras !== null && <Progress label="5 horas" value={u.cincoHoras / 100} valueText={`${Math.round(u.cincoHoras)}%${reset ? ` · zera ${reset}` : ''}`} />}
@@ -361,7 +376,7 @@ export const register: Register = (on, options) => {
             {(u.contexto ?? 0) >= 70 && <Text size="caption" color="warning">Conversa pesada: um /compact agora economiza.</Text>}
           </Box>
         ))}
-        {projs.length > 0 && cartao('c-proj', 'Projetos recentes', (
+        {mostra('barra-projetos') && projs.length > 0 && cartao('c-proj', 'Projetos recentes', (
           <Box flexDirection="column">
             {projs.slice(0, 4).map(p => (
               <Link key={`proj-${p.caminho}`} href={`file:///${p.caminho.replace(/\\/g, '/').replace(/^\/+/, '')}`}>
@@ -370,7 +385,7 @@ export const register: Register = (on, options) => {
             ))}
           </Box>
         ))}
-        {cartao('c-lemb', `Lembretes${pendentes.length ? ` (${pendentes.length})` : ''}`, (
+        {mostra('barra-lembretes') && cartao('c-lemb', `Lembretes${pendentes.length ? ` (${pendentes.length})` : ''}`, (
           <Box flexDirection="column">
             {lista.length === 0 && <Text dimColor>Anote com /lembrete seu texto.</Text>}
             {lista.map(l => (
@@ -381,7 +396,7 @@ export const register: Register = (on, options) => {
             ))}
           </Box>
         ))}
-        {cartao('c-dica', '✦ Dica do dia', <Text dimColor>{dica}</Text>)}
+        {mostra('barra-dica') && cartao('c-dica', '✦ Dica do dia', <Text dimColor>{dica}</Text>)}
       </Box>
     )
 
@@ -460,24 +475,28 @@ export const register: Register = (on, options) => {
 
     return (
       <Box flexDirection="column" gap={1}>
-        <Box flexDirection="column">
-          <Text size="title" weight="bold">{saudacao(agora.getHours())}{nome ? `, ${nome}` : ''}!</Text>
-          <Text size="caption" dimColor>{data}</Text>
+        <Box flexDirection="row" gap={1} alignItems="flex-start">
+          <Box flexGrow={1} flexDirection="column">
+            <Text size="title" weight="bold">{saudacao(agora.getHours())}{nome ? `, ${nome}` : ''}!</Text>
+            <Text size="caption" dimColor>{data}</Text>
+          </Box>
+          {!editandoAqui && <Button key="engrenagem" label="Ajustes" onPress={() => void editar($, 'barra')}>⚙</Button>}
         </Box>
-        <Box flexDirection="row" gap={1}>
+        {editandoAqui && editor($, ui, gravados, aj, 'barra')}
+        {!editandoAqui && mostra('barra-numeros') && <Box flexDirection="row" gap={1}>
           {numero('n-conv', cont.conversas, cont.conversas === 1 ? 'conversa hoje' : 'conversas hoje')}
           {numero('n-proj', projs.length, projs.length === 1 ? 'projeto' : 'projetos')}
           {numero('n-lemb', pendentes.length, pendentes.length === 1 ? 'lembrete' : 'lembretes')}
-        </Box>
-        <Box flexDirection="row" gap={1} flexWrap="wrap">
+        </Box>}
+        {!editandoAqui && <Box flexDirection="row" gap={1} flexWrap="wrap">
           {ABAS.map(([id, rotulo]) => (
             <Button key={`aba-${id}`} label={rotulo} variant={atual === id ? 'primary' : 'secondary'} onPress={() => void update($, aba, () => id)} />
           ))}
-        </Box>
-        {atual === 'hoje' && hoje}
-        {atual === 'comandos' && comandos}
-        {atual === 'arquivos' && arquivos}
-        {atual === 'visual' && visual}
+        </Box>}
+        {!editandoAqui && atual === 'hoje' && hoje}
+        {!editandoAqui && atual === 'comandos' && comandos}
+        {!editandoAqui && atual === 'arquivos' && arquivos}
+        {!editandoAqui && atual === 'visual' && visual}
       </Box>
     )
   })

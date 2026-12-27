@@ -70,7 +70,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | **boost-onboarding** | quem está começando | o assistente no navegador (`/onboarding`), que recomenda e instala tudo |
 | **spark-agente** | donos de negócio e autônomos | o Claude vira o **Spark**: conhece o seu negócio, toca a lista de tarefas, faz o resumo do dia e tem especialistas de atendimento, marketing e financeiro |
 | **boost-base** | todo mundo | economia de tokens, setup no Windows, `/diagnostico` (monta o seu perfil), `/boost-setup`, guia de conectores, checagem de segurança antes de lançar um app, barra de status |
-| **boost-painel** | todo mundo | o painel **Hoje** ao lado do chat: pedido rápido, métricas, projetos, arquivos, visual e lembretes |
+| **boost-painel** | todo mundo | o painel **Hoje** ao lado do chat: pedido rápido, métricas, projetos, arquivos, visual e lembretes. A engrenagem mostra, esconde e edita cada parte |
 | **boost-temas** | todo mundo | temas para o app do Claude, claros e escuros, alguns com fundo animado, e 14 ícones para o app no Windows |
 | **boost-backup** | todo mundo | as suas configurações num arquivo só, para trocar de conta ou de computador |
 | **boost-criacao** | todo mundo | 29 skills em português: vídeo, roteiros, redes sociais, textos, atendimento e WhatsApp, vendas, estudo, rotina |
@@ -87,7 +87,7 @@ Você instala só o que usa: cada módulo ligado ocupa espaço na memória do Cl
 | Comando | O que faz |
 |---|---|
 | `/guia` | mostra todos os comandos e as suas skills |
-| `/painel` | abre o painel Hoje |
+| `/painel` | abre o painel Hoje (`/painel ajustes` mostra, esconde e edita as partes dele) |
 | `/tema` | troca o visual do app (`/tema` sozinho lista os temas) |
 | `/icone` | troca o ícone do app do Claude (só no Windows) |
 | `/lembrete` | cria um lembrete |
