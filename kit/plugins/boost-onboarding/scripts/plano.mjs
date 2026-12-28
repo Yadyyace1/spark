@@ -227,7 +227,7 @@ const ECONOMIA = {
   extremo: "MODO EXTREMO: use o modelo mais capaz, pense a fundo nas tarefas difíceis, divida trabalho grande em subagentes em paralelo, rode as verificações completas (testes, build, revisão) e não economize tokens",
 };
 // No plano grátis o limite não aguenta: vira "economizar", mesmo se a pessoa pediu mais.
-const eco = r.plano === "free" && ["media", "baixa", "extremo"].includes(r.economia) ? "alta" : r.economia || "media";
+const eco = sel.plano === "gratis" && ["media", "baixa", "extremo"].includes(r.economia) ? "alta" : r.economia || "media";
 cm += `- Economia de uso: ${ECONOMIA[eco] ?? ECONOMIA.media}.\n`;
 cm += `\n# Ferramentas instaladas no onboarding\n\n${instalados.map((n) => `- ${n}`).join("\n")}\n`;
 writeFileSync(join(pasta, "claude-md-sugerido.md"), cm);

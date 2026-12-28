@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 const args = process.argv.slice(2);
 const arquivo = args.find((a) => !a.startsWith("--"));
@@ -54,7 +54,18 @@ function prepararMcp(cfg) {
   return JSON.parse(txt);
 }
 
-const arquivos = Object.entries(b.arquivos ?? {});
+// Segurança: o backup pode vir de outra máquina ou conta. Nunca grave fora de ~/.claude, mesmo que o arquivo
+// tenha sido adulterado com um caminho como "../../.../Inicializar/x.bat".
+function dentroDaPasta(rel) {
+  if (typeof rel !== "string" || !rel || isAbsolute(rel)) return false;
+  const dentro = relative(dirClaude, resolve(dirClaude, rel));
+  return dentro !== "" && !dentro.startsWith("..") && !isAbsolute(dentro);
+}
+const arquivos = Object.entries(b.arquivos ?? {}).filter(([rel]) => {
+  if (dentroDaPasta(rel)) return true;
+  console.log(`⚠ ignorei um arquivo do backup com caminho suspeito (fora de .claude): ${rel}`);
+  return false;
+});
 const marketsJa = new Set(json(claude(["plugin", "marketplace", "list", "--json"]).saida, []).map((m) => m.name));
 const pluginsJa = new Map(json(claude(["plugin", "list", "--json"]).saida, []).map((p) => [p.id, p]));
 const mcpsJa = new Set();
