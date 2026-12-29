@@ -40,6 +40,7 @@ static class LancadorClaude
             try { r = modo == "--aplicar" ? Aplicar() : Voltar(); }
             catch (Exception e) { r = "erro|" + e.Message; }
             File.WriteAllText(Path.Combine(Pasta, "resultado.txt"), r, new UTF8Encoding(false));
+            if (!r.StartsWith("erro")) InsistirNosFixados();
             if (modo == "--voltar" || r.StartsWith("erro")) return r.StartsWith("erro") ? 1 : 0;
         }
         else if (modo == "--vigiar")
@@ -324,6 +325,23 @@ static class LancadorClaude
             n++;
         }
         return n;
+    }
+
+    // Depois de uns minutos sem trocas, a barra de tarefas do Windows 11 perde o primeiro aviso e continua com o
+    // desenho antigo no Claude fixado. Um segundo aviso resolve. Roda à parte, depois do resultado.txt, para não
+    // atrasar quem chamou nem o vigia; o programa só termina quando os avisos acabam.
+    static void InsistirNosFixados()
+    {
+        List<string> fixados = AtalhosFixados();
+        if (fixados.Count == 0) return;
+        new Thread(delegate ()
+        {
+            foreach (int espera in new int[] { 500, 1500, 3000, 5000 })
+            {
+                Thread.Sleep(espera);
+                foreach (string p in fixados) SHChangeNotify(0x2000, 0x1005, p, IntPtr.Zero); // SHCNE_UPDATEITEM
+            }
+        }).Start();
     }
 
     static List<string> AtalhosFixados()

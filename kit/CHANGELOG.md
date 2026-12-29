@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.1 — 2026-12-29
+
+- **Ícone do Claude no Windows (boost-temas 0.3.1):** com o Claude do Spark fixado na barra de tarefas, a troca às vezes dava certo, mas a barra continuava com o ícone antigo. O Windows 11 perde o primeiro aviso quando a barra está há alguns minutos sem trocas; agora o lançador repete o aviso por 10 segundos.
+- **Restaurar backup mais seguro (boost-backup 0.1.2):** o `restaurar.mjs` ignora, com um aviso, qualquer arquivo do backup cujo caminho saia da pasta `~/.claude`.
+
 ## 0.27.0 — 2026-12-27
 
 - **Engrenagem no painel Hoje (boost-painel 0.7.0):** um botão ⚙ na parte de cima do chat e na barra da direita, que abre os ajustes ali mesmo. Também abre com `/painel ajustes`.

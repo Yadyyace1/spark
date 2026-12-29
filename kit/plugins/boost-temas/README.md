@@ -40,6 +40,7 @@ Como funciona: `icones/icone.ps1 <id | original | arquivo.ico>` copia o ícone p
 
 - marca as janelas do Claude com o ícone;
 - cria o atalho na Área de Trabalho;
+- se o Claude do Spark estiver fixado na barra, troca o ícone do fixado e repete o aviso ao Windows por 10 segundos, porque a barra parada há alguns minutos perde o primeiro;
 - continua vigiando enquanto o Claude estiver aberto, para marcar as janelas novas.
 
 Cada conversa nova chama `Claude.exe --vigiar`, que não faz nada se já houver um vigia rodando. A última linha do script é um JSON: `{"ok":true,...}` ou `{"ok":false,"erro":"..."}`.

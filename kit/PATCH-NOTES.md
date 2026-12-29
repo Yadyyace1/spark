@@ -4,6 +4,10 @@ O que mudou em cada versão, do começo até agora. Os detalhes técnicos ficam 
 
 ---
 
+## 0.27.1 · 29/12/2026
+- **Ícone do Claude no Windows:** com o Claude fixado na barra de tarefas, o ícone novo agora aparece na hora. Antes, às vezes ficava o antigo.
+- **Restaurar backup mais seguro:** o Spark só grava dentro da pasta do Claude, mesmo que o arquivo de backup tenha sido adulterado.
+
 ## 0.27.0 · 27/12/2026
 - **Engrenagem no painel Hoje:** um botão ⚙ na parte de cima do chat e na barra da direita abre os ajustes ali mesmo.
 - **Tire o que não usa:** esconda de vez a parte de cima do chat e deixe a barra da direita abrir só quando você pedir. Cada parte também some ou volta com um clique.
