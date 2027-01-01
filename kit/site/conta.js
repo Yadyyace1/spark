@@ -120,6 +120,8 @@ $("form-senha").addEventListener("submit", async (e) => {
 
 // ---------- conta ----------
 let usuario = null
+let ehEquipe = false
+const eu = { nome: "", foto: "" } // meu nome e foto, para preencher o perfil e mostrar nos meus posts
 async function mostrarConta() {
   const { data } = await sb.auth.getUser()
   usuario = data.user
@@ -133,6 +135,7 @@ async function mostrarConta() {
     sb.from("assinaturas").select("plano, ativo_ate, cliente_stripe, origem").eq("conta", usuario.id).maybeSingle(),
     sb.from("equipe").select("conta").eq("conta", usuario.id).maybeSingle(),
   ])
+  ehEquipe = !!daEquipe
   $("link-crm").classList.toggle("oculto", !daEquipe)
   // Boas-vindas: a função manda o e-mail uma vez só, depois que o e-mail foi confirmado (uma tentativa por sessão do navegador).
   if (usuario.email_confirmed_at && !sessionStorage.getItem("spark-boas-vindas")) {
@@ -150,6 +153,8 @@ async function mostrarConta() {
   $("conta-nome").textContent = nomePerfil || (usuario.email || "").split("@")[0]
   $("perfil-nome").value = nomePerfil || ""
   $("conta-email").textContent = usuario.email || ""
+  eu.nome = nomePerfil || (usuario.email || "").split("@")[0]
+  eu.foto = rede.foto.startsWith("https://") ? rede.foto : ""
 
   const plano = assinatura?.plano || ""
   const ate = assinatura?.ativo_ate ? new Date(assinatura.ativo_ate) : null
@@ -173,7 +178,7 @@ async function mostrarConta() {
   if (params.get("pago")) aviso("msg.pago")
   if (params.get("cancelado")) aviso("msg.cancelado")
   if (params.get("pendente")) aviso("msg.pendente")
-  if (ativo) carregarComunidade()
+  if (ativo) iniciarComunidade()
   else if (params.get("plano")) comprar(params.get("plano"))
 }
 function aviso(chave) { $("aviso-pagamento").dataset.t = chave; $("aviso-pagamento").textContent = t(chave); $("aviso-pagamento").classList.remove("oculto") }
@@ -220,23 +225,237 @@ $("form-perfil").addEventListener("submit", async (e) => {
   setTimeout(() => $("perfil-ok").classList.add("oculto"), 2000)
 })
 
-// ---------- comunidade (a RLS só libera para quem tem plano) ----------
-async function carregarComunidade() {
-  const { data: posts, error } = await sb.from("posts").select("id, autor_nome, texto, criado_em").order("criado_em", { ascending: false }).limit(50)
-  if (error) return
+// ---------- comunidade: perfil + feed (a RLS só libera para quem tem plano) ----------
+const RS = (id) => document.getElementById(id)
+const quando = (iso) => new Date(iso).toLocaleString(local(), { dateStyle: "short", timeStyle: "short" })
+const ICONES = {
+  coracao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.6-9.2-9A4.6 4.6 0 0 1 12 6.5 4.6 4.6 0 0 1 21.2 11C19 15.4 12 20 12 20z"/></svg>',
+  coracaoCheio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.6-9.2-9A4.6 4.6 0 0 1 12 6.5 4.6 4.6 0 0 1 21.2 11C19 15.4 12 20 12 20z"/></svg>',
+  balao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.3A8 8 0 1 1 21 12z"/></svg>',
+}
+function icone(nome) { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONES[nome]; return s.firstElementChild }
+function inicial(nome) { const d = document.createElement("div"); d.className = "post-ini"; d.textContent = ((nome || "").trim()[0] || "✦").toUpperCase(); return d }
+function avatar(foto, nome, classe = "") {
+  if (typeof foto === "string" && foto.startsWith("https://")) {
+    const img = document.createElement("img"); img.className = "rs-avatar " + classe; img.src = foto; img.alt = ""; img.referrerPolicy = "no-referrer"
+    img.addEventListener("error", () => img.replaceWith(inicial(nome)))
+    return img
+  }
+  return inicial(nome)
+}
+// Monta um link seguro (só http/https) a partir do que a pessoa digitou.
+function seHttp(u) { try { const x = new URL(u); return x.protocol === "http:" || x.protocol === "https:" ? x.href : null } catch { return null } }
+function linkSeguro(tipo, valor) {
+  valor = (valor || "").trim(); if (!valor) return null
+  if (tipo === "site") return seHttp(/^https?:\/\//i.test(valor) ? valor : "https://" + valor)
+  if (tipo === "instagram") { if (/^https?:\/\//i.test(valor)) return seHttp(valor); const h = valor.replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""); return h ? "https://instagram.com/" + h : null }
+  if (tipo === "whatsapp") { const d = valor.replace(/\D/g, ""); return d.length >= 8 ? "https://wa.me/" + d : null }
+  return null
+}
+
+// ----- meu perfil da comunidade -----
+function mostrarFotoPrevia() {
+  const u = RS("rs-foto").value.trim(), img = RS("rs-foto-previa")
+  if (u.startsWith("https://")) { img.src = u; img.classList.remove("oculto") } else img.classList.add("oculto")
+}
+function preencherPerfil(p) {
+  RS("rs-apelido").value = p?.apelido || eu.nome || ""
+  RS("rs-bio").value = p?.bio || ""
+  RS("rs-negocio").value = p?.negocio || ""
+  RS("rs-cidade").value = p?.cidade || ""
+  RS("rs-site").value = p?.site || ""
+  RS("rs-instagram").value = p?.instagram || ""
+  RS("rs-whatsapp").value = p?.whatsapp || ""
+  RS("rs-foto").value = p?.foto || eu.foto || ""
+  RS("rs-publico").checked = !!p?.publico
+  mostrarFotoPrevia()
+}
+RS("rs-foto").addEventListener("input", mostrarFotoPrevia)
+$("form-rs-perfil").addEventListener("submit", async (e) => {
+  e.preventDefault()
+  RS("rs-perfil-erro").textContent = ""
+  const campos = {
+    apelido: RS("rs-apelido").value.trim(), bio: RS("rs-bio").value.trim(),
+    negocio: RS("rs-negocio").value.trim(), cidade: RS("rs-cidade").value.trim(),
+    site: RS("rs-site").value.trim(), instagram: RS("rs-instagram").value.trim(),
+    whatsapp: RS("rs-whatsapp").value.trim(), foto: RS("rs-foto").value.trim(),
+    publico: RS("rs-publico").checked,
+  }
+  const { error } = await sb.rpc("comunidade_salvar_perfil", { p_campos: campos })
+  if (error) { RS("rs-perfil-erro").textContent = emPortugues(error); return }
+  if (campos.apelido) eu.nome = campos.apelido
+  if (campos.foto.startsWith("https://")) eu.foto = campos.foto
+  RS("rs-perfil-ok").classList.remove("oculto")
+  setTimeout(() => RS("rs-perfil-ok").classList.add("oculto"), 2000)
+  carregarFeed()
+})
+RS("rs-apagar").addEventListener("click", async () => {
+  if (!confirm(t("conta.rs.apagar.conf"))) return
+  const { error } = await sb.from("perfis_comunidade").delete().eq("conta", usuario.id)
+  if (error) { RS("rs-perfil-erro").textContent = emPortugues(error); return }
+  preencherPerfil(null)
+  carregarFeed()
+})
+
+// ----- feed -----
+async function iniciarComunidade() {
+  $("perfil-comunidade").classList.remove("oculto")
   $("comunidade").classList.remove("oculto")
-  const lista = $("posts")
-  lista.replaceChildren()
-  for (const p of posts) {
-    const d = document.createElement("div")
-    d.className = "post"
-    const b = document.createElement("b"); b.textContent = p.autor_nome || t("conta.membro")
-    const s = document.createElement("small"); s.textContent = new Date(p.criado_em).toLocaleString(local(), { dateStyle: "short", timeStyle: "short" })
-    const txt = document.createElement("p"); txt.textContent = p.texto
-    d.append(b, s, txt)
-    lista.appendChild(d)
+  const { data } = await sb.rpc("comunidade_perfil", { p_de: usuario.id })
+  preencherPerfil(data)
+  carregarFeed()
+}
+async function carregarFeed() {
+  const { data: posts, error } = await sb.rpc("comunidade_feed", { p_limite: 50 })
+  if (error) return
+  $("posts-vazio").classList.toggle("oculto", posts.length > 0)
+  const lista = $("posts"); lista.replaceChildren()
+  for (const p of posts) lista.appendChild(cartaoPost(p))
+}
+function cartaoPost(p) {
+  const d = document.createElement("div"); d.className = "post"
+  const topo = document.createElement("div"); topo.className = "post-topo"
+  topo.appendChild(avatar(p.foto, p.nome))
+  const cab = document.createElement("div")
+  let nomeEl
+  if (p.perfil) { nomeEl = document.createElement("button"); nomeEl.type = "button"; nomeEl.className = "post-nome"; nomeEl.addEventListener("click", () => verPerfil(p.autor)) }
+  else { nomeEl = document.createElement("b"); nomeEl.className = "post-nome" }
+  nomeEl.textContent = p.nome || t("conta.membro")
+  const s = document.createElement("small"); s.textContent = quando(p.criado_em)
+  cab.append(nomeEl, document.createElement("br"), s)
+  topo.appendChild(cab)
+  if (p.meu || ehEquipe) {
+    const del = document.createElement("button"); del.type = "button"; del.className = "link post-apagar"; del.textContent = t("conta.rs.apagar.post")
+    del.addEventListener("click", async () => {
+      if (!confirm(t("conta.rs.apagar.post.conf"))) return
+      const { error } = await sb.from("posts").delete().eq("id", p.id)
+      if (!error) carregarFeed()
+    })
+    topo.appendChild(del)
+  }
+  const txt = document.createElement("p"); txt.textContent = p.texto
+
+  const acoes = document.createElement("div"); acoes.className = "post-acoes"
+  const curtir = document.createElement("button"); curtir.type = "button"; curtir.className = "acao-rs" + (p.eu_curti ? " on" : "")
+  curtir.appendChild(icone(p.eu_curti ? "coracaoCheio" : "coracao"))
+  const nc = document.createElement("span"); nc.textContent = p.curtidas || 0; curtir.appendChild(nc)
+  curtir.addEventListener("click", () => alternarCurtir(p, curtir, nc))
+  const comentar = document.createElement("button"); comentar.type = "button"; comentar.className = "acao-rs"
+  comentar.appendChild(icone("balao"))
+  const ncom = document.createElement("span"); ncom.textContent = p.comentarios || 0; comentar.appendChild(ncom)
+  const area = document.createElement("div"); area.className = "post-coment oculto"
+  comentar.addEventListener("click", () => {
+    const abrir = area.classList.contains("oculto")
+    area.classList.toggle("oculto", !abrir)
+    if (abrir && !area.dataset.carregado) carregarComentarios(p, area, ncom)
+  })
+  acoes.append(curtir, comentar)
+  d.append(topo, txt, acoes, area)
+  return d
+}
+let ocupadoCurtir = false
+async function alternarCurtir(p, bt, nc) {
+  if (ocupadoCurtir) return; ocupadoCurtir = true
+  const vai = !p.eu_curti
+  p.eu_curti = vai; p.curtidas = Math.max(0, (p.curtidas || 0) + (vai ? 1 : -1))
+  bt.classList.toggle("on", vai); bt.replaceChild(icone(vai ? "coracaoCheio" : "coracao"), bt.firstChild); nc.textContent = p.curtidas
+  const { error } = vai ? await sb.from("curtidas").insert({ post: p.id }) : await sb.from("curtidas").delete().eq("post", p.id)
+  if (error) { // desfaz
+    p.eu_curti = !vai; p.curtidas = Math.max(0, p.curtidas + (vai ? -1 : 1))
+    bt.classList.toggle("on", !vai); bt.replaceChild(icone(!vai ? "coracaoCheio" : "coracao"), bt.firstChild); nc.textContent = p.curtidas
+  }
+  ocupadoCurtir = false
+}
+async function carregarComentarios(p, area, ncom) {
+  const { data: coms, error } = await sb.rpc("comunidade_comentarios", { p_post: p.id })
+  if (error) return
+  area.dataset.carregado = "1"
+  p.comentarios = coms.length; ncom.textContent = p.comentarios
+  area.replaceChildren()
+  const lista = document.createElement("div"); lista.style.display = "grid"; lista.style.gap = "10px"
+  if (!coms.length) { const v = document.createElement("p"); v.className = "rs-nota"; v.textContent = t("conta.rs.sem.comentarios"); lista.appendChild(v) }
+  for (const c of coms) lista.appendChild(itemComentario(c, p, area, ncom))
+  const form = document.createElement("form"); form.className = "coment-form"
+  const inp = document.createElement("input"); inp.className = "campo"; inp.maxLength = 500; inp.placeholder = t("conta.rs.comentario")
+  const bt = document.createElement("button"); bt.className = "bt ambar mini"; bt.type = "submit"; bt.textContent = t("conta.rs.enviar")
+  form.append(inp, bt)
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const texto = inp.value.trim(); if (!texto) return
+    bt.disabled = true
+    const { error } = await sb.from("comentarios").insert({ post: p.id, texto })
+    bt.disabled = false
+    if (error) { inp.title = emPortugues(error); return }
+    inp.value = ""
+    carregarComentarios(p, area, ncom)
+  })
+  area.append(lista, form)
+}
+function itemComentario(c, p, area, ncom) {
+  const row = document.createElement("div"); row.className = "coment"
+  row.appendChild(avatar(c.foto, c.nome))
+  const corpo = document.createElement("div"); corpo.className = "coment-corpo"
+  const b = document.createElement("b"); b.textContent = c.nome || t("conta.membro")
+  if (c.perfil) { b.className = "post-nome"; b.style.cursor = "pointer"; b.addEventListener("click", () => verPerfil(c.autor)) }
+  const s = document.createElement("small"); s.textContent = quando(c.criado_em)
+  const txt = document.createElement("p"); txt.textContent = c.texto
+  corpo.append(b, s, txt)
+  row.appendChild(corpo)
+  if (c.meu || ehEquipe) {
+    const del = document.createElement("button"); del.type = "button"; del.className = "coment-apagar"; del.textContent = "✕"; del.title = t("conta.rs.apagar.post")
+    del.addEventListener("click", async () => {
+      if (!confirm(t("conta.rs.apagar.coment.conf"))) return
+      const { error } = await sb.from("comentarios").delete().eq("id", c.id)
+      if (!error) carregarComentarios(p, area, ncom)
+    })
+    row.appendChild(del)
+  }
+  return row
+}
+
+// ----- ver o perfil de um membro -----
+async function verPerfil(conta) {
+  const alvo = $("rs-ver-conteudo"); alvo.replaceChildren()
+  $("rs-ver").showModal()
+  const [{ data: perfil }, { data: posts }] = await Promise.all([
+    sb.rpc("comunidade_perfil", { p_de: conta }),
+    sb.rpc("comunidade_feed", { p_limite: 5, p_de: conta }),
+  ])
+  if (!perfil) {
+    const v = document.createElement("p"); v.className = "rs-nota"; v.textContent = t("conta.rs.perfil.vazio"); alvo.appendChild(v)
+  } else {
+    const topo = document.createElement("div"); topo.className = "rs-ver-topo"
+    topo.appendChild(avatar(perfil.foto, perfil.apelido, "grande"))
+    const cab = document.createElement("div")
+    const h = document.createElement("h2"); h.textContent = perfil.apelido || t("conta.membro"); cab.appendChild(h)
+    const neg = [perfil.negocio, perfil.cidade].filter(Boolean).join(" · ")
+    if (neg) { const n = document.createElement("p"); n.className = "rs-negocio"; n.textContent = neg; cab.appendChild(n) }
+    topo.appendChild(cab); alvo.appendChild(topo)
+    if (perfil.bio) { const bio = document.createElement("p"); bio.className = "rs-bio"; bio.textContent = perfil.bio; alvo.appendChild(bio) }
+    const links = document.createElement("div"); links.className = "rs-links"
+    adicionarLink(links, "site", perfil.site, "🌐 Site")
+    adicionarLink(links, "instagram", perfil.instagram, "📸 Instagram")
+    adicionarLink(links, "whatsapp", perfil.whatsapp, "💬 WhatsApp")
+    if (links.children.length) alvo.appendChild(links)
+  }
+  if (posts && posts.length) {
+    const wrap = document.createElement("div"); wrap.className = "rs-ver-posts"
+    const h3 = document.createElement("h3"); h3.textContent = t("conta.rs.posts.de"); wrap.appendChild(h3)
+    for (const p of posts) {
+      const mini = document.createElement("div"); mini.className = "post"
+      const tx = document.createElement("p"); tx.textContent = p.texto; tx.style.margin = "0"
+      const sm = document.createElement("small"); sm.textContent = quando(p.criado_em)
+      mini.append(tx, sm); wrap.appendChild(mini)
+    }
+    alvo.appendChild(wrap)
   }
 }
+function adicionarLink(cont, tipo, valor, rotulo) {
+  const href = linkSeguro(tipo, valor); if (!href) return
+  const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; a.textContent = rotulo
+  cont.appendChild(a)
+}
+
 $("form-post").addEventListener("submit", async (e) => {
   e.preventDefault()
   $("erro-post").textContent = ""
@@ -245,7 +464,7 @@ $("form-post").addEventListener("submit", async (e) => {
   const { error } = await sb.from("posts").insert({ texto })
   if (error) { $("erro-post").textContent = emPortugues(error); return }
   $("texto-post").value = ""
-  carregarComunidade()
+  carregarFeed()
 })
 
 $("sair").addEventListener("click", async () => {
@@ -258,6 +477,7 @@ document.addEventListener("spark-idioma", () => {
   mostrarNota()
   estadoPlano()
   $("enviar").textContent = t(modo === "criar" ? "conta.criar" : "conta.aba.entrar")
+  if (!$("comunidade").classList.contains("oculto")) carregarFeed() // refaz os botões do feed no novo idioma
 })
 
 // ---------- início ----------

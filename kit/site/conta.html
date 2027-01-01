@@ -104,14 +104,55 @@
         <p class="erro" id="erro-portal"></p>
       </div>
 
+      <!-- perfil na comunidade (opt-in; começa escondido) -->
+      <div class="cartao oculto" id="perfil-comunidade" style="margin-top:16px">
+        <h3 data-t="conta.rs.perfil">Seu perfil na comunidade</h3>
+        <p data-t="conta.rs.perfil.p"></p>
+        <form id="form-rs-perfil" class="rs-form" style="margin-top:16px">
+          <div class="rs-foto-linha">
+            <img id="rs-foto-previa" class="rs-avatar grande oculto" alt="" referrerpolicy="no-referrer" />
+            <div style="flex:1">
+              <label for="rs-foto" data-t="conta.rs.foto">Foto (link de uma imagem)</label>
+              <input class="campo" id="rs-foto" type="url" maxlength="400" data-t-attr="placeholder:conta.rs.foto.ph" />
+            </div>
+          </div>
+          <div class="rs-grade2">
+            <div><label for="rs-apelido" data-t="conta.rs.apelido">Apelido ou nome</label><input class="campo" id="rs-apelido" maxlength="40" autocomplete="nickname" /></div>
+            <div><label for="rs-negocio" data-t="conta.rs.negocio">Seu negócio</label><input class="campo" id="rs-negocio" maxlength="80" /></div>
+            <div><label for="rs-cidade" data-t="conta.rs.cidade">Cidade</label><input class="campo" id="rs-cidade" maxlength="60" /></div>
+            <div><label for="rs-site" data-t="conta.rs.site">Site</label><input class="campo" id="rs-site" type="url" maxlength="200" placeholder="https://" /></div>
+            <div><label for="rs-instagram" data-t="conta.rs.instagram">Instagram (@ ou link)</label><input class="campo" id="rs-instagram" maxlength="80" /></div>
+            <div><label for="rs-whatsapp" data-t="conta.rs.whatsapp">WhatsApp (com DDD)</label><input class="campo" id="rs-whatsapp" maxlength="40" inputmode="tel" /></div>
+          </div>
+          <div><label for="rs-bio" data-t="conta.rs.bio">Uma linha sobre você</label><textarea class="campo" id="rs-bio" rows="2" maxlength="280"></textarea></div>
+          <label class="rs-check"><input type="checkbox" id="rs-publico" /> <span data-t="conta.rs.publico">Aparecer na comunidade</span></label>
+          <p class="rs-nota" data-t="conta.rs.publico.nota"></p>
+          <div class="linha-form" style="margin-top:6px">
+            <button class="bt ambar mini" type="submit" data-t="conta.rs.salvar">Salvar perfil</button>
+            <span class="ok oculto" id="rs-perfil-ok" data-t="conta.rs.salvo">Perfil salvo ✓</span>
+            <button class="link" type="button" id="rs-apagar" data-t="conta.rs.apagar">Apagar meu perfil</button>
+          </div>
+          <p class="erro" id="rs-perfil-erro"></p>
+          <p class="rs-nota" data-t="conta.rs.lgpd"></p>
+        </form>
+      </div>
+
+      <!-- feed da comunidade -->
       <div class="cartao oculto" id="comunidade" style="margin-top:16px">
         <h3 data-t="conta.comunidade">Comunidade</h3><p data-t="conta.comunidade.p"></p>
         <form id="form-post" style="margin-top:16px"><textarea class="campo" id="texto-post" rows="3" maxlength="1000" data-t-attr="placeholder:conta.post"></textarea><button class="bt ambar mini" type="submit" data-t="conta.publicar">Publicar</button></form>
         <p class="erro" id="erro-post"></p>
+        <p class="vazio-rs oculto" id="posts-vazio" data-t="conta.rs.sem.posts"></p>
         <div id="posts"></div>
       </div>
     </div>
   </main>
+
+  <!-- ver o perfil de um membro -->
+  <dialog class="ficha rs-ficha" id="rs-ver">
+    <form method="dialog" style="margin:0;text-align:right"><button class="link" value="x" aria-label="Fechar">✕</button></form>
+    <div id="rs-ver-conteudo"></div>
+  </dialog>
   <script src="config.js"></script>
   <script src="site.js"></script>
   <script type="module" src="conta.js"></script>
